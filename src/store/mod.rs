@@ -5,6 +5,7 @@
 
 mod export;
 mod migrations;
+pub mod runs;
 mod stats;
 mod sync;
 

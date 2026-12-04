@@ -49,6 +49,26 @@ pub struct HttpSettings {
     pub max_retries: u32,
     pub per_host_delay_ms: u64,
     pub max_concurrency: usize,
+    /// Délai de base du backoff exponentiel entre deux tentatives.
+    #[serde(default = "default_retry_base_ms")]
+    pub retry_base_ms: u64,
+    /// Au-delà, un `Retry-After` fait abandonner la source pour cette exécution.
+    #[serde(default = "default_max_retry_after_secs")]
+    pub max_retry_after_secs: u64,
+    #[serde(default = "default_max_body_bytes")]
+    pub max_body_bytes: usize,
+}
+
+fn default_retry_base_ms() -> u64 {
+    500
+}
+
+fn default_max_retry_after_secs() -> u64 {
+    120
+}
+
+fn default_max_body_bytes() -> usize {
+    10 * 1024 * 1024
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -97,7 +117,7 @@ pub enum CollectionStrategy {
         #[serde(default)]
         keywords: Vec<String>,
     },
-    /// Flux `releases.atom` d'un dépôt GitHub.
+    /// API REST GitHub des releases d'un dépôt.
     GithubReleases {
         repo: String,
         #[serde(default)]
@@ -133,6 +153,19 @@ impl CollectionStrategy {
             Self::GithubReleases { .. } => "github_releases",
             Self::Sitemap { .. } => "sitemap",
             Self::HtmlList { .. } => "html_list",
+        }
+    }
+
+    /// URL téléchargée à chaque collecte.
+    pub fn fetch_url(&self, source_url: &str) -> String {
+        match self {
+            Self::Feed { url, .. } => url.clone(),
+            Self::GithubReleases { repo, .. } => {
+                // github.com/robots.txt interdit `/*.atom$` : l'API REST officielle est utilisée.
+                format!("https://api.github.com/repos/{repo}/releases?per_page=30")
+            }
+            Self::Sitemap { sitemap_url, .. } => sitemap_url.clone(),
+            Self::HtmlList { .. } => source_url.to_owned(),
         }
     }
 }
@@ -274,6 +307,9 @@ fn validate_settings(settings: &Settings, issues: &mut Issues) {
     }
     if http.max_concurrency == 0 {
         issues.error("settings.http.max_concurrency", "doit être supérieur à 0");
+    }
+    if http.max_body_bytes == 0 {
+        issues.error("settings.http.max_body_bytes", "doit être supérieur à 0");
     }
     if settings.retention.source_runs_days == 0 {
         issues.error(

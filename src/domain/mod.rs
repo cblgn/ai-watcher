@@ -104,6 +104,21 @@ impl UpdateFrequency {
     }
 }
 
+/// Entrée brute extraite d'une source, avant normalisation et déduplication.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct RawItem {
+    pub url: String,
+    /// Identifiant stable fourni par la source (guid RSS, id Atom, tag de release).
+    pub external_id: Option<String>,
+    pub title: String,
+    /// RFC 3339 UTC.
+    pub published_at: Option<String>,
+    pub updated_at: Option<String>,
+    /// Texte utile (résumé ou contenu), sans balisage.
+    pub text: String,
+    pub author: Option<String>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

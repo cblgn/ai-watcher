@@ -52,7 +52,7 @@ priority = 2
 enabled = true
 topics = ["claude-code"]
 update_frequency = "1d"
-limits = "Releases quasi quotidiennes ; les correctifs sont regroupés et faiblement notés."
+limits = "Releases quasi quotidiennes ; les correctifs sont regroupés et faiblement notés. github.com/robots.txt interdit les flux .atom : API REST (60 requêtes/h sans jeton)."
 [sources.collection]
 strategy = "github_releases"
 repo = "anthropics/claude-code"
@@ -69,7 +69,7 @@ priority = 2
 enabled = true
 topics = ["codex"]
 update_frequency = "1d"
-limits = "Releases fréquentes, y compris des pré-versions ; les correctifs sont regroupés et faiblement notés."
+limits = "Releases fréquentes, y compris des pré-versions ; les correctifs sont regroupés et faiblement notés. github.com/robots.txt interdit les flux .atom : API REST (60 requêtes/h sans jeton)."
 [sources.collection]
 strategy = "github_releases"
 repo = "openai/codex"

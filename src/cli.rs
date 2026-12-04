@@ -3,13 +3,18 @@
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
 use rusqlite::Connection;
 use tracing::{info, warn};
 
+use observatory::collect::http::{HttpClient, HttpConfig};
 use observatory::config::{Config, Severity};
+use observatory::pipeline::crawl::{
+    self, CrawlReport, ProcessOptions, RunStatus, Selection, Trigger,
+};
 use observatory::store;
 
 /// Code de sortie d'une configuration invalide (distinct d'une erreur d'exécution, 1).
@@ -51,8 +56,26 @@ pub enum Command {
     /// Gestion de la base : migrations, export et import JSONL.
     #[command(subcommand)]
     Db(DbCommand),
+    /// Collecte les sources dont la fréquence est échue (voir --all, --source).
+    Crawl(CrawlArgs),
     /// Indicateurs de la base.
     Stats,
+}
+
+#[derive(Debug, clap::Args)]
+pub struct CrawlArgs {
+    /// Collecte cette source uniquement, même désactivée ou non échue.
+    #[arg(long, conflicts_with = "all")]
+    pub source: Option<String>,
+    /// Collecte toutes les sources actives, sans tenir compte de leur fréquence.
+    #[arg(long)]
+    pub all: bool,
+    /// Simulation : télécharge et extrait, mais n'écrit rien en base.
+    #[arg(long)]
+    pub dry_run: bool,
+    /// Écrit le bilan JSON dans ce fichier.
+    #[arg(long)]
+    pub report: Option<PathBuf>,
 }
 
 #[derive(Debug, Subcommand)]
@@ -142,6 +165,11 @@ pub fn run(cli: Cli) -> Result<ExitCode> {
             print_rows(&report.rows);
             Ok(ExitCode::SUCCESS)
         }
+        Command::Crawl(args) => {
+            let config = load_valid_config(&cli.config_dir)?;
+            let mut conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            crawl(&mut conn, &config, args)
+        }
         Command::Stats => {
             let config = load_valid_config(&cli.config_dir)?;
             let conn = open_synced(&db_path(&cli.db, &config), &config)?;
@@ -228,9 +256,123 @@ fn sync(conn: &mut Connection, config: &Config) -> Result<()> {
 
 /// Horodatage UTC RFC 3339 à la seconde, format de toutes les dates stockées.
 fn now() -> String {
-    jiff::Timestamp::now()
-        .strftime("%Y-%m-%dT%H:%M:%SZ")
-        .to_string()
+    format_timestamp(jiff::Timestamp::now())
+}
+
+fn format_timestamp(ts: jiff::Timestamp) -> String {
+    ts.strftime("%Y-%m-%dT%H:%M:%SZ").to_string()
+}
+
+/// Code de sortie quand toutes les sources interrogées ont échoué.
+pub const EXIT_CRAWL_FAILED: u8 = 3;
+
+fn crawl(conn: &mut Connection, config: &Config, args: CrawlArgs) -> Result<ExitCode> {
+    let selection = match (args.source, args.all) {
+        (Some(id), _) => Selection::Source(id),
+        (None, true) => Selection::All,
+        (None, false) => Selection::Due,
+    };
+    let started = std::time::Instant::now();
+    let started_ts = jiff::Timestamp::now();
+    let plan = crawl::plan(conn, config, &selection, started_ts)?;
+    if plan.sources.is_empty() {
+        println!(
+            "Aucune source à collecter ({} non échue(s)). Utiliser --all pour forcer.",
+            plan.not_due.len()
+        );
+        return Ok(ExitCode::SUCCESS);
+    }
+
+    let client = Arc::new(HttpClient::new(HttpConfig::from(&config.settings.http))?);
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .context("démarrage du runtime tokio")?;
+    let fetched = runtime.block_on(crawl::fetch_all(
+        client,
+        plan.sources,
+        config.settings.http.max_concurrency,
+    ));
+
+    let options = ProcessOptions {
+        trigger: trigger_from_env(),
+        dry_run: args.dry_run,
+        app_version: env!("CARGO_PKG_VERSION"),
+    };
+    let report = crawl::process(
+        conn,
+        fetched,
+        plan.not_due,
+        &options,
+        &format_timestamp(started_ts),
+        &now(),
+        started.elapsed(),
+    )?;
+
+    print_crawl_report(&report);
+    if let Some(path) = args.report {
+        let json = serde_json::to_string_pretty(&report)?;
+        std::fs::write(&path, json + "\n")
+            .with_context(|| format!("écriture de {}", path.display()))?;
+    }
+    Ok(match report.status {
+        RunStatus::Failed => ExitCode::from(EXIT_CRAWL_FAILED),
+        RunStatus::Ok | RunStatus::Partial => ExitCode::SUCCESS,
+    })
+}
+
+/// GitHub Actions expose l'événement déclencheur ; ailleurs, l'exécution est locale.
+fn trigger_from_env() -> Trigger {
+    match (
+        std::env::var("GITHUB_ACTIONS").as_deref(),
+        std::env::var("GITHUB_EVENT_NAME").as_deref(),
+    ) {
+        (Ok("true"), Ok("schedule")) => Trigger::Schedule,
+        (Ok("true"), _) => Trigger::Manual,
+        _ => Trigger::Local,
+    }
+}
+
+fn print_crawl_report(report: &CrawlReport) {
+    let mode = if report.dry_run {
+        " (simulation, rien n'est écrit)"
+    } else {
+        ""
+    };
+    println!(
+        "Collecte {}{mode} : {}",
+        report.run_id.as_deref().unwrap_or("-"),
+        report.status.as_str()
+    );
+    println!(
+        "{:<30} {:<13} {:>5} {:>6} {:>6} {:>8}  ERREUR",
+        "SOURCE", "STATUT", "HTTP", "VUS", "NOUV.", "MS"
+    );
+    for s in &report.sources {
+        println!(
+            "{:<30} {:<13} {:>5} {:>6} {:>6} {:>8}  {}",
+            s.source_id,
+            s.status.as_str(),
+            s.http_status
+                .map(|c| c.to_string())
+                .unwrap_or_else(|| "-".into()),
+            s.items_seen,
+            s.items_new,
+            s.duration_ms,
+            s.error.as_deref().unwrap_or("")
+        );
+    }
+    let t = &report.totals;
+    println!(
+        "Sources interrogées : {} ; en erreur : {} ; non échues : {}",
+        t.sources_queried,
+        t.sources_in_error,
+        report.not_due.len()
+    );
+    println!(
+        "Articles détectés : {} ; nouveaux : {} ; mis à jour : {} ; doublons : {} ; durée : {} ms",
+        t.items_seen, t.items_new, t.items_updated, t.duplicates, report.duration_ms
+    );
 }
 
 fn list_sources(config: &Config) {

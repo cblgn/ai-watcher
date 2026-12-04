@@ -26,7 +26,7 @@ Un ensemble **fermé** de stratégies, implémentées en code et paramétrées e
 | Stratégie | Usage | Paramètres TOML |
 |-----------|-------|-----------------|
 | `feed` | RSS, Atom, JSON Feed | `url`, `include_categories`, `include_url_prefix`, `keywords` |
-| `github_releases` | `releases.atom` d'un dépôt | `repo`, `group_patch_releases` |
+| `github_releases` | API REST des releases d'un dépôt (github.com interdit les `.atom` aux robots) | `repo`, `group_patch_releases` |
 | `sitemap` | Sites sans flux avec sitemap | `sitemap_url`, `url_prefix`, `max_new_per_run` ; métadonnées via `og:title`, `article:published_time`, `<time>`, JSON-LD |
 | `html_list` | Page listant des entrées | `item`, `title`, `link`, `date`, `date_format` (sélecteurs CSS) |
 | `hn_algolia` (M6) | Hacker News | `query`, `min_points` |
