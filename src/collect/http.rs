@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 use reqwest::StatusCode;
 use reqwest::header::{
-    ETAG, HeaderMap, IF_MODIFIED_SINCE, IF_NONE_MATCH, LAST_MODIFIED, RETRY_AFTER,
+    ETAG, HeaderMap, IF_MODIFIED_SINCE, IF_NONE_MATCH, LAST_MODIFIED, LOCATION, RETRY_AFTER,
 };
 use tokio::sync::OnceCell;
 use tracing::{debug, warn};
@@ -32,6 +32,8 @@ pub struct HttpConfig {
     pub max_retry_after: Duration,
     pub per_host_delay: Duration,
     pub max_body_bytes: usize,
+    /// Jeton envoyé uniquement à `api.github.com` (limite de 5 000 requêtes/h au lieu de 60).
+    pub github_token: Option<String>,
 }
 
 impl From<&HttpSettings> for HttpConfig {
@@ -44,6 +46,9 @@ impl From<&HttpSettings> for HttpConfig {
             max_retry_after: Duration::from_secs(s.max_retry_after_secs),
             per_host_delay: Duration::from_millis(s.per_host_delay_ms),
             max_body_bytes: s.max_body_bytes,
+            github_token: std::env::var("GITHUB_TOKEN")
+                .ok()
+                .filter(|t| !t.trim().is_empty()),
         }
     }
 }
@@ -80,6 +85,8 @@ pub enum FetchError {
     RetryAfterTooLong { status: u16, wait_secs: u64 },
     #[error("erreur réseau : {0}")]
     Network(String),
+    #[error("plus de {MAX_REDIRECTS} redirections")]
+    TooManyRedirects,
     #[error("réponse de plus de {0} octets")]
     TooLarge(usize),
     #[error("interdit par robots.txt")]
@@ -116,8 +123,17 @@ pub struct HttpClient {
     robots: Mutex<HashMap<String, Arc<OnceCell<RobotsState>>>>,
 }
 
+/// Redirections suivies au plus (RFC 9309 : au moins 5 pour robots.txt).
+const MAX_REDIRECTS: usize = 5;
+
+/// Résultat d'une requête, avant suivi des redirections.
+enum Step {
+    Outcome(FetchOutcome),
+    Redirect(Url),
+}
+
 enum Attempt {
-    Done(FetchOutcome),
+    Done(Step),
     Retry {
         error: FetchError,
         wait: Option<Duration>,
@@ -132,7 +148,8 @@ impl HttpClient {
             .timeout(config.timeout)
             // Un hôte injoignable échoue vite, sans consommer tout le délai de lecture.
             .connect_timeout(config.timeout.min(Duration::from_secs(10)))
-            .redirect(reqwest::redirect::Policy::limited(5))
+            // Redirections suivies à la main : robots.txt et délai par hôte à chaque saut.
+            .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|e| FetchError::Network(e.to_string()))?;
         let product_token = config
@@ -150,27 +167,42 @@ impl HttpClient {
         })
     }
 
-    /// Télécharge `url` après vérification de robots.txt.
+    /// Télécharge `url` ; robots.txt est vérifié pour l'URL et chaque redirection.
     pub async fn fetch(
         &self,
         url: &str,
         validators: &Validators,
     ) -> Result<FetchOutcome, FetchError> {
-        let url = Url::parse(url).map_err(|_| FetchError::InvalidUrl(url.to_owned()))?;
-        match self.robots_for(&url).await {
-            RobotsState::Unavailable(reason) => return Err(FetchError::RobotsUnavailable(reason)),
+        let mut url = Url::parse(url).map_err(|_| FetchError::InvalidUrl(url.to_owned()))?;
+        for _ in 0..=MAX_REDIRECTS {
+            self.check_robots(&url).await?;
+            match self.get_with_retries(&url, validators).await? {
+                Step::Outcome(outcome) => return Ok(outcome),
+                Step::Redirect(next) => {
+                    debug!(from = %url, to = %next, "redirection");
+                    url = next;
+                }
+            }
+        }
+        Err(FetchError::TooManyRedirects)
+    }
+
+    async fn check_robots(&self, url: &Url) -> Result<(), FetchError> {
+        match self.robots_for(url).await {
+            RobotsState::Unavailable(reason) => Err(FetchError::RobotsUnavailable(reason)),
             RobotsState::Rules(robots) => {
                 let path = match url.query() {
                     Some(q) => format!("{}?{q}", url.path()),
                     None => url.path().to_owned(),
                 };
-                if !robots.is_allowed(&self.product_token, &path) {
-                    return Err(FetchError::RobotsDisallowed);
+                if robots.is_allowed(&self.product_token, &path) {
+                    Ok(())
+                } else {
+                    Err(FetchError::RobotsDisallowed)
                 }
             }
-            RobotsState::AllowAll => {}
+            RobotsState::AllowAll => Ok(()),
         }
-        self.get_with_retries(&url, validators).await
     }
 
     async fn robots_for(&self, url: &Url) -> RobotsState {
@@ -180,26 +212,32 @@ impl HttpClient {
             map.entry(origin.clone()).or_default().clone()
         };
         cell.get_or_init(|| async {
-            let robots_url = match url.join("/robots.txt") {
-                Ok(u) => u,
-                Err(_) => return RobotsState::AllowAll,
+            let Ok(mut robots_url) = url.join("/robots.txt") else {
+                return RobotsState::AllowAll;
             };
-            match self
-                .get_with_retries(&robots_url, &Validators::default())
-                .await
-            {
-                Ok(FetchOutcome::Fetched(page)) => {
-                    RobotsState::Rules(Robots::parse(&String::from_utf8_lossy(&page.body)))
-                }
-                Ok(FetchOutcome::NotModified) => RobotsState::AllowAll,
-                Err(FetchError::Status(status)) if (400..500).contains(&status) => {
-                    RobotsState::AllowAll
-                }
-                Err(error) => {
-                    warn!(%origin, %error, "robots.txt indisponible");
-                    RobotsState::Unavailable(error.to_string())
+            for _ in 0..=MAX_REDIRECTS {
+                match self
+                    .get_with_retries(&robots_url, &Validators::default())
+                    .await
+                {
+                    Ok(Step::Redirect(next)) => robots_url = next,
+                    Ok(Step::Outcome(FetchOutcome::Fetched(page))) => {
+                        return RobotsState::Rules(Robots::parse(&String::from_utf8_lossy(
+                            &page.body,
+                        )));
+                    }
+                    Ok(Step::Outcome(FetchOutcome::NotModified)) => return RobotsState::AllowAll,
+                    Err(FetchError::Status(status)) if (400..500).contains(&status) => {
+                        return RobotsState::AllowAll;
+                    }
+                    Err(error) => {
+                        warn!(%origin, %error, "robots.txt indisponible");
+                        return RobotsState::Unavailable(error.to_string());
+                    }
                 }
             }
+            // RFC 9309 : au-delà de 5 redirections, robots.txt est considéré absent.
+            RobotsState::AllowAll
         })
         .await
         .clone()
@@ -209,7 +247,7 @@ impl HttpClient {
         &self,
         url: &Url,
         validators: &Validators,
-    ) -> Result<FetchOutcome, FetchError> {
+    ) -> Result<Step, FetchError> {
         let mut attempt = 0;
         loop {
             self.throttle(url).await;
@@ -246,6 +284,11 @@ impl HttpClient {
         if let Some(date) = &validators.last_modified {
             request = request.header(IF_MODIFIED_SINCE, date);
         }
+        if let Some(token) = &self.config.github_token
+            && url.host_str() == Some("api.github.com")
+        {
+            request = request.bearer_auth(token);
+        }
         let mut response = match request.send().await {
             Ok(r) => r,
             Err(e) => {
@@ -257,7 +300,20 @@ impl HttpClient {
         };
         let status = response.status();
         if status == StatusCode::NOT_MODIFIED {
-            return Attempt::Done(FetchOutcome::NotModified);
+            return Attempt::Done(Step::Outcome(FetchOutcome::NotModified));
+        }
+        if status.is_redirection() {
+            let next = response
+                .headers()
+                .get(LOCATION)
+                .and_then(|v| v.to_str().ok())
+                .and_then(|location| url.join(location).ok());
+            return match next {
+                Some(next) if matches!(next.scheme(), "http" | "https") => {
+                    Attempt::Done(Step::Redirect(next))
+                }
+                _ => Attempt::Fail(FetchError::Status(status.as_u16())),
+            };
         }
         if status == StatusCode::TOO_MANY_REQUESTS || status.is_server_error() {
             return Attempt::Retry {
@@ -296,7 +352,7 @@ impl HttpClient {
                 }
             }
         }
-        Attempt::Done(FetchOutcome::Fetched(FetchedPage {
+        Attempt::Done(Step::Outcome(FetchOutcome::Fetched(FetchedPage {
             status: status.as_u16(),
             final_url,
             content_type: header(&headers, reqwest::header::CONTENT_TYPE),
@@ -305,7 +361,7 @@ impl HttpClient {
                 etag: header(&headers, ETAG),
                 last_modified: header(&headers, LAST_MODIFIED),
             },
-        }))
+        })))
     }
 
     /// Réserve le prochain créneau de l'hôte ; le verrou n'est jamais tenu pendant l'attente.

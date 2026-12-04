@@ -15,6 +15,7 @@ fn config() -> HttpConfig {
         max_retry_after: Duration::from_secs(5),
         per_host_delay: Duration::ZERO,
         max_body_bytes: 1024,
+        github_token: None,
     }
 }
 
@@ -269,5 +270,77 @@ async fn requests_to_the_same_host_are_spaced() {
         started.elapsed() >= Duration::from_millis(300),
         "{:?}",
         started.elapsed()
+    );
+}
+
+#[tokio::test]
+async fn redirects_are_followed() {
+    let server = MockServer::start().await;
+    Mock::given(path("/old"))
+        .respond_with(ResponseTemplate::new(301).insert_header("location", "/new"))
+        .mount(&server)
+        .await;
+    Mock::given(path("/new"))
+        .respond_with(ResponseTemplate::new(200).set_body_string("moved"))
+        .mount(&server)
+        .await;
+    let Ok(FetchOutcome::Fetched(page)) = fetch(&client(), &server, "/old").await else {
+        panic!("page attendue");
+    };
+    assert_eq!(page.body, b"moved");
+    assert_eq!(page.final_url.path(), "/new");
+}
+
+#[tokio::test]
+async fn redirect_to_a_disallowed_path_is_blocked() {
+    let server = MockServer::start().await;
+    Mock::given(path("/robots.txt"))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_string("User-agent: *\nDisallow: /private\n"),
+        )
+        .mount(&server)
+        .await;
+    Mock::given(path("/public"))
+        .respond_with(ResponseTemplate::new(302).insert_header("location", "/private/page"))
+        .mount(&server)
+        .await;
+    Mock::given(path("/private/page"))
+        .respond_with(ResponseTemplate::new(200))
+        .expect(0)
+        .mount(&server)
+        .await;
+    let err = fetch(&client(), &server, "/public").await.unwrap_err();
+    assert!(err.is_blocked(), "{err:?}");
+}
+
+#[tokio::test]
+async fn redirect_loops_are_bounded() {
+    let server = MockServer::start().await;
+    Mock::given(path("/loop"))
+        .respond_with(ResponseTemplate::new(302).insert_header("location", "/loop"))
+        .mount(&server)
+        .await;
+    let err = fetch(&client(), &server, "/loop").await.unwrap_err();
+    assert!(matches!(err, FetchError::TooManyRedirects), "{err:?}");
+}
+
+#[tokio::test]
+async fn github_token_is_never_sent_to_other_hosts() {
+    let server = MockServer::start().await;
+    Mock::given(path("/feed"))
+        .respond_with(ResponseTemplate::new(200))
+        .mount(&server)
+        .await;
+    let client = HttpClient::new(HttpConfig {
+        github_token: Some("secret".into()),
+        ..config()
+    })
+    .unwrap();
+    fetch(&client, &server, "/feed").await.unwrap();
+    let requests = server.received_requests().await.unwrap();
+    assert!(
+        requests
+            .iter()
+            .all(|r| !r.headers.contains_key("authorization"))
     );
 }

@@ -154,7 +154,7 @@ Vérification faite le 2026-12-04 :
 |--------|----------------|-----------|-----------|
 | Simon Willison | Atom `/atom/everything/`, `Last-Modified` | `feed` | Très prolifique et hors sujet par moments → filtre par thèmes. |
 | OpenAI Codex Blog | RSS global `developers.openai.com/rss.xml` (129 items, ETag + Last-Modified) | `feed` + filtre | Pas de flux dédié Codex : filtrer par catégorie/chemin. |
-| GitHub Releases (claude-code, codex) | `releases.atom` existe, mais **`github.com/robots.txt` interdit `/*.atom$`** (constaté en M2-1) | `github_releases` (API REST `api.github.com/repos/{repo}/releases`) | Releases quasi quotidiennes → regrouper les patchs, score faible. API : ETag, 60 req/h sans jeton, `GITHUB_TOKEN` en CI. |
+| GitHub Releases (claude-code, codex) | `releases.atom` existe, mais **`github.com/robots.txt` interdit `/*.atom$`** (constaté en M2-1) | `github_releases` (API REST `api.github.com/repos/{repo}/releases`) | Releases quasi quotidiennes → regrouper les patchs, score faible. API : ETag, 60 req/h sans jeton ; `GITHUB_TOKEN` (variable d'environnement, fourni par Actions) envoyé à `api.github.com` uniquement. |
 | Anthropic Changelog (`claude.com/changelog`) | HTML 700 Ko, pas de flux, pas d'ETag/Last-Modified, robots : Allow | `html_list` (sélecteurs) | Une seule page, entrées en `<article>`/`<h2>`. Fragile : test de fixture + alerte si 0 item. |
 | Anthropic Engineering | HTML, pas de flux ni ETag, `<time>` présents. Les billets pointent vers `/research/...` : le sitemap ne permet pas de les isoler | `html_list` (`article[data-listing-row]`) | Constaté en M1 ; la stratégie sitemap initialement prévue ne fonctionne pas. |
 

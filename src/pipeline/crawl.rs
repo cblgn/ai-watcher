@@ -294,10 +294,47 @@ pub fn process(
     };
 
     let mut reports = Vec::with_capacity(fetched.len());
+    let written = write_sources(conn, run_id.as_deref(), fetched, finished_at, &mut reports);
+    if let (Err(error), Some(run_id)) = (&written, &run_id) {
+        // Best effort : l'exécution ne doit pas rester `running` dans l'historique.
+        if let Err(finish_error) = runs::finish_run(conn, run_id, finished_at, "failed", "{}") {
+            warn!(%finish_error, "impossible de clore l'exécution");
+        }
+        warn!(%error, run = %run_id, "exécution interrompue");
+    }
+    written?;
+
+    let totals = totals(&reports);
+    let status = run_status(&reports);
+    if let Some(run_id) = &run_id {
+        let summary = serde_json::to_string(&totals).unwrap_or_else(|_| "{}".to_owned());
+        runs::finish_run(conn, run_id, finished_at, status.as_str(), &summary)?;
+    }
+    Ok(CrawlReport {
+        run_id,
+        trigger: options.trigger,
+        dry_run: options.dry_run,
+        started_at: started_at.to_owned(),
+        finished_at: finished_at.to_owned(),
+        duration_ms: total_duration.as_millis() as u64,
+        status,
+        totals,
+        not_due,
+        sources: reports,
+    })
+}
+
+fn write_sources(
+    conn: &mut Connection,
+    run_id: Option<&str>,
+    fetched: Vec<Fetched>,
+    finished_at: &str,
+    reports: &mut Vec<SourceReport>,
+) -> Result<(), CrawlError> {
     for item in fetched {
         let (report, state) = evaluate(&item);
         log_source(&report);
-        if let Some(run_id) = &run_id {
+        if let Some(run_id) = run_id {
             let tx = conn.transaction()?;
             runs::record_source_run(
                 &tx,
@@ -319,25 +356,7 @@ pub fn process(
         }
         reports.push(report);
     }
-
-    let totals = totals(&reports);
-    let status = run_status(&reports);
-    if let Some(run_id) = &run_id {
-        let summary = serde_json::to_string(&totals).unwrap_or_else(|_| "{}".to_owned());
-        runs::finish_run(conn, run_id, finished_at, status.as_str(), &summary)?;
-    }
-    Ok(CrawlReport {
-        run_id,
-        trigger: options.trigger,
-        dry_run: options.dry_run,
-        started_at: started_at.to_owned(),
-        finished_at: finished_at.to_owned(),
-        duration_ms: total_duration.as_millis() as u64,
-        status,
-        totals,
-        not_due,
-        sources: reports,
-    })
+    Ok(())
 }
 
 fn evaluate(item: &Fetched) -> (SourceReport, StateOutcome) {
@@ -364,10 +383,9 @@ fn evaluate(item: &Fetched) -> (SourceReport, StateOutcome) {
             match collect::extract(source, page) {
                 Ok(items) => {
                     report.items_seen = items.len();
-                    let v = &page.validators;
-                    StateOutcome::Success {
-                        validators: Some((v.etag.clone(), v.last_modified.clone())),
-                    }
+                    // Les validateurs ne seront mémorisés qu'une fois les articles écrits
+                    // dans la même transaction (M2-2) ; sinon un 304 ferait perdre ces articles.
+                    StateOutcome::Success { validators: None }
                 }
                 // Les validateurs ne sont pas mémorisés : la page devra être relue.
                 Err(error @ ExtractError::NotImplemented(_)) => {

@@ -23,6 +23,7 @@ struct Rule {
 
 impl Robots {
     pub fn parse(text: &str) -> Self {
+        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
         let mut groups: Vec<Group> = Vec::new();
         let mut current = Group::default();
         let mut last_was_agent = false;
@@ -49,7 +50,7 @@ impl Robots {
                     }
                     current.rules.push(Rule {
                         allow: key == "allow",
-                        pattern: value.to_owned(),
+                        pattern: normalize(value),
                     });
                 }
                 _ => last_was_agent = false,
@@ -66,6 +67,8 @@ impl Robots {
         if path == "/robots.txt" {
             return true;
         }
+        let path = normalize(path);
+        let path = path.as_str();
         let token = product_token.to_ascii_lowercase();
         let specific: Vec<&Group> = self
             .groups
@@ -93,6 +96,37 @@ impl Robots {
         }
         best.is_none_or(|(_, allow)| allow)
     }
+}
+
+/// Forme canonique commune aux motifs et aux chemins (RFC 9309 §2.2.2) : octets non ASCII
+/// encodés, caractères non réservés décodés, séquences `%xx` en majuscules.
+fn normalize(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = String::with_capacity(input.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b == b'%'
+            && i + 2 < bytes.len()
+            && let Some(decoded) = std::str::from_utf8(&bytes[i + 1..i + 3])
+                .ok()
+                .and_then(|hex| u8::from_str_radix(hex, 16).ok())
+        {
+            if decoded.is_ascii_alphanumeric() || matches!(decoded, b'-' | b'.' | b'_' | b'~') {
+                out.push(decoded as char);
+            } else {
+                out.push_str(&format!("%{decoded:02X}"));
+            }
+            i += 3;
+        } else if b >= 0x80 {
+            out.push_str(&format!("%{b:02X}"));
+            i += 1;
+        } else {
+            out.push(b as char);
+            i += 1;
+        }
+    }
+    out
 }
 
 fn pattern_matches(pattern: &str, path: &str) -> bool {
@@ -166,5 +200,24 @@ mod tests {
             Robots::parse("User-agent: a\nUser-agent: *  # tous\nDisallow: /tmp # temporaire\n");
         assert!(!robots.is_allowed(UA, "/tmp/file"));
         assert!(robots.is_allowed(UA, "/robots.txt"));
+    }
+
+    #[test]
+    fn leading_byte_order_mark_is_ignored() {
+        assert!(!Robots::parse("\u{feff}User-agent: *\nDisallow: /\n").is_allowed(UA, "/x"));
+    }
+
+    #[test]
+    fn paths_and_patterns_are_compared_after_percent_normalisation() {
+        let robots =
+            Robots::parse("User-agent: *\nDisallow: /café\nDisallow: /%7Euser\nDisallow: /a%2fb\n");
+        assert!(!robots.is_allowed(UA, "/caf%C3%A9/menu"));
+        assert!(!robots.is_allowed(UA, "/caf%c3%a9"));
+        assert!(!robots.is_allowed(UA, "/~user/page"));
+        assert!(!robots.is_allowed(UA, "/a%2Fb"));
+        assert!(
+            robots.is_allowed(UA, "/a/b"),
+            "un `/` encodé n'est pas un séparateur"
+        );
     }
 }
