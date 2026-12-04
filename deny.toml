@@ -1,0 +1,43 @@
+# cargo-deny : failles connues, licences, sources et doublons des dépendances.
+# Vérification locale : `cargo deny check`. Documentation : https://embarkstudios.github.io/cargo-deny/
+
+[graph]
+all-features = true
+
+[advisories]
+# Toute faille RustSec, crate non maintenue ou retirée (yanked) fait échouer la CI.
+# Exception : ajouter l'identifiant dans `ignore` avec la raison et une date de réexamen.
+unmaintained = "workspace"
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Licences permissives uniquement. Ajouter une licence = décision explicite (revue de PR).
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "CDLA-Permissive-2.0", # webpki-roots (certificats racines de rustls)
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib",
+]
+confidence-threshold = 0.9
+unused-allowed-license = "allow"
+
+[licenses.private]
+# Le package `observatory` n'est pas publié (`publish = false`).
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
