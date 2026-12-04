@@ -59,7 +59,10 @@ Ajouter une source utilisant une stratégie existante ne demande que du TOML, pu
 cargo fmt --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
+cargo deny check   # failles, licences et sources des dépendances (cargo-deny)
 ```
+
+Processus de contribution (PR, review, merge automatique) : [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Détection de secrets (gitleaks)
 

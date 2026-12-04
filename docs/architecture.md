@@ -285,7 +285,7 @@ Contraintes connues :
 | CLI | clap (derive) | 4.6 | |
 | Logs | tracing 0.1 + tracing-subscriber 0.3 | — | Format JSON en CI, lisible en local. |
 | Erreurs | thiserror 2, anyhow 1 | — | |
-| Dates | time 0.3 *ou* chrono 0.4 | — | Un seul des deux. feed-rs expose chrono → **chrono**. |
+| Dates | jiff | 1.1 | `chrono` déclaré non maintenu (RUSTSEC-2026-0543, détecté par cargo-deny) ; feed-rs 3.1 utilise jiff. |
 | Hash | sha2 | 0.11 | |
 | URL | url | 2.5 | |
 | Tests | tempfile 3 (wiremock 0.6 et insta 1.49 à partir de M2/M3) | — | Les tests CLI lancent directement le binaire (`CARGO_BIN_EXE_*`), sans assert_cmd. |
