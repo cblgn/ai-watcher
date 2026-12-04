@@ -1,0 +1,514 @@
+//! Commande `crawl` : planification, collecte concurrente, traitement et bilan.
+//!
+//! 1. [`plan`] (synchrone) : sources retenues et validateurs HTTP mémorisés ;
+//! 2. [`fetch_all`] (asynchrone, sans accès à la base) : téléchargements en parallèle borné ;
+//! 3. [`process`] (synchrone) : extraction puis écriture, une transaction par source.
+//!
+//! Une source en erreur n'empêche jamais le traitement des autres.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use jiff::Timestamp;
+use rusqlite::Connection;
+use serde::Serialize;
+use tokio::sync::Semaphore;
+use tokio::task::JoinSet;
+use tracing::{info, warn};
+
+use crate::collect::http::{FetchError, FetchOutcome, HttpClient, Validators};
+use crate::collect::{self, ExtractError};
+use crate::config::{Config, SourceConfig};
+use crate::domain::UpdateFrequency;
+use crate::store::StoreError;
+use crate::store::runs::{self, SourceRunRow, SourceState, StateOutcome};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Selection {
+    /// Sources actives dont la fréquence de collecte est échue.
+    Due,
+    /// Toutes les sources actives, sans tenir compte de la fréquence.
+    All,
+    /// Une source précise, même désactivée.
+    Source(String),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Trigger {
+    Schedule,
+    Manual,
+    Local,
+}
+
+impl Trigger {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Schedule => "schedule",
+            Self::Manual => "manual",
+            Self::Local => "local",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SourceStatus {
+    Ok,
+    NotModified,
+    Skipped,
+    Error,
+    Blocked,
+}
+
+impl SourceStatus {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Ok => "ok",
+            Self::NotModified => "not_modified",
+            Self::Skipped => "skipped",
+            Self::Error => "error",
+            Self::Blocked => "blocked",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RunStatus {
+    Ok,
+    Partial,
+    Failed,
+}
+
+impl RunStatus {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Ok => "ok",
+            Self::Partial => "partial",
+            Self::Failed => "failed",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SourceReport {
+    pub source_id: String,
+    pub status: SourceStatus,
+    pub http_status: Option<u16>,
+    pub items_seen: usize,
+    pub items_new: usize,
+    pub items_updated: usize,
+    pub duplicates: usize,
+    pub duration_ms: u64,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct Totals {
+    pub sources_queried: usize,
+    pub sources_in_error: usize,
+    pub items_seen: usize,
+    pub items_new: usize,
+    pub items_updated: usize,
+    pub duplicates: usize,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CrawlReport {
+    /// `None` en simulation : rien n'est écrit.
+    pub run_id: Option<String>,
+    pub trigger: Trigger,
+    pub dry_run: bool,
+    pub started_at: String,
+    pub finished_at: String,
+    pub duration_ms: u64,
+    pub status: RunStatus,
+    pub totals: Totals,
+    pub not_due: Vec<String>,
+    pub sources: Vec<SourceReport>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum CrawlError {
+    #[error("source inconnue « {0} » (voir `observatory sources list`)")]
+    UnknownSource(String),
+    #[error(transparent)]
+    Store(#[from] StoreError),
+    #[error(transparent)]
+    Sqlite(#[from] rusqlite::Error),
+    #[error("client HTTP : {0}")]
+    Http(#[from] FetchError),
+}
+
+#[derive(Debug, Clone)]
+pub struct PlannedSource {
+    pub source: SourceConfig,
+    pub validators: Validators,
+}
+
+#[derive(Debug)]
+pub struct Plan {
+    pub sources: Vec<PlannedSource>,
+    pub not_due: Vec<String>,
+}
+
+pub fn plan(
+    conn: &Connection,
+    config: &Config,
+    selection: &Selection,
+    now: Timestamp,
+) -> Result<Plan, CrawlError> {
+    let states = runs::source_states(conn)?;
+    let validators = |id: &str| {
+        states
+            .get(id)
+            .map(|s| Validators {
+                etag: s.etag.clone(),
+                last_modified: s.last_modified.clone(),
+            })
+            .unwrap_or_default()
+    };
+    let planned = |s: &SourceConfig| PlannedSource {
+        source: s.clone(),
+        validators: validators(&s.id),
+    };
+
+    let mut plan = Plan {
+        sources: Vec::new(),
+        not_due: Vec::new(),
+    };
+    match selection {
+        Selection::Source(id) => {
+            let source = config
+                .source(id)
+                .ok_or_else(|| CrawlError::UnknownSource(id.clone()))?;
+            if !source.enabled {
+                warn!(source = %id, "source désactivée, collectée sur demande explicite");
+            }
+            plan.sources.push(planned(source));
+        }
+        Selection::All => plan
+            .sources
+            .extend(config.sources.iter().filter(|s| s.enabled).map(planned)),
+        Selection::Due => {
+            for source in config.sources.iter().filter(|s| s.enabled) {
+                if is_due(source, states.get(&source.id), now) {
+                    plan.sources.push(planned(source));
+                } else {
+                    plan.not_due.push(source.id.clone());
+                }
+            }
+        }
+    }
+    Ok(plan)
+}
+
+/// Une source est due si elle n'a jamais été tentée ou si sa fréquence est écoulée.
+/// Une marge de 10 % absorbe les décalages du planificateur (cron en retard).
+fn is_due(source: &SourceConfig, state: Option<&SourceState>, now: Timestamp) -> bool {
+    let Some(last) = state
+        .and_then(|s| s.last_attempt_at.as_deref())
+        .and_then(|t| t.parse::<Timestamp>().ok())
+    else {
+        return true;
+    };
+    let Ok(frequency) = UpdateFrequency::parse(&source.update_frequency) else {
+        return true;
+    };
+    let margin = frequency.as_duration() / 10;
+    let elapsed = now.duration_since(last);
+    elapsed >= jiff::SignedDuration::try_from(frequency.as_duration() - margin).unwrap_or_default()
+}
+
+pub struct Fetched {
+    pub planned: PlannedSource,
+    pub result: Result<FetchOutcome, FetchError>,
+    pub duration: Duration,
+}
+
+/// Télécharge les sources en parallèle (au plus `max_concurrency`), dans l'ordre du plan.
+pub async fn fetch_all(
+    client: Arc<HttpClient>,
+    sources: Vec<PlannedSource>,
+    max_concurrency: usize,
+) -> Vec<Fetched> {
+    let semaphore = Arc::new(Semaphore::new(max_concurrency.max(1)));
+    let mut tasks = JoinSet::new();
+    for (index, planned) in sources.into_iter().enumerate() {
+        let client = Arc::clone(&client);
+        let semaphore = Arc::clone(&semaphore);
+        tasks.spawn(async move {
+            let _permit = semaphore.acquire_owned().await;
+            let started = Instant::now();
+            let url = planned.source.collection.fetch_url(&planned.source.url);
+            let result = client.fetch(&url, &planned.validators).await;
+            (
+                index,
+                Fetched {
+                    planned,
+                    result,
+                    duration: started.elapsed(),
+                },
+            )
+        });
+    }
+    let mut results: Vec<(usize, Fetched)> = Vec::new();
+    while let Some(joined) = tasks.join_next().await {
+        match joined {
+            Ok(item) => results.push(item),
+            Err(error) => warn!(%error, "tâche de collecte interrompue"),
+        }
+    }
+    results.sort_by_key(|(index, _)| *index);
+    results.into_iter().map(|(_, f)| f).collect()
+}
+
+pub struct ProcessOptions {
+    pub trigger: Trigger,
+    pub dry_run: bool,
+    pub app_version: &'static str,
+}
+
+/// Extrait, écrit et produit le bilan. `started_at` et `finished_at` : RFC 3339 UTC.
+pub fn process(
+    conn: &mut Connection,
+    fetched: Vec<Fetched>,
+    not_due: Vec<String>,
+    options: &ProcessOptions,
+    started_at: &str,
+    finished_at: &str,
+    total_duration: Duration,
+) -> Result<CrawlReport, CrawlError> {
+    let run_id = if options.dry_run {
+        None
+    } else {
+        Some(runs::begin_run(
+            conn,
+            started_at,
+            options.trigger.as_str(),
+            false,
+            options.app_version,
+        )?)
+    };
+
+    let mut reports = Vec::with_capacity(fetched.len());
+    let written = write_sources(conn, run_id.as_deref(), fetched, finished_at, &mut reports);
+    if let (Err(error), Some(run_id)) = (&written, &run_id) {
+        // Best effort : l'exécution ne doit pas rester `running` dans l'historique.
+        if let Err(finish_error) = runs::finish_run(conn, run_id, finished_at, "failed", "{}") {
+            warn!(%finish_error, "impossible de clore l'exécution");
+        }
+        warn!(%error, run = %run_id, "exécution interrompue");
+    }
+    written?;
+
+    let totals = totals(&reports);
+    let status = run_status(&reports);
+    if let Some(run_id) = &run_id {
+        let summary = serde_json::to_string(&totals).unwrap_or_else(|_| "{}".to_owned());
+        runs::finish_run(conn, run_id, finished_at, status.as_str(), &summary)?;
+    }
+    Ok(CrawlReport {
+        run_id,
+        trigger: options.trigger,
+        dry_run: options.dry_run,
+        started_at: started_at.to_owned(),
+        finished_at: finished_at.to_owned(),
+        duration_ms: total_duration.as_millis() as u64,
+        status,
+        totals,
+        not_due,
+        sources: reports,
+    })
+}
+
+fn write_sources(
+    conn: &mut Connection,
+    run_id: Option<&str>,
+    fetched: Vec<Fetched>,
+    finished_at: &str,
+    reports: &mut Vec<SourceReport>,
+) -> Result<(), CrawlError> {
+    for item in fetched {
+        let (report, state) = evaluate(&item);
+        log_source(&report);
+        if let Some(run_id) = run_id {
+            let tx = conn.transaction()?;
+            runs::record_source_run(
+                &tx,
+                run_id,
+                &SourceRunRow {
+                    source_id: &report.source_id,
+                    status: report.status.as_str(),
+                    http_status: report.http_status,
+                    items_seen: report.items_seen,
+                    items_new: report.items_new,
+                    items_updated: report.items_updated,
+                    duplicates: report.duplicates,
+                    duration_ms: report.duration_ms,
+                    error: report.error.as_deref(),
+                },
+            )?;
+            runs::update_source_state(&tx, &report.source_id, finished_at, &state)?;
+            tx.commit()?;
+        }
+        reports.push(report);
+    }
+    Ok(())
+}
+
+fn evaluate(item: &Fetched) -> (SourceReport, StateOutcome) {
+    let source = &item.planned.source;
+    let mut report = SourceReport {
+        source_id: source.id.clone(),
+        status: SourceStatus::Ok,
+        http_status: None,
+        items_seen: 0,
+        items_new: 0,
+        items_updated: 0,
+        duplicates: 0,
+        duration_ms: item.duration.as_millis() as u64,
+        error: None,
+    };
+    let state = match &item.result {
+        Ok(FetchOutcome::NotModified) => {
+            report.status = SourceStatus::NotModified;
+            report.http_status = Some(304);
+            StateOutcome::Success { validators: None }
+        }
+        Ok(FetchOutcome::Fetched(page)) => {
+            report.http_status = Some(page.status);
+            match collect::extract(source, page) {
+                Ok(items) => {
+                    report.items_seen = items.len();
+                    // Les validateurs ne seront mémorisés qu'une fois les articles écrits
+                    // dans la même transaction (M2-2) ; sinon un 304 ferait perdre ces articles.
+                    StateOutcome::Success { validators: None }
+                }
+                // Les validateurs ne sont pas mémorisés : la page devra être relue.
+                Err(error @ ExtractError::NotImplemented(_)) => {
+                    report.status = SourceStatus::Skipped;
+                    report.error = Some(error.to_string());
+                    StateOutcome::Skipped
+                }
+                Err(error) => {
+                    report.status = SourceStatus::Error;
+                    report.error = Some(error.to_string());
+                    StateOutcome::Failure {
+                        error: error.to_string(),
+                    }
+                }
+            }
+        }
+        Err(error) => {
+            report.http_status = error.http_status();
+            report.error = Some(error.to_string());
+            if error.is_blocked() {
+                report.status = SourceStatus::Blocked;
+                StateOutcome::Blocked {
+                    error: error.to_string(),
+                }
+            } else {
+                report.status = SourceStatus::Error;
+                StateOutcome::Failure {
+                    error: error.to_string(),
+                }
+            }
+        }
+    };
+    (report, state)
+}
+
+fn log_source(report: &SourceReport) {
+    match report.status {
+        SourceStatus::Error | SourceStatus::Blocked => warn!(
+            source = %report.source_id,
+            status = report.status.as_str(),
+            error = report.error.as_deref().unwrap_or_default(),
+            "source en échec"
+        ),
+        _ => info!(
+            source = %report.source_id,
+            status = report.status.as_str(),
+            items = report.items_seen,
+            new = report.items_new,
+            duration_ms = report.duration_ms,
+            "source traitée"
+        ),
+    }
+}
+
+fn totals(reports: &[SourceReport]) -> Totals {
+    let mut totals = Totals {
+        sources_queried: reports.len(),
+        ..Totals::default()
+    };
+    for r in reports {
+        if matches!(r.status, SourceStatus::Error | SourceStatus::Blocked) {
+            totals.sources_in_error += 1;
+        }
+        totals.items_seen += r.items_seen;
+        totals.items_new += r.items_new;
+        totals.items_updated += r.items_updated;
+        totals.duplicates += r.duplicates;
+    }
+    totals
+}
+
+/// `failed` si toutes les sources interrogées ont échoué, `partial` si certaines.
+fn run_status(reports: &[SourceReport]) -> RunStatus {
+    let failed = reports
+        .iter()
+        .filter(|r| matches!(r.status, SourceStatus::Error | SourceStatus::Blocked))
+        .count();
+    match failed {
+        0 => RunStatus::Ok,
+        n if n == reports.len() => RunStatus::Failed,
+        _ => RunStatus::Partial,
+    }
+}
+
+/// Indexe les rapports par source, pour les tests et l'affichage.
+pub fn by_source(report: &CrawlReport) -> HashMap<&str, &SourceReport> {
+    report
+        .sources
+        .iter()
+        .map(|r| (r.source_id.as_str(), r))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn report(status: SourceStatus) -> SourceReport {
+        SourceReport {
+            source_id: "s".into(),
+            status,
+            http_status: None,
+            items_seen: 0,
+            items_new: 0,
+            items_updated: 0,
+            duplicates: 0,
+            duration_ms: 0,
+            error: None,
+        }
+    }
+
+    #[test]
+    fn run_status_reflects_failures() {
+        use SourceStatus::*;
+        assert_eq!(
+            run_status(&[report(Ok), report(NotModified)]),
+            RunStatus::Ok
+        );
+        assert_eq!(run_status(&[report(Ok), report(Error)]), RunStatus::Partial);
+        assert_eq!(
+            run_status(&[report(Error), report(Blocked)]),
+            RunStatus::Failed
+        );
+        assert_eq!(run_status(&[]), RunStatus::Ok);
+    }
+}

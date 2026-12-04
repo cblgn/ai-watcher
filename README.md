@@ -7,7 +7,7 @@ outils (Claude Code, Codex, Antigravity, Cursor, OpenCode…) et surtout pratiqu
 Monolithe Rust, données SQLite reconstruites depuis un export JSONL versionné, site
 statique Zola + Pagefind publié sur GitHub Pages. Aucun backend, aucun LLM obligatoire.
 
-> État : **M1 (socle)**. La collecte (M2) et le site (M3) ne sont pas encore implémentés.
+> État : **M2 en cours** (collecte). Le site (M3) n'est pas encore implémenté.
 > Voir [docs/roadmap.md](docs/roadmap.md).
 
 ## Prérequis
@@ -26,6 +26,9 @@ $B sources list
 $B db migrate                # crée/met à jour observatory.db et y synchronise la config
 $B db export --dir data      # export JSONL déterministe
 $B db import --dir data      # recharge un export dans une base vide
+$B crawl                     # collecte les sources dont la fréquence est échue
+$B crawl --all --dry-run     # toutes les sources, sans rien écrire
+$B crawl --source anthropic-changelog --report run.json
 $B stats
 ```
 
@@ -33,8 +36,13 @@ Options globales : `--config-dir <dir>` (défaut `config`), `--db <fichier>`,
 `--log-format text|json`, `-v`/`-vv`. Les logs vont sur stderr, les résultats sur stdout ;
 `RUST_LOG` remplace le niveau par défaut.
 
-Codes de sortie : `0` succès (avertissements possibles), `1` erreur d'exécution,
-`2` configuration invalide.
+Codes de sortie : `0` succès (avertissements ou sources en erreur possibles), `1` erreur
+d'exécution, `2` configuration invalide, `3` collecte entièrement en échec (toutes les
+sources interrogées en erreur).
+
+La collecte respecte robots.txt (RFC 9309), espace les requêtes vers un même hôte, utilise
+les requêtes conditionnelles (ETag, Last-Modified) et réessaie avec backoff sur 429/5xx.
+Une source en erreur n'empêche jamais les autres d'être traitées.
 
 ## Configuration
 
