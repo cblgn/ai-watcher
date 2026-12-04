@@ -128,13 +128,12 @@ M2b — sources sans flux :
 
 ## Arbitrages tranchés (2026-12-04)
 
-- A1 : Netlify avec déploiements plafonnés (ADR-0004 révisée).
-- A2 : **ouvert**. Le compte GitHub actuel (Enterprise Managed User) ne peut créer
-  aucun dépôt. Le projet reste local ; à trancher avant M4 (compte personnel ou dépôt
-  fourni par un admin).
+- A1 : GitHub Pages (ADR-0004).
+- A2 : dépôt public sur un compte personnel (`cblgn/ai-watcher`) ; le compte GitHub
+  d'entreprise (Enterprise Managed User) ne peut créer aucun dépôt.
 - A4 : observations éditoriales (ADR-0006 acceptée).
 - A5 : extrait original au MVP, résumés FR en M5.
-- A9 : collecte quotidienne, publication au plus 3 fois par semaine si le site a changé.
+- A9 : collecte et publication quotidiennes, publication seulement si le site a changé.
 - Reste ouvert : A3, A6, A7 (recommandations par défaut appliquées sauf objection), A8 (en M5).
 
 ---
@@ -164,9 +163,8 @@ export idempotent.
 - Anthropic Engineering : le sitemap ne permet pas d'isoler les billets (ils pointent
   vers `/research/...`), la source passe en `html_list` (ADR-0005 mise à jour).
 - Format d'export plat (une table par fichier) plutôt qu'imbriqué (data-model.md mis à jour).
-- Dépôt GitHub : impossible avec le compte Enterprise Managed User (ni public, ni privé
-  dans l'espace personnel). Projet en local en attendant un autre compte ; le user-agent
-  garde le marqueur `OWNER/REPO` (avertissement émis par chaque commande).
+- Dépôt GitHub public `cblgn/ai-watcher` (le compte d'entreprise ne pouvait créer
+  aucun dépôt). Le user-agent pointe dessus.
 
 **Limites restantes**
 - Aucune collecte : les sélecteurs `html_list` ne sont validés que syntaxiquement

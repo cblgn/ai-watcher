@@ -1,6 +1,6 @@
 # ADR-0004 — Hébergement et budget de déploiement
 
-- Statut : **accepté** (2026-12-04, révisé le même jour) — Netlify plafonné
+- Statut : **accepté** (2026-12-04, révisé le même jour) — GitHub Pages, dépôt public
 - Date : 2026-12-04
 
 ## Problème
@@ -57,31 +57,25 @@ que si `public/` a changé.
 
 ## Décision
 
-Première décision : GitHub Pages avec un dépôt public. **Impossible** avec le compte
-GitHub actuel : c'est un Enterprise Managed User, qui ne peut créer ni dépôt public
-(« Public repositories are not permitted for Enterprise Managed Users ») ni, dans cette
-entreprise, de dépôt privé dans son espace personnel.
+**GitHub Pages**, dépôt public `cblgn/ai-watcher`, publication quotidienne seulement si
+`public/` a changé (déploiement par `actions/deploy-pages`).
 
-Décision retenue : **Netlify plafonné** (option 1). Elle fonctionne quel que soit
-l'hébergement du dépôt. Si un compte GitHub personnel est utilisé plus tard, GitHub
-Pages redevient possible et cette ADR pourra être remplacée.
+- L'écart sur les headers HTTP est accepté : CSP posée par `<meta http-equiv>`, site sans
+  script tiers, sans cookie ni contenu utilisateur.
+- Netlify plafonné reste l'option de repli ; l'étape de déploiement est isolée dans le workflow.
 
-- Déploiement depuis GitHub Actions par la CLI Netlify ; build Git automatique de Netlify désactivé.
-- Collecte quotidienne ; publication **au plus 3 fois par semaine**, et seulement si
-  `public/` a changé (hash comparé au dernier déploiement).
-- Garde dans le workflow : compter les déploiements de production du mois via l'API
-  Netlify, et refuser au-delà de 15 (225 crédits sur 300, le reste pour la bande passante).
-- Headers de sécurité via `netlify.toml`.
+Historique : le compte GitHub d'entreprise utilisé en premier (Enterprise Managed User)
+ne pouvait créer aucun dépôt, ni public ni privé, ce qui avait fait retenir Netlify
+plafonné. Le dépôt a finalement été créé sur un compte personnel, et GitHub Pages
+redevient possible.
 
 ## Conséquences
 
-- Le site est en retard de 2 à 3 jours au plus sur la collecte.
-- Un secret `NETLIFY_AUTH_TOKEN` et un `NETLIFY_SITE_ID` sont nécessaires dans le dépôt.
-- Minutes GitHub Actions : dépendent du compte qui hébergera le dépôt (≈ 150 min/mois
-  estimées, à vérifier en M4).
-- Le user-agent de collecte doit pointer vers une URL publique : celle du site Netlify
-  (page « À propos ») ou celle du dépôt s'il est public.
-
+- Aucun secret ni compte externe pour publier ; permissions `pages: write` et
+  `id-token: write` dans le workflow de publication.
+- Dépôt public : minutes Actions illimitées, mais workflows planifiés désactivés après
+  60 jours sans activité ; vérification de fraîcheur et procédure de réactivation en M4.
+- Le user-agent de collecte pointe vers le dépôt public.
 - Le workflow sépare clairement « collecter / persister » et « publier » ;
   changer d'hébergeur ne touche qu'une étape.
 - Les quotas doivent être revérifiés à chaque changement d'offre ; ils sont

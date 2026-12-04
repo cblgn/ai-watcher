@@ -217,10 +217,9 @@ versionné et recalculable (`observatory rescore`).
    `data-pagefind-filter` (thème, outil, source, confiance, mois). Pagefind ne
    fait pas de filtre par intervalle de dates : le filtre temporel est par
    **mois/année**. C'est une limite acceptée.
-4. Publication (ADR-0004) : **Netlify** par CLI depuis Actions, avec auto-build Git
-   désactivé, au plus 3 déploiements par semaine, et seulement si `public/` a changé
-   (comparaison de hash). GitHub Pages est exclu : le compte (Enterprise Managed User)
-   ne peut pas avoir de dépôt public.
+4. Publication (ADR-0004) : **GitHub Pages** via `actions/deploy-pages`, seulement si
+   `public/` a changé. Pas de headers HTTP personnalisés : CSP par `<meta>`.
+   Netlify plafonné reste l'option de repli.
 
 Le site affiche systématiquement : source, niveau de confiance, date de
 publication, date de collecte, lien original, et l'étiquette « interprétation
@@ -233,7 +232,7 @@ on:
   schedule: [{ cron: "17 5 * * *" }]   # éviter l'heure pile (retards fréquents)
   workflow_dispatch: {}
 concurrency: { group: observatory, cancel-in-progress: false }
-permissions: { contents: write }       # push de la branche data
+permissions: { contents: write }       # + pages: write / id-token: write pour la publication
 jobs:
   pipeline:
     timeout-minutes: 30
@@ -303,7 +302,7 @@ un Jaccard sur tokens suffit), `minijinja` (Zola fait le templating).
 
 | Risque | Prob. | Impact | Mitigation |
 |--------|-------|--------|------------|
-| Dépassement du quota Netlify → site en pause | Élevée si déploiement quotidien | Élevé | ADR-0004 : déploiements plafonnés et garde de quota dans le workflow. |
+| Dépassement du quota Netlify → site en pause | Élevée si déploiement quotidien | Élevé | ADR-0004 : GitHub Pages (pas de quota par déploiement). |
 | Scrapers HTML cassés silencieusement (refonte du site) | Élevée | Moyen | Alerte si 0 item ou chute brutale ; fixtures ; `sources validate --live`. |
 | Sites qui bloquent les bots (Cloudflare, Reddit) | Élevée | Moyen | Pas de contournement ; source marquée `blocked` ; alternatives (flux officiels, GitHub). |
 | Bruit des releases (claude-code ≈ quotidien) | Certaine | Moyen | Regroupement des patchs, score faible, vue dédiée. |

@@ -5,7 +5,7 @@ outils (Claude Code, Codex, Antigravity, Cursor, OpenCode…) et surtout pratiqu
 (harness et context engineering, SDD, skills, hooks, MCP, multi-agents, évaluations…).
 
 Monolithe Rust, données SQLite reconstruites depuis un export JSONL versionné, site
-statique Zola + Pagefind publié sur Netlify. Aucun backend, aucun LLM obligatoire.
+statique Zola + Pagefind publié sur GitHub Pages. Aucun backend, aucun LLM obligatoire.
 
 > État : **M1 (socle)**. La collecte (M2) et le site (M3) ne sont pas encore implémentés.
 > Voir [docs/roadmap.md](docs/roadmap.md).
@@ -45,8 +45,7 @@ Codes de sortie : `0` succès (avertissements possibles), `1` erreur d'exécutio
 | `config/topics.toml` | Taxonomie contrôlée et mots-clés de classification |
 
 Ajouter une source utilisant une stratégie existante ne demande que du TOML, puis
-`observatory sources validate`. Avant toute collecte réelle, remplacer `OWNER/REPO` dans
-`settings.http.user_agent` par l'URL publique du projet.
+`observatory sources validate`.
 
 ## Données
 

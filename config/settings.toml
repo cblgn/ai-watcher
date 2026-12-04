@@ -1,9 +1,8 @@
 # Paramètres globaux. Les chemins relatifs sont résolus depuis le répertoire courant.
 
 [http]
-# User-Agent explicite avec un moyen de contact. Remplacer OWNER/REPO par l'URL publique
-# du projet (`sources validate` le signale tant que ce n'est pas fait).
-user_agent = "agentic-observatory/0.1 (+https://github.com/OWNER/REPO)"
+# User-Agent explicite avec un moyen de contact (dépôt public du projet).
+user_agent = "agentic-observatory/0.1 (+https://github.com/cblgn/ai-watcher)"
 timeout_secs = 20
 max_retries = 3
 # Délai minimal entre deux requêtes vers le même hôte.
