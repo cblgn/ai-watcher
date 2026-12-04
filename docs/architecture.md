@@ -182,8 +182,15 @@ Score sur 100, **décomposé et stocké** (`score_details` JSON), affiché au su
 
 Exclus volontairement : nombre de réactions, étoiles, points HN (au mieux
 un signal faible, plafonné, en Phase 6). La récence sert au tri, pas au score.
-Les poids sont dans `settings.toml` : un changement de pondération est
-versionné et recalculable (`observatory rescore`).
+Barème v1 implémenté en M2-3 (`src/pipeline/score.rs`) : les poids sont des constantes
+versionnées (`scoring_version`) plutôt qu'un réglage de `settings.toml`, pour qu'un score
+stocké reste interprétable. Changer les poids = incrémenter la version et lancer
+`observatory rescore`. Le détail est consultable par `observatory classify --explain <id>`.
+
+Classification v1 : mots entiers insensibles à la casse, sauf mot-clé avec majuscule
+(sensible à la casse). Les thèmes d'une source s'appliquent à tous ses articles ; une
+source généraliste n'en déclare aucun. Le texte complet n'étant pas stocké, `classify`
+ne reclasse qu'à partir du titre, du dernier extrait et de l'URL, et n'ôte aucun thème.
 
 ## 7. Persistance sur GitHub Actions (résumé de l'ADR-0002)
 

@@ -7,6 +7,7 @@ use std::time::Duration;
 use jiff::Timestamp;
 use observatory::collect::http::{HttpClient, HttpConfig};
 use observatory::config::{CollectionStrategy, Config, SourceConfig};
+use observatory::pipeline::classify::Classifier;
 use observatory::pipeline::crawl::{
     self, CrawlReport, ProcessOptions, RunStatus, Selection, SourceStatus, Trigger,
 };
@@ -94,8 +95,10 @@ async fn run(
     .unwrap();
     let client = Arc::new(HttpClient::new(HttpConfig::from(&config.settings.http)).unwrap());
     let fetched = crawl::fetch_all(client, plan.sources, 4).await;
+    let classifier = Classifier::new(&config.topics);
     let options = ProcessOptions {
         trigger: Trigger::Local,
+        classifier: &classifier,
         dry_run,
         app_version: "test",
     };
@@ -335,4 +338,79 @@ async fn dry_run_counts_duplicates_across_sources() {
     let report = run(&mut conn, &config, Selection::All, true).await;
     assert_eq!((report.totals.items_new, report.totals.duplicates), (5, 5));
     assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 0);
+}
+
+#[tokio::test]
+async fn crawled_articles_are_classified_and_scored() {
+    let server = server().await;
+    let config = config_with(&server);
+    let mut conn = db(&config);
+    run(
+        &mut conn,
+        &config,
+        Selection::Source("healthy".into()),
+        false,
+    )
+    .await;
+    assert_eq!(
+        count(
+            &conn,
+            "SELECT COUNT(*) FROM articles WHERE score > 0 AND scoring_version = 1"
+        ),
+        5
+    );
+    assert_eq!(
+        count(
+            &conn,
+            "SELECT COUNT(*) FROM articles WHERE score_details = '{}'"
+        ),
+        0
+    );
+    let total: i64 = conn
+        .query_row("SELECT score FROM articles ORDER BY id LIMIT 1", [], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    let details: String = conn
+        .query_row(
+            "SELECT score_details FROM articles ORDER BY id LIMIT 1",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    let parts: serde_json::Value = serde_json::from_str(&details).unwrap();
+    let sum: i64 = parts
+        .as_object()
+        .unwrap()
+        .values()
+        .map(|v| v.as_i64().unwrap())
+        .sum();
+    assert_eq!(sum, total, "le score est la somme de ses facteurs");
+}
+
+#[tokio::test]
+async fn a_second_source_raises_the_confirmation_score() {
+    let server = server().await;
+    let mut config = config_with(&server);
+    let mut mirror = config.sources[0].clone();
+    mirror.id = "mirror".into();
+    config.sources = vec![config.sources[0].clone()];
+    let mut conn = db(&config);
+    run(&mut conn, &config, Selection::All, false).await;
+    let before: i64 = conn
+        .query_row("SELECT MAX(score) FROM articles", [], |r| r.get(0))
+        .unwrap();
+    config.sources.push(mirror);
+    store::sync_config(&mut conn, &config, STARTED).unwrap();
+    run(
+        &mut conn,
+        &config,
+        Selection::Source("mirror".into()),
+        false,
+    )
+    .await;
+    let after: i64 = conn
+        .query_row("SELECT MAX(score) FROM articles", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(after, before + 5);
 }

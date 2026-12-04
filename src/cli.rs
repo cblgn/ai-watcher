@@ -12,9 +12,11 @@ use tracing::{info, warn};
 
 use observatory::collect::http::{HttpClient, HttpConfig};
 use observatory::config::{Config, Severity};
+use observatory::pipeline::classify::Classifier;
 use observatory::pipeline::crawl::{
     self, CrawlReport, ProcessOptions, RunStatus, Selection, Trigger,
 };
+use observatory::pipeline::{requalify, score};
 use observatory::store;
 
 /// Code de sortie d'une configuration invalide (distinct d'une erreur d'exécution, 1).
@@ -58,6 +60,14 @@ pub enum Command {
     Db(DbCommand),
     /// Collecte les sources dont la fréquence est échue (voir --all, --source).
     Crawl(CrawlArgs),
+    /// Reclasse les articles stockés (ajoute des thèmes) et recalcule les scores.
+    Classify {
+        /// Affiche les thèmes, leurs preuves et le détail du score d'un article.
+        #[arg(long, value_name = "ARTICLE_ID")]
+        explain: Option<String>,
+    },
+    /// Recalcule tous les scores (après un changement de pondération).
+    Rescore,
     /// Indicateurs de la base.
     Stats,
 }
@@ -169,6 +179,36 @@ pub fn run(cli: Cli) -> Result<ExitCode> {
             let config = load_valid_config(&cli.config_dir)?;
             let mut conn = open_synced(&db_path(&cli.db, &config), &config)?;
             crawl(&mut conn, &config, args)
+        }
+        Command::Classify { explain } => {
+            let config = load_valid_config(&cli.config_dir)?;
+            let mut conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            match explain {
+                Some(id) => {
+                    let Some(e) = requalify::explain(&conn, &id)? else {
+                        anyhow::bail!("article inconnu « {id} »");
+                    };
+                    print_explanation(&e);
+                }
+                None => {
+                    let report = requalify::reclassify_all(&mut conn, &config, &now())?;
+                    println!(
+                        "{} article(s) reclassé(s) : {} thème(s) ajouté(s), scores recalculés.",
+                        report.articles, report.topics_added
+                    );
+                }
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Rescore => {
+            let config = load_valid_config(&cli.config_dir)?;
+            let conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            let count = score::rescore_all(&conn)?;
+            println!(
+                "{count} score(s) recalculé(s) (barème v{}).",
+                score::SCORING_VERSION
+            );
+            Ok(ExitCode::SUCCESS)
         }
         Command::Stats => {
             let config = load_valid_config(&cli.config_dir)?;
@@ -294,8 +334,10 @@ fn crawl(conn: &mut Connection, config: &Config, args: CrawlArgs) -> Result<Exit
         config.settings.http.max_concurrency,
     ));
 
+    let classifier = Classifier::new(&config.topics);
     let options = ProcessOptions {
         trigger: trigger_from_env(),
+        classifier: &classifier,
         dry_run: args.dry_run,
         app_version: env!("CARGO_PKG_VERSION"),
     };
@@ -331,6 +373,27 @@ fn trigger_from_env() -> Trigger {
         (Ok("true"), _) => Trigger::Manual,
         _ => Trigger::Local,
     }
+}
+
+fn print_explanation(e: &requalify::Explanation) {
+    println!("{} — {}", e.id, e.title);
+    println!("URL : {}", e.url);
+    println!(
+        "Nature : {} ; source principale : {}",
+        e.content_kind, e.primary_source
+    );
+    println!("Vu par : {}", e.sources.join(", "));
+    if let Some(other) = &e.possible_duplicate_of {
+        println!("Doublon possible de : {other} (titre très proche, non fusionné)");
+    }
+    println!("Thèmes :");
+    if e.topics.is_empty() {
+        println!("  (aucun)");
+    }
+    for (topic, method, evidence) in &e.topics {
+        println!("  {topic:<24} {method:<7} {evidence}");
+    }
+    println!("Score : {} / 100 — {}", e.score, e.score_details);
 }
 
 fn print_crawl_report(report: &CrawlReport) {

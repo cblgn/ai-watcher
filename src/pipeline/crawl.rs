@@ -22,7 +22,8 @@ use crate::collect::http::{FetchError, FetchOutcome, HttpClient, Validators};
 use crate::collect::{self, ExtractError};
 use crate::config::{Config, SourceConfig};
 use crate::domain::{RawItem, UpdateFrequency};
-use crate::pipeline::normalize;
+use crate::pipeline::classify::Classifier;
+use crate::pipeline::{normalize, score};
 use crate::store::StoreError;
 use crate::store::articles::{self, WriteOutcome};
 use crate::store::runs::{self, SourceRunRow, SourceState, StateOutcome};
@@ -268,8 +269,9 @@ pub async fn fetch_all(
     results.into_iter().map(|(_, f)| f).collect()
 }
 
-pub struct ProcessOptions {
+pub struct ProcessOptions<'a> {
     pub trigger: Trigger,
+    pub classifier: &'a Classifier,
     pub dry_run: bool,
     pub app_version: &'static str,
 }
@@ -279,7 +281,7 @@ pub fn process(
     conn: &mut Connection,
     fetched: Vec<Fetched>,
     not_due: Vec<String>,
-    options: &ProcessOptions,
+    options: &ProcessOptions<'_>,
     started_at: &str,
     finished_at: &str,
     total_duration: Duration,
@@ -297,7 +299,14 @@ pub fn process(
     };
 
     let mut reports = Vec::with_capacity(fetched.len());
-    let written = write_sources(conn, run_id.as_deref(), fetched, finished_at, &mut reports);
+    let written = write_sources(
+        conn,
+        run_id.as_deref(),
+        fetched,
+        finished_at,
+        options.classifier,
+        &mut reports,
+    );
     if let (Err(error), Some(run_id)) = (&written, &run_id) {
         // Best effort : l'exécution ne doit pas rester `running` dans l'historique.
         if let Err(finish_error) = runs::finish_run(conn, run_id, finished_at, "failed", "{}") {
@@ -332,6 +341,7 @@ fn write_sources(
     run_id: Option<&str>,
     fetched: Vec<Fetched>,
     finished_at: &str,
+    classifier: &Classifier,
     reports: &mut Vec<SourceReport>,
 ) -> Result<(), CrawlError> {
     let Some(run_id) = run_id else {
@@ -339,7 +349,7 @@ fn write_sources(
         // Les compteurs tiennent compte des doublons entre sources ; rien n'est écrit.
         let tx = conn.transaction()?;
         for item in fetched {
-            let (report, _) = evaluate(&tx, &item, finished_at)?;
+            let (report, _) = evaluate(&tx, &item, finished_at, classifier)?;
             log_source(&report);
             reports.push(report);
         }
@@ -348,7 +358,7 @@ fn write_sources(
     for item in fetched {
         // Articles, bilan et état de la source dans une seule transaction.
         let tx = conn.transaction()?;
-        let (report, state) = evaluate(&tx, &item, finished_at)?;
+        let (report, state) = evaluate(&tx, &item, finished_at, classifier)?;
         log_source(&report);
         runs::record_source_run(
             &tx,
@@ -376,6 +386,7 @@ fn evaluate(
     conn: &Connection,
     item: &Fetched,
     now: &str,
+    classifier: &Classifier,
 ) -> Result<(SourceReport, StateOutcome), CrawlError> {
     let source = &item.planned.source;
     let mut report = SourceReport {
@@ -402,10 +413,11 @@ fn evaluate(
                     report.items_seen = raw_items.len();
                     store_items(
                         conn,
-                        &source.id,
+                        source,
                         &raw_items,
                         &page.final_url,
                         now,
+                        classifier,
                         &mut report,
                     )?;
                     // Mémorisés seulement maintenant : les articles sont écrits dans la même transaction.
@@ -450,23 +462,38 @@ fn evaluate(
 
 fn store_items(
     conn: &Connection,
-    source_id: &str,
+    source: &SourceConfig,
     raw_items: &[RawItem],
     base: &Url,
     now: &str,
+    classifier: &Classifier,
     report: &mut SourceReport,
 ) -> Result<(), CrawlError> {
     for raw in raw_items {
         let Some(item) = normalize::normalize_item(raw, base) else {
-            debug!(source = source_id, url = %raw.url, "entrée ignorée (URL ou titre invalide)");
+            debug!(source = %source.id, url = %raw.url, "entrée ignorée (URL ou titre invalide)");
             continue;
         };
-        match articles::upsert_item(conn, source_id, &item, now)?.outcome {
+        let written = articles::upsert_item(conn, &source.id, &item, now)?;
+        match written.outcome {
             WriteOutcome::New => report.items_new += 1,
             WriteOutcome::Updated => report.items_updated += 1,
             WriteOutcome::Duplicate => report.duplicates += 1,
-            WriteOutcome::Unchanged => {}
+            WriteOutcome::Unchanged => continue,
         }
+        // Le texte complet n'est disponible qu'ici : il sert à classer, puis il est jeté.
+        let topics = classifier.classify(
+            &item.title,
+            &item.text,
+            &item.canonical_url,
+            &source.id,
+            &source.topics,
+        );
+        articles::assign_rule_topics(conn, &written.article_id, &topics, now)?;
+        if written.outcome == WriteOutcome::New {
+            articles::flag_similar_title(conn, &written.article_id, now)?;
+        }
+        score::rescore_article(conn, &written.article_id)?;
     }
     Ok(())
 }

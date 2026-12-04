@@ -376,9 +376,7 @@ fn validate_sources(sources: &[SourceConfig], topic_ids: &HashSet<&str>, issues:
         if !(1..=3).contains(&source.priority) {
             issues.error(format!("{loc}.priority"), "doit être comprise entre 1 et 3");
         }
-        if source.topics.is_empty() {
-            issues.error(format!("{loc}.topics"), "au moins un thème est requis");
-        }
+        // Liste vide autorisée : source généraliste, seules les règles de topics.toml classent ses articles.
         for topic in &source.topics {
             if !topic_ids.contains(topic.as_str()) {
                 issues.error(
