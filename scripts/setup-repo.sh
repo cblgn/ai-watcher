@@ -50,7 +50,8 @@ ruleset=$(cat <<JSON
 JSON
 )
 
-existing=$(gh api "repos/$REPO/rulesets" --jq ".[] | select(.name == \"$RULESET_NAME\") | .id")
+existing=$(gh api --paginate "repos/$REPO/rulesets?includes_parents=false" \
+  --jq ".[] | select(.name == \"$RULESET_NAME\") | .id")
 if [ -n "$existing" ]; then
   gh api -X PUT "repos/$REPO/rulesets/$existing" --input - --silent <<<"$ruleset"
   echo "Ruleset $RULESET_NAME mis à jour (id $existing)."

@@ -34,8 +34,10 @@ exige une PR, une branche à jour et quatre checks verts :
 `agent-review` est un statut de commit posé par
 [scripts/agent-review-status.sh](scripts/agent-review-status.sh) : `pending` à l'ouverture,
 `success` quand la review ne relève plus de problème bloquant, `failure` sinon. Le compte
-rendu de la review est publié en commentaire de la PR. Un nouveau commit réinitialise
-le statut : il faut une nouvelle review.
+rendu de la review est publié en commentaire de la PR. Le statut est attaché à un commit :
+tout nouveau commit sur la PR, y compris une mise à jour de branche (« Update branch »)
+ou un rebase de Dependabot, le fait disparaître. Il faut alors une nouvelle review,
+puis relancer le script.
 
 L'auto-merge (squash) est activé sur chaque PR dès son ouverture : GitHub fusionne seul
 quand les quatre checks sont verts. Aucune approbation humaine n'est requise.

@@ -5,8 +5,9 @@
 # Permission du token : Commit statuses RW. Voir CONTRIBUTING.md, « Review et merge ».
 set -euo pipefail
 
-PR="$1"
-STATE="$2"
+USAGE="usage : scripts/agent-review-status.sh <pr> <pending|success|failure> [description]"
+PR="${1:?$USAGE}"
+STATE="${2:?$USAGE}"
 DESCRIPTION="${3:-}"
 REPO="${REPO:-cblgn/ai-watcher}"
 
