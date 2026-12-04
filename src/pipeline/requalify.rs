@@ -14,6 +14,9 @@ use crate::pipeline::score;
 use crate::store::StoreError;
 use crate::store::articles;
 
+/// `(id, titre, URL, sources séparées par des espaces, dernier extrait)`.
+type ArticleRow = (String, String, String, Option<String>, Option<String>);
+
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct ReclassifyReport {
     pub articles: usize,
@@ -31,7 +34,7 @@ pub fn reclassify_all(
         .iter()
         .map(|s| (s.id.as_str(), s.topics.as_slice()))
         .collect();
-    let rows: Vec<(String, String, String, Option<String>, Option<String>)> = conn
+    let rows: Vec<ArticleRow> = conn
         .prepare(
             "SELECT a.id, a.title, a.canonical_url,
                     (SELECT group_concat(s.source_id, ' ') FROM article_sightings s WHERE s.article_id = a.id),
