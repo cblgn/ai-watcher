@@ -1,6 +1,6 @@
 //! Extraction sur des réponses réelles enregistrées (tests/fixtures/sources, 5 entrées chacune).
 
-use observatory::collect::{ExtractError, feed, github};
+use observatory::collect::{ExtractError, feed, github, html};
 use observatory::domain::ContentKind;
 
 fn fixture(name: &str) -> Vec<u8> {
@@ -142,4 +142,99 @@ fn plain_text_titles_keep_angle_brackets_and_alternate_link_is_preferred() {
     assert_eq!(items[0].title, "Using Vec<T> in agents");
     assert_eq!(items[0].url, "https://example.com/post");
     assert_eq!(items[0].text, "Hello world");
+}
+
+fn selectors_engineering() -> html::HtmlSelectors<'static> {
+    html::HtmlSelectors {
+        item: "article[data-listing-row]",
+        title: "h3",
+        link: "h3 a[href]",
+        date: Some("time"),
+        date_format: Some("%b %d, %Y"),
+        summary: None,
+    }
+}
+
+#[test]
+fn html_list_of_anthropic_engineering() {
+    let items = html::extract(
+        &fixture("anthropic-engineering.html"),
+        &selectors_engineering(),
+        ContentKind::Post,
+    )
+    .unwrap();
+    assert_eq!(items.len(), 5);
+    assert_eq!(items[0].title, "Migrating our Messages API to Rust");
+    assert_eq!(items[0].url, "/research/migrating-api-to-rust");
+    assert_eq!(
+        items[0].published_at.as_deref(),
+        Some("2026-11-25T00:00:00Z")
+    );
+    assert!(
+        items
+            .iter()
+            .all(|i| !i.title.is_empty() && i.url.starts_with('/') && i.published_at.is_some())
+    );
+}
+
+#[test]
+fn html_list_of_claude_changelog_includes_summary_and_product_tags() {
+    let selectors = html::HtmlSelectors {
+        item: "article[data-post]",
+        title: "h2",
+        link: "h2 a[href]",
+        date: Some("span[class*='postDate']"),
+        date_format: Some("%b %d, %Y"),
+        summary: Some("div[class*='summary'], div[class*='tags'] a"),
+    };
+    let items = html::extract(
+        &fixture("claude-changelog.html"),
+        &selectors,
+        ContentKind::ChangelogEntry,
+    )
+    .unwrap();
+    assert_eq!(items.len(), 5);
+    let first = &items[0];
+    assert_eq!(
+        first.title,
+        "Control mobile app access for your organization"
+    );
+    assert_eq!(first.url, "/changelog/control-claude-mobile-access");
+    assert_eq!(first.published_at.as_deref(), Some("2026-12-02T00:00:00Z"));
+    assert!(first.text.contains("Owners on Team and Enterprise plans"));
+    assert!(
+        first.text.contains("Admin controls"),
+        "étiquettes incluses : {}",
+        first.text
+    );
+    assert!(
+        !first.text.contains("Dec 2, 2026"),
+        "la date n'est pas dans le résumé"
+    );
+}
+
+#[test]
+fn html_list_prefers_the_datetime_attribute_and_rejects_invalid_selectors() {
+    let page = br#"<ul><li class="e"><a href="/x">X</a><time datetime="2026-11-30T08:00:00+01:00">hier</time></li></ul>"#;
+    let selectors = html::HtmlSelectors {
+        item: "li.e",
+        title: "a",
+        link: "a",
+        date: Some("time"),
+        date_format: None,
+        summary: None,
+    };
+    let items = html::extract(page, &selectors, ContentKind::Post).unwrap();
+    assert_eq!(
+        items[0].published_at.as_deref(),
+        Some("2026-11-30T07:00:00Z")
+    );
+    let broken = html::HtmlSelectors {
+        item: "li[",
+        ..selectors
+    };
+    assert!(matches!(
+        html::extract(page, &broken, ContentKind::Post),
+        Err(ExtractError::Parse(_))
+    ));
 }

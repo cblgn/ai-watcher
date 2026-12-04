@@ -414,3 +414,76 @@ async fn a_second_source_raises_the_confirmation_score() {
         .unwrap();
     assert_eq!(after, before + 5);
 }
+
+fn html_source(server: &MockServer, id: &str, route: &str) -> SourceConfig {
+    let config = config_with(server);
+    SourceConfig {
+        id: id.into(),
+        collection: CollectionStrategy::HtmlList {
+            item: "article".into(),
+            title: "h2".into(),
+            link: "a".into(),
+            date: None,
+            date_format: None,
+            summary: None,
+        },
+        url: format!("{}{route}", server.uri()),
+        ..config.sources[0].clone()
+    }
+}
+
+fn articles_page(n: usize) -> String {
+    (0..n)
+        .map(|i| format!("<article><h2><a href=\"/p/{i}\">Billet {i}</a></h2></article>"))
+        .collect()
+}
+
+#[tokio::test]
+async fn an_html_list_page_without_entries_is_an_error() {
+    let server = server().await;
+    Mock::given(path("/redesigned"))
+        .respond_with(ResponseTemplate::new(200).set_body_string("<main>Nouvelle maquette</main>"))
+        .mount(&server)
+        .await;
+    let mut config = config_with(&server);
+    config.sources = vec![html_source(&server, "list", "/redesigned")];
+    let mut conn = db(&config);
+    let report = run(&mut conn, &config, Selection::All, false).await;
+    assert_eq!(report.sources[0].status, SourceStatus::Error);
+    assert!(
+        report.sources[0]
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("sélecteurs")
+    );
+}
+
+#[tokio::test]
+async fn a_sharp_drop_in_entries_is_reported() {
+    let server = server().await;
+    Mock::given(path("/list"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(articles_page(8)))
+        .up_to_n_times(1)
+        .with_priority(1)
+        .mount(&server)
+        .await;
+    Mock::given(path("/list"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(articles_page(2)))
+        .mount(&server)
+        .await;
+    let mut config = config_with(&server);
+    config.sources = vec![html_source(&server, "list", "/list")];
+    let mut conn = db(&config);
+    let first = run(&mut conn, &config, Selection::All, false).await;
+    assert_eq!(first.sources[0].items_new, 8);
+    let second = run(&mut conn, &config, Selection::All, false).await;
+    assert_eq!(second.sources[0].status, SourceStatus::Ok);
+    assert!(
+        second.sources[0]
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("baisse brutale")
+    );
+}

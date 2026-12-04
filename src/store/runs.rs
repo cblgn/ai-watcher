@@ -189,3 +189,16 @@ pub fn update_source_state(
     }
     Ok(())
 }
+
+/// Nombre d'entrées de la dernière collecte réussie avec contenu (hors 304) d'une source.
+pub fn last_items_seen(conn: &Connection, source_id: &str) -> Result<Option<usize>, StoreError> {
+    let seen: Option<i64> = conn
+        .query_row(
+            "SELECT sr.items_seen FROM source_runs sr JOIN collection_runs r ON r.id = sr.run_id
+             WHERE sr.source_id = ?1 AND sr.status = 'ok' ORDER BY r.started_at DESC, r.id DESC LIMIT 1",
+            [source_id],
+            |r| r.get(0),
+        )
+        .optional()?;
+    Ok(seen.map(|n| n.max(0) as usize))
+}

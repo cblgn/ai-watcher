@@ -226,6 +226,9 @@ fn is_due(source: &SourceConfig, state: Option<&SourceState>, now: Timestamp) ->
     elapsed >= jiff::SignedDuration::try_from(frequency.as_duration() - margin).unwrap_or_default()
 }
 
+/// En dessous, une baisse du nombre d'entrées n'est pas signalée (variations normales).
+const DROP_ALERT_MIN_ITEMS: usize = 4;
+
 pub struct Fetched {
     pub planned: PlannedSource,
     pub result: Result<FetchOutcome, FetchError>,
@@ -409,8 +412,27 @@ fn evaluate(
         Ok(FetchOutcome::Fetched(page)) => {
             report.http_status = Some(page.status);
             match collect::extract(source, page) {
+                Ok(raw_items)
+                    if raw_items.is_empty() && collect::expects_items(&source.collection) =>
+                {
+                    let error = "aucune entrée extraite : sélecteurs probablement obsolètes (refonte du site ?)".to_owned();
+                    report.status = SourceStatus::Error;
+                    report.error = Some(error.clone());
+                    StateOutcome::Failure { error }
+                }
                 Ok(raw_items) => {
                     report.items_seen = raw_items.len();
+                    if let Some(previous) = runs::last_items_seen(conn, &source.id)?
+                        && previous >= DROP_ALERT_MIN_ITEMS
+                        && raw_items.len() * 2 < previous
+                    {
+                        let warning = format!(
+                            "baisse brutale : {} entrée(s) contre {previous} à la collecte précédente",
+                            raw_items.len()
+                        );
+                        warn!(source = %source.id, "{warning}");
+                        report.error = Some(warning);
+                    }
                     store_items(
                         conn,
                         source,

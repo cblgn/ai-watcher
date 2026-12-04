@@ -8,7 +8,7 @@
 # update_frequency : nombre + unité m | h | d | w (ex. "6h", "1d")
 # topics      : thèmes attribués à tous les articles de la source ; liste vide pour une
 #               source généraliste (seules les règles de topics.toml s'appliquent)
-# [sources.collection] strategy : feed | github_releases | sitemap | html_list
+# [sources.collection] strategy : feed | github_releases | html_list (sitemap : non implémentée)
 
 [[sources]]
 id = "simon-willison"
@@ -86,14 +86,14 @@ category = "engineering_blog"
 trust_level = "primary"
 priority = 1
 enabled = true
-topics = ["coding-agents"]
+topics = []
 update_frequency = "1d"
-limits = "Pas de flux ni d'ETag. Les billets pointent vers /research/... et le sitemap ne permet pas de les isoler : extraction HTML de la page de liste (fragile en cas de refonte)."
+limits = "Pas de flux ni d'ETag ; extraction HTML de la page de liste (fragile en cas de refonte). La liste ne donne que titre et date : la classification ne voit que le titre. Les billets pointent vers /research/..."
 [sources.collection]
 strategy = "html_list"
 item = "article[data-listing-row]"
 title = "h3"
-link = "a[href]"
+link = "h3 a[href]"
 date = "time"
 date_format = "%b %d, %Y"
 
@@ -106,9 +106,9 @@ category = "official"
 trust_level = "primary"
 priority = 1
 enabled = true
-topics = ["claude-code"]
+topics = []
 update_frequency = "1d"
-limits = "Pas de flux ni d'ETag. Page unique (~700 Ko) ; classes CSS hachées, extraction basée sur l'attribut data-post. Couvre tous les produits Claude, pas seulement Claude Code."
+limits = "Pas de flux ni d'ETag. Page unique (~700 Ko) ; classes CSS hachées, extraction basée sur l'attribut data-post. Couvre tous les produits Claude : pas de thème par défaut, le texte classé inclut les étiquettes produit (« Claude Code »)."
 [sources.collection]
 strategy = "html_list"
 item = "article[data-post]"
@@ -116,3 +116,4 @@ title = "h2"
 link = "h2 a[href]"
 date = "span[class*='postDate']"
 date_format = "%b %d, %Y"
+summary = "div[class*='summary'], div[class*='tags'] a"

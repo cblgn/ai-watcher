@@ -139,6 +139,9 @@ pub enum CollectionStrategy {
         date: Option<String>,
         #[serde(default)]
         date_format: Option<String>,
+        /// Texte de l'entrée ; par défaut tout le texte de l'élément.
+        #[serde(default)]
+        summary: Option<String>,
     },
 }
 
@@ -415,16 +418,12 @@ fn validate_strategy(strategy: &CollectionStrategy, loc: &str, issues: &mut Issu
                 );
             }
         }
-        CollectionStrategy::Sitemap {
-            sitemap_url,
-            url_prefix,
-            max_new_per_run,
-        } => {
-            check_http_url(sitemap_url, &format!("{loc}.sitemap_url"), issues);
-            check_http_url(url_prefix, &format!("{loc}.url_prefix"), issues);
-            if *max_new_per_run == 0 {
-                issues.error(format!("{loc}.max_new_per_run"), "doit être supérieur à 0");
-            }
+        CollectionStrategy::Sitemap { .. } => {
+            // Exigerait un second téléchargement par page ; aucune source ne le requiert (ADR-0005).
+            issues.error(
+                format!("{loc}.strategy"),
+                "la stratégie `sitemap` n'est pas implémentée : utiliser `feed` ou `html_list`",
+            );
         }
         CollectionStrategy::HtmlList {
             item,
@@ -432,10 +431,20 @@ fn validate_strategy(strategy: &CollectionStrategy, loc: &str, issues: &mut Issu
             link,
             date,
             date_format,
+            summary,
         } => {
             for (field, selector) in [("item", item), ("title", title), ("link", link)] {
                 if selector.trim().is_empty() {
                     issues.error(format!("{loc}.{field}"), "sélecteur CSS manquant");
+                } else if let Err(e) = crate::collect::html::parse_selector(selector) {
+                    issues.error(format!("{loc}.{field}"), e.to_string());
+                }
+            }
+            for (field, selector) in [("date", date), ("summary", summary)] {
+                if let Some(selector) = selector.as_deref().filter(|s| !s.trim().is_empty())
+                    && let Err(e) = crate::collect::html::parse_selector(selector)
+                {
+                    issues.error(format!("{loc}.{field}"), e.to_string());
                 }
             }
             match (date, date_format) {

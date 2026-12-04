@@ -124,3 +124,56 @@ url = "https://example.com/feed"
     );
     assert!(err.contains("trust"), "{err}");
 }
+
+#[test]
+fn sitemap_strategy_and_invalid_css_selectors_are_rejected() {
+    let dir = config_with_sources(
+        r#"
+[[sources]]
+id = "sm"
+name = "Sitemap"
+url = "https://example.com/"
+type = "blog"
+category = "media"
+trust_level = "secondary"
+priority = 1
+enabled = true
+topics = []
+update_frequency = "1d"
+[sources.collection]
+strategy = "sitemap"
+sitemap_url = "https://example.com/sitemap.xml"
+url_prefix = "https://example.com/blog/"
+
+[[sources]]
+id = "css"
+name = "CSS"
+url = "https://example.com/"
+type = "blog"
+category = "media"
+trust_level = "secondary"
+priority = 1
+enabled = true
+topics = []
+update_frequency = "1d"
+[sources.collection]
+strategy = "html_list"
+item = "article["
+title = "h2"
+link = "a"
+summary = "p:::"
+"#,
+    );
+    let config = Config::load(dir.path()).unwrap();
+    let errors = errors(&config);
+    let locations: Vec<&str> = errors.iter().map(|(l, _)| l.as_str()).collect();
+    assert_eq!(
+        locations,
+        vec![
+            "sources[sm].collection.strategy",
+            "sources[css].collection.item",
+            "sources[css].collection.summary"
+        ],
+        "{errors:#?}"
+    );
+}
