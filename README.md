@@ -62,5 +62,24 @@ cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
 ```
 
+### Détection de secrets (gitleaks)
+
+La CI analyse tout l'historique à chaque push (job `secrets`). En local, un hook
+pre-commit versionné bloque les commits contenant un secret :
+
+```bash
+# gitleaks 8.30.1 : binaire officiel, somme de contrôle vérifiée
+V=8.30.1; cd "$(mktemp -d)"
+curl -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v$V/gitleaks_${V}_linux_x64.tar.gz
+curl -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v$V/gitleaks_${V}_checksums.txt
+grep " gitleaks_${V}_linux_x64.tar.gz\$" gitleaks_${V}_checksums.txt | sha256sum -c -
+tar xzf gitleaks_${V}_linux_x64.tar.gz gitleaks && install -m 755 gitleaks ~/.local/bin/
+cd - && git config core.hooksPath .githooks
+```
+
+Les secrets (jetons GitHub, Netlify, clés d'API LLM) ne vont jamais dans le dépôt :
+secrets GitHub Actions en CI, fichiers hors du projet en local. `.env` et `*.token`
+sont ignorés par git par précaution.
+
 Documentation : [architecture](docs/architecture.md), [modèle de données](docs/data-model.md),
 [roadmap](docs/roadmap.md), [décisions](docs/decisions/).
