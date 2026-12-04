@@ -35,7 +35,7 @@ pub fn upsert_item(
     now: &str,
 ) -> Result<Written, StoreError> {
     let existing = find_existing(conn, source_id, item)?;
-    let Some((mut id, by_external_id)) = existing else {
+    let Some((mut id, url_may_have_moved)) = existing else {
         let id = unique_article_id(conn, &item.canonical_url)?;
         conn.execute(
             "INSERT INTO articles (id, canonical_url, title, content_kind, published_at, source_updated_at,
@@ -60,7 +60,7 @@ pub fn upsert_item(
         });
     };
 
-    if by_external_id {
+    if url_may_have_moved {
         let current_url: String = conn.query_row(
             "SELECT canonical_url FROM articles WHERE id = ?1",
             [&id],
@@ -155,7 +155,8 @@ pub fn upsert_item(
     })
 }
 
-/// `(id, trouvé par identifiant externe)`.
+/// `(id, URL susceptible d'avoir été déplacée)` : vrai si trouvé par identifiant externe,
+/// ou par empreinte d'un article que la même source voyait déjà.
 fn find_existing(
     conn: &Connection,
     source_id: &str,
@@ -180,10 +181,23 @@ fn find_existing(
             |r| r.get(0),
         )
         .optional()?;
-    match by_url {
-        Some(id) => Ok(Some((id, false))),
-        None => Ok(find_by_content(conn, item)?.map(|id| (id, false))),
+    if let Some(id) = by_url {
+        return Ok(Some((id, false)));
     }
+    let Some(id) = find_by_content(conn, item)? else {
+        return Ok(None);
+    };
+    // Même contenu, déjà vu par cette source sous une autre URL : l'URL a été déplacée
+    // (traité comme une correspondance par identifiant externe).
+    let same_source = conn
+        .query_row(
+            "SELECT 1 FROM article_sightings WHERE article_id = ?1 AND source_id = ?2",
+            params![id, source_id],
+            |_| Ok(()),
+        )
+        .optional()?
+        .is_some();
+    Ok(Some((id, same_source)))
 }
 
 /// Longueur minimale d'un texte pour fusionner deux URL par empreinte : en dessous,

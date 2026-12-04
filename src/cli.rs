@@ -202,8 +202,10 @@ pub fn run(cli: Cli) -> Result<ExitCode> {
         }
         Command::Rescore => {
             let config = load_valid_config(&cli.config_dir)?;
-            let conn = open_synced(&db_path(&cli.db, &config), &config)?;
-            let count = score::rescore_all(&conn)?;
+            let mut conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            let tx = conn.transaction()?;
+            let count = score::rescore_all(&tx)?;
+            tx.commit()?;
             println!(
                 "{count} score(s) recalculé(s) (barème v{}).",
                 score::SCORING_VERSION

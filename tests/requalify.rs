@@ -69,3 +69,40 @@ fn reclassification_adds_topics_from_title_and_excerpt_then_rescores() {
     assert_eq!(e.score, after);
     assert!(requalify::explain(&conn, "a_inconnu").unwrap().is_none());
 }
+
+#[test]
+fn reclassification_applies_topics_of_every_source_that_saw_the_article() {
+    let (mut conn, mut config, id) = setup();
+    let other = "openai-developers-codex";
+    let item = NormalizedItem {
+        canonical_url: "https://e.org/post".into(),
+        item_url: "https://e.org/post".into(),
+        external_id: None,
+        title: "Weekly notes".into(),
+        kind: ContentKind::Post,
+        published_at: None,
+        updated_at: None,
+        excerpt: String::new(),
+        content_hash: content_hash("Weekly notes", ""),
+        content_length: 0,
+        text: String::new(),
+    };
+    articles::upsert_item(&conn, other, &item, NOW).unwrap();
+    config
+        .sources
+        .iter_mut()
+        .find(|s| s.id == other)
+        .unwrap()
+        .topics = vec!["hooks".into()];
+    requalify::reclassify_all(&mut conn, &config, NOW).unwrap();
+    let e = requalify::explain(&conn, &id).unwrap().unwrap();
+    assert!(
+        e.topics.contains(&(
+            "hooks".to_owned(),
+            "rule".to_owned(),
+            format!("source:{other}")
+        )),
+        "{:?}",
+        e.topics
+    );
+}

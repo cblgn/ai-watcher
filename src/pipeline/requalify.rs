@@ -31,9 +31,10 @@ pub fn reclassify_all(
         .iter()
         .map(|s| (s.id.as_str(), s.topics.as_slice()))
         .collect();
-    let rows: Vec<(String, String, String, String, Option<String>)> = conn
+    let rows: Vec<(String, String, String, Option<String>, Option<String>)> = conn
         .prepare(
-            "SELECT a.id, a.title, a.canonical_url, a.primary_source_id,
+            "SELECT a.id, a.title, a.canonical_url,
+                    (SELECT group_concat(s.source_id, ' ') FROM article_sightings s WHERE s.article_id = a.id),
                     (SELECT v.excerpt FROM article_versions v WHERE v.article_id = a.id
                      ORDER BY v.version_no DESC LIMIT 1)
              FROM articles a ORDER BY a.id",
@@ -48,16 +49,24 @@ pub fn reclassify_all(
         articles: rows.len(),
         ..ReclassifyReport::default()
     };
-    for (id, title, url, source, excerpt) in rows {
-        let topics = source_topics.get(source.as_str()).copied().unwrap_or(&[]);
-        let matches = classifier.classify(
-            &title,
-            excerpt.as_deref().unwrap_or(""),
-            &url,
-            &source,
-            topics,
-        );
-        report.topics_added += articles::assign_rule_topics(&tx, &id, &matches, now)?;
+    for (id, title, url, sources, excerpt) in rows {
+        // Les thèmes de chaque source ayant vu l'article s'appliquent, comme lors de la collecte.
+        for source in sources
+            .as_deref()
+            .unwrap_or_default()
+            .split(' ')
+            .filter(|s| !s.is_empty())
+        {
+            let topics = source_topics.get(source).copied().unwrap_or(&[]);
+            let matches = classifier.classify(
+                &title,
+                excerpt.as_deref().unwrap_or(""),
+                &url,
+                source,
+                topics,
+            );
+            report.topics_added += articles::assign_rule_topics(&tx, &id, &matches, now)?;
+        }
     }
     score::rescore_all(&tx)?;
     tx.commit()?;
