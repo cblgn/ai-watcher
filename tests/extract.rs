@@ -124,3 +124,22 @@ fn malformed_payloads_are_parse_errors() {
         Err(ExtractError::Parse(_))
     ));
 }
+
+#[test]
+fn plain_text_titles_keep_angle_brackets_and_alternate_link_is_preferred() {
+    let atom = br#"<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>t</title><id>urn:feed</id><updated>2026-12-01T00:00:00Z</updated>
+  <entry>
+    <title type="text">Using Vec&lt;T&gt; in agents</title>
+    <id>urn:1</id><updated>2026-12-01T00:00:00Z</updated>
+    <link rel="replies" href="https://example.com/post/comments.atom"/>
+    <link rel="alternate" href="https://example.com/post"/>
+    <summary type="html">&lt;p&gt;Hello &lt;b&gt;world&lt;/b&gt;&lt;/p&gt;</summary>
+  </entry>
+</feed>"#;
+    let items = feed::extract(atom, &NO_FILTER).unwrap();
+    assert_eq!(items[0].title, "Using Vec<T> in agents");
+    assert_eq!(items[0].url, "https://example.com/post");
+    assert_eq!(items[0].text, "Hello world");
+}

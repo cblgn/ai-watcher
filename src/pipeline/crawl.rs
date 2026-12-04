@@ -334,31 +334,39 @@ fn write_sources(
     finished_at: &str,
     reports: &mut Vec<SourceReport>,
 ) -> Result<(), CrawlError> {
+    let Some(run_id) = run_id else {
+        // Simulation : une seule transaction pour toutes les sources, annulée à la fin.
+        // Les compteurs tiennent compte des doublons entre sources ; rien n'est écrit.
+        let tx = conn.transaction()?;
+        for item in fetched {
+            let (report, _) = evaluate(&tx, &item, finished_at)?;
+            log_source(&report);
+            reports.push(report);
+        }
+        return Ok(());
+    };
     for item in fetched {
-        // Articles, bilan et état de la source dans une seule transaction ; en simulation,
-        // elle est annulée : les compteurs sont exacts, rien n'est écrit.
+        // Articles, bilan et état de la source dans une seule transaction.
         let tx = conn.transaction()?;
         let (report, state) = evaluate(&tx, &item, finished_at)?;
         log_source(&report);
-        if let Some(run_id) = run_id {
-            runs::record_source_run(
-                &tx,
-                run_id,
-                &SourceRunRow {
-                    source_id: &report.source_id,
-                    status: report.status.as_str(),
-                    http_status: report.http_status,
-                    items_seen: report.items_seen,
-                    items_new: report.items_new,
-                    items_updated: report.items_updated,
-                    duplicates: report.duplicates,
-                    duration_ms: report.duration_ms,
-                    error: report.error.as_deref(),
-                },
-            )?;
-            runs::update_source_state(&tx, &report.source_id, finished_at, &state)?;
-            tx.commit()?;
-        }
+        runs::record_source_run(
+            &tx,
+            run_id,
+            &SourceRunRow {
+                source_id: &report.source_id,
+                status: report.status.as_str(),
+                http_status: report.http_status,
+                items_seen: report.items_seen,
+                items_new: report.items_new,
+                items_updated: report.items_updated,
+                duplicates: report.duplicates,
+                duration_ms: report.duration_ms,
+                error: report.error.as_deref(),
+            },
+        )?;
+        runs::update_source_state(&tx, &report.source_id, finished_at, &state)?;
+        tx.commit()?;
         reports.push(report);
     }
     Ok(())

@@ -323,3 +323,16 @@ async fn crawled_data_survives_an_export_import_roundtrip() {
     assert_eq!(count(&restored, "SELECT COUNT(*) FROM articles"), 5);
     assert_eq!(count(&restored, "SELECT COUNT(*) FROM source_runs"), 2);
 }
+
+#[tokio::test]
+async fn dry_run_counts_duplicates_across_sources() {
+    let server = server().await;
+    let mut config = config_with(&server);
+    let mut mirror = config.sources[0].clone();
+    mirror.id = "mirror".into();
+    config.sources = vec![config.sources[0].clone(), mirror];
+    let mut conn = db(&config);
+    let report = run(&mut conn, &config, Selection::All, true).await;
+    assert_eq!((report.totals.items_new, report.totals.duplicates), (5, 5));
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 0);
+}
