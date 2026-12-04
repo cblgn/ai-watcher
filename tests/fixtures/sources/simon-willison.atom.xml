@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xml:lang="en-us" xmlns="http://www.w3.org/2005/Atom"><title>Simon Willison's Weblog</title><link href="http://simonwillison.net/" rel="alternate"/><link href="http://simonwillison.net/atom/everything/" rel="self"/><id>http://simonwillison.net/</id><updated>2026-12-03T23:59:21+00:00</updated><author><name>Simon Willison</name></author><entry><title>Creating tables and data entry in Datasette (Datasette Advent Day 3)</title><link href="https://simonwillison.net/2026/Dec/3/creating-tables-and-data-entry/" rel="alternate"/><published>2026-12-03T23:59:21+00:00</published><updated>2026-12-03T23:59:21+00:00</updated><id>https://simonwillison.net/2026/Dec/3/creating-tables-and-data-entry/</id><summary type="html">
+    
+&lt;p&gt;&lt;strong&gt;&lt;a href="https://www.youtube.com/watch?v=i3dfR7xm3iI"&gt;Creating tables and data entry in Datasette (Datasette Advent Day 3)&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;
+Today's video covers creating tables in Datasette, inserting and updating data, altering tables, and setting up foreign key and many-to-many relationships. It also features the new ability to set the "label column" for a table (&lt;a href="https://docs.datasette.io/en/latest/changelog.html#label-templates-and-setting-a-table-s-label-column"&gt;added in Datasette 1.0a47&lt;/a&gt;), so that when that table is included in a relationship Datasette knows which columns to use to summarize it.&lt;/p&gt;
+&lt;p&gt;&lt;lite-youtube videoid="i3dfR7xm3iI" js-api="js-api"
+  title="Creating tables and data entry in Datasette (Datasette Advent Day 3)"
+  playlabel="Play: Creating tables and data entry in Datasette (Datasette Advent Day 3)"
+&gt; &lt;/lite-youtube&gt;&lt;/p&gt;
+
+&lt;p&gt;In this video I used this &lt;code&gt;uvx&lt;/code&gt; command to launch Datasette without needing to first install it:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;uvx --pre datasette sightings.db --create --root
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The &lt;code&gt;--pre&lt;/code&gt; gets me the latest Datasette alpha, &lt;code&gt;--create&lt;/code&gt; causes it to create that &lt;code&gt;sightings.db&lt;/code&gt; database if it does not yet exist, and the &lt;code&gt;--root&lt;/code&gt; option gives me a URL in my terminal I can use to sign in as root, ensuring I have the permissions needed to create and alter tables and insert data.
+
+
+    &lt;p&gt;Tags: &lt;a href="https://simonwillison.net/tags/youtube"&gt;youtube&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/datasette"&gt;datasette&lt;/a&gt;&lt;/p&gt;
+
+
+
+</summary><category term="youtube"/><category term="datasette"/></entry><entry><title>datasette-graphql 3.1a0</title><link href="https://simonwillison.net/2026/Dec/3/datasette-graphql/" rel="alternate"/><published>2026-12-03T19:04:57+00:00</published><updated>2026-12-03T19:04:57+00:00</updated><id>https://simonwillison.net/2026/Dec/3/datasette-graphql/</id><summary type="html">
+    
+        &lt;p&gt;&lt;strong&gt;Release:&lt;/strong&gt; &lt;a href="https://github.com/simonw/datasette-graphql/releases/tag/3.1a0"&gt;datasette-graphql 3.1a0&lt;/a&gt;&lt;/p&gt;
+        &lt;p&gt;The most notable features in this release for the Datasette GraphQL API endpoint plugin:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;GraphQL queries now run as the signed-in actor, so they work on instances and tables that require authentication - whether the actor signed in with a cookie or an API token. &lt;a href="https://github.com/simonw/datasette-graphql/issues/97"&gt;#97&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Upgraded the bundled GraphiQL from 1.5.1 to 4.1.2. &lt;a href="https://github.com/simonw/datasette-graphql/pull/106"&gt;#106&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;GraphiQL now sends queries to the correct endpoint when Datasette is running with a &lt;code&gt;base_url&lt;/code&gt;, including in &lt;a href="https://lite.datasette.io/"&gt;Datasette Lite&lt;/a&gt;. &lt;a href="https://github.com/simonw/datasette-graphql/pull/106"&gt;#106&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Now requires Datasette 1.0a47 or later.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Getting GraphiQL working with Datasette Lite was worthwhile because it means I can now link to live demos of different queries without needing to run a dedicated server. The README has &lt;a href=""&gt;links to those&lt;/a&gt; in a bunch of places now, for example &lt;a href="https://lite.datasette.io/?install=datasette-graphql&amp;amp;url=https://gist.githubusercontent.com/simonw/77d1a7cdb8df33e32b5f7fcd9c31405d/raw/github.db#/graphql/github?query=%0A%7B%0A%20%20issues%20%7B%0A%20%20%20%20nodes%20%7B%0A%20%20%20%20%20%20number%0A%20%20%20%20%20%20title%0A%20%20%20%20%20%20user%20%7B%0A%20%20%20%20%20%20%20%20id%0A%20%20%20%20%20%20%20%20login%0A%20%20%20%20%20%20%7D%0A%20%20%20%20%7D%0A%20%20%7D%0A%7D%0A"&gt;this one&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;I had to bump to &lt;a href="https://github.com/graphql/graphiql/blob/main/packages/graphiql/CHANGELOG.md#412"&gt;GraphiQL 4.1.2&lt;/a&gt; but no later because GraphiQL versions 5 and 6 switch CodeMirror out for Monaco, and Monaco still doesn't have a good story for running on a mobile phone.&lt;/p&gt;
+    
+    
+        &lt;p&gt;Tags: &lt;a href="https://simonwillison.net/tags/datasette"&gt;datasette&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/graphql"&gt;graphql&lt;/a&gt;&lt;/p&gt;
+    
+
+</summary><category term="datasette"/><category term="graphql"/></entry><entry><title>Quoting Matthew Prince</title><link href="https://simonwillison.net/2026/Dec/3/matthew-prince/" rel="alternate"/><published>2026-12-03T05:06:41+00:00</published><updated>2026-12-03T05:06:41+00:00</updated><id>https://simonwillison.net/2026/Dec/3/matthew-prince/</id><summary type="html">
+    &lt;blockquote cite="https://twitter.com/eastdakota/status/2128329678633287903"&gt;&lt;p&gt;Do not ignore this. Do not underestimate it. Yes, we were briefed on something. Yes, it’s a big deal. No, we can’t give you all the details yet. But it is urgent to move encrypted systems to post-quantum (maybe more appropriately called post-AI) standards.&lt;/p&gt;&lt;/blockquote&gt;
+&lt;p class="cite"&gt;&amp;mdash; &lt;a href="https://twitter.com/eastdakota/status/2128329678633287903"&gt;Matthew Prince&lt;/a&gt;, Cloudflare CEO, on &lt;a href="https://twitter.com/anthropicai/status/2128328091781226844"&gt;the Joint statement&lt;/a&gt; from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle on transition to post-quantum cryptography&lt;/p&gt;
+
+    &lt;p&gt;Tags: &lt;a href="https://simonwillison.net/tags/apple"&gt;apple&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/anthropic"&gt;anthropic&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/encryption"&gt;encryption&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/openai"&gt;openai&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/oracle"&gt;oracle&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/microsoft"&gt;microsoft&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/security"&gt;security&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/google"&gt;google&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/ai-security-research"&gt;ai-security-research&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/amazon"&gt;amazon&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/cloudflare"&gt;cloudflare&lt;/a&gt;&lt;/p&gt;
+
+
+
+</summary><category term="apple"/><category term="anthropic"/><category term="encryption"/><category term="openai"/><category term="oracle"/><category term="microsoft"/><category term="security"/><category term="google"/><category term="ai-security-research"/><category term="amazon"/><category term="cloudflare"/></entry><entry><title>Datasette Charts: Datasette Advent Day 2</title><link href="https://simonwillison.net/2026/Dec/2/datasette-charts/" rel="alternate"/><published>2026-12-02T23:59:03+00:00</published><updated>2026-12-02T23:59:03+00:00</updated><id>https://simonwillison.net/2026/Dec/2/datasette-charts/</id><summary type="html">
+    
+&lt;p&gt;&lt;strong&gt;&lt;a href="https://www.youtube.com/watch?v=gRBVV3mzfgA"&gt;Datasette Charts: Datasette Advent Day 2&lt;/a&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;a href="https://charts.datasette.io/"&gt;Datasette Charts&lt;/a&gt; is a brand new plugin for Datasette, which suggests charts automatically based on the shape of your data.&lt;/p&gt;
+&lt;p&gt;I recorded a new video demo where I take iNaturalist sightings of brown pelicans and explore them using maps, line charts, bar charts, calendar heatmaps and box charts.&lt;/p&gt;
+&lt;p&gt;&lt;lite-youtube videoid="gRBVV3mzfgA" js-api="js-api"
+  title="Datasette Charts: Datasette Advent Day 2"
+  playlabel="Play: Datasette Charts: Datasette Advent Day 2"
+&gt; &lt;/lite-youtube&gt;
+
+
+    &lt;p&gt;Tags: &lt;a href="https://simonwillison.net/tags/visualization"&gt;visualization&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/youtube"&gt;youtube&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/datasette"&gt;datasette&lt;/a&gt;, &lt;a href="https://simonwillison.net/tags/datasette-charts"&gt;datasette-charts&lt;/a&gt;&lt;/p&gt;
+
+
+
+</summary><category term="visualization"/><category term="youtube"/><category term="datasette"/><category term="datasette-charts"/></entry><entry><title>datasette 1.0a47</title><link href="https://simonwillison.net/2026/Dec/2/datasette/" rel="alternate"/><published>2026-12-02T20:09:05+00:00</published><updated>2026-12-02T20:09:05+00:00</updated><id>https://simonwillison.net/2026/Dec/2/datasette/</id><summary type="html">
+    
+        &lt;p&gt;&lt;strong&gt;Release:&lt;/strong&gt; &lt;a href="https://github.com/simonw/datasette/releases/tag/1.0a47"&gt;datasette 1.0a47&lt;/a&gt;&lt;/p&gt;
+        &lt;p&gt;Several neat new features in today's Datasette alpha:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Incoming many-to-one rows are now represented on the table page in the same way as many-to-many rows in &lt;a href="https://simonwillison.net/2026/Dec/1/datasette/"&gt;Datasette 1.046&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;You can now re-arrange the order in which columns are shown on the table in a way that mixes the relationship columns with the regular table content. Previously the relationships always came at the end.&lt;/li&gt;
+&lt;li&gt;On desktop, table columns can be dragged relative to each other, rather than having to use a separate ordering modal.&lt;/li&gt;
+&lt;li&gt;This new column ordering is reflected in the URL, but is also be saved to &lt;code&gt;localStorage&lt;/code&gt; so that when you return to a table it remembers your preferences.&lt;/li&gt;
+&lt;li&gt;Related rows are displayed using a label. Datasette defaults to using a &lt;code&gt;name&lt;/code&gt; or &lt;code&gt;column&lt;/code&gt; table, but this release introduces the ability to configure a template like &lt;code&gt;{first_name} {last_name}&lt;/code&gt; which brings in label data from more than one column.&lt;/li&gt;
+&lt;li&gt;The label template can also now be set through the UI, allowing Datasette users to customize how different tables are presented as related rows.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Here's a short video showing how the new column sorting interface works:&lt;/p&gt;
+&lt;video controls playsinline preload="none" width="1920" height="1046" poster="https://static.simonwillison.net/static/2026/column-drag-drop.webp"&gt;
+  &lt;source src="https://static.simonwillison.net/static/2026/column-drag-drop.mp4" type="video/mp4"&gt;
+&lt;/video&gt;
+    
+    
+        &lt;p&gt;Tags: &lt;a href="https://simonwillison.net/tags/datasette"&gt;datasette&lt;/a&gt;&lt;/p&gt;
+    
+
+</summary><category term="datasette"/></entry></feed>

@@ -21,6 +21,9 @@ allow = [
   "CDLA-Permissive-2.0", # webpki-roots (certificats racines de rustls)
   "ISC",
   "MIT",
+  # Copyleft faible au niveau du fichier : obligations seulement si ces fichiers sont modifiés.
+  # Requis par scraper (cssparser, selectors : moteur CSS de Servo), utilisés sans modification.
+  "MPL-2.0",
   "Unicode-3.0",
   "Unlicense",
   "Zlib",

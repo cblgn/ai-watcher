@@ -69,6 +69,19 @@ str_enum! {
     }
 }
 
+str_enum! {
+    /// Nature d'un contenu, utilisée par le score et l'affichage.
+    /// `ReleasePatch` : correctif ou pré-version, signal faible regroupé à l'affichage.
+    ContentKind {
+        Post => "post",
+        Release => "release",
+        ReleasePatch => "release_patch",
+        ChangelogEntry => "changelog_entry",
+        Discussion => "discussion",
+        Doc => "doc",
+    }
+}
+
 /// Fréquence de collecte, écrite `<nombre><unité>` avec l'unité `m`, `h`, `d` ou `w`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct UpdateFrequency(Duration);
@@ -105,12 +118,14 @@ impl UpdateFrequency {
 }
 
 /// Entrée brute extraite d'une source, avant normalisation et déduplication.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RawItem {
+    /// URL de l'entrée, éventuellement relative à la page collectée.
     pub url: String,
-    /// Identifiant stable fourni par la source (guid RSS, id Atom, tag de release).
+    /// Identifiant stable fourni par la source (guid RSS, id Atom, id de release).
     pub external_id: Option<String>,
     pub title: String,
+    pub kind: ContentKind,
     /// RFC 3339 UTC.
     pub published_at: Option<String>,
     pub updated_at: Option<String>,

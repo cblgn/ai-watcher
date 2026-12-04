@@ -3,6 +3,7 @@
 //! SQLite est la base **de travail**, reconstruite à chaque exécution en CI à partir de
 //! l'export JSONL, qui est la base **de référence** versionnée (ADR-0002).
 
+pub mod articles;
 mod export;
 mod migrations;
 pub mod runs;

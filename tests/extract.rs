@@ -1,0 +1,145 @@
+//! Extraction sur des réponses réelles enregistrées (tests/fixtures/sources, 5 entrées chacune).
+
+use observatory::collect::{ExtractError, feed, github};
+use observatory::domain::ContentKind;
+
+fn fixture(name: &str) -> Vec<u8> {
+    std::fs::read(format!(
+        "{}/tests/fixtures/sources/{name}",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap()
+}
+
+const NO_FILTER: feed::FeedFilter<'static> = feed::FeedFilter {
+    include_url_prefix: None,
+    keywords: &[],
+};
+
+#[test]
+fn atom_feed_of_simon_willison() {
+    let items = feed::extract(&fixture("simon-willison.atom.xml"), &NO_FILTER).unwrap();
+    assert_eq!(items.len(), 5);
+    for item in &items {
+        assert!(
+            item.url.starts_with("https://simonwillison.net/"),
+            "{}",
+            item.url
+        );
+        assert!(!item.title.is_empty());
+        assert!(item.external_id.is_some());
+        assert_eq!(item.kind, ContentKind::Post);
+        let date = item
+            .published_at
+            .as_deref()
+            .or(item.updated_at.as_deref())
+            .unwrap();
+        assert!(date.ends_with('Z') && date.len() == 20, "{date}");
+        assert!(!item.text.contains('<'), "texte sans balisage");
+    }
+}
+
+#[test]
+fn rss_feed_filtered_by_keyword() {
+    let keywords = vec!["codex".to_owned()];
+    let filter = feed::FeedFilter {
+        include_url_prefix: None,
+        keywords: &keywords,
+    };
+    let all = feed::extract(&fixture("openai-developers.rss.xml"), &NO_FILTER).unwrap();
+    let codex = feed::extract(&fixture("openai-developers.rss.xml"), &filter).unwrap();
+    assert_eq!(all.len(), 5);
+    assert_eq!(codex.len(), 3, "la fixture contient 3 entrées Codex sur 5");
+    assert!(codex.iter().all(|i| {
+        format!("{} {} {}", i.url, i.title, i.text)
+            .to_lowercase()
+            .contains("codex")
+    }));
+}
+
+#[test]
+fn url_prefix_filter() {
+    let filter = feed::FeedFilter {
+        include_url_prefix: Some("https://nowhere.example/"),
+        keywords: &[],
+    };
+    assert!(
+        feed::extract(&fixture("simon-willison.atom.xml"), &filter)
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+fn github_releases_of_claude_code_are_patches() {
+    let items = github::extract(
+        &fixture("github-claude.releases.json"),
+        "anthropics/claude-code",
+        true,
+    )
+    .unwrap();
+    assert_eq!(items.len(), 5);
+    assert_eq!(items[0].title, "claude-code v2.1.336");
+    assert!(items.iter().all(|i| i.kind == ContentKind::ReleasePatch));
+    assert!(
+        items[0]
+            .url
+            .starts_with("https://github.com/anthropics/claude-code/releases/tag/")
+    );
+    assert!(items.iter().all(|i| {
+        i.external_id
+            .as_deref()
+            .is_some_and(|id| id.parse::<u64>().is_ok())
+    }));
+}
+
+#[test]
+fn github_prereleases_are_minor_and_minor_versions_are_releases() {
+    let items =
+        github::extract(&fixture("github-codex.releases.json"), "openai/codex", true).unwrap();
+    let kinds: Vec<ContentKind> = items.iter().map(|i| i.kind).collect();
+    assert_eq!(kinds[0], ContentKind::Release, "rust-v0.174.0");
+    assert!(
+        kinds[1..].iter().all(|k| *k == ContentKind::ReleasePatch),
+        "pré-versions alpha"
+    );
+
+    let ungrouped = github::extract(
+        &fixture("github-codex.releases.json"),
+        "openai/codex",
+        false,
+    )
+    .unwrap();
+    assert!(ungrouped.iter().all(|i| i.kind == ContentKind::Release));
+}
+
+#[test]
+fn malformed_payloads_are_parse_errors() {
+    assert!(matches!(
+        feed::extract(b"<html>not a feed", &NO_FILTER),
+        Err(ExtractError::Parse(_))
+    ));
+    assert!(matches!(
+        github::extract(b"{\"message\":\"Not Found\"}", "a/b", true),
+        Err(ExtractError::Parse(_))
+    ));
+}
+
+#[test]
+fn plain_text_titles_keep_angle_brackets_and_alternate_link_is_preferred() {
+    let atom = br#"<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>t</title><id>urn:feed</id><updated>2026-12-01T00:00:00Z</updated>
+  <entry>
+    <title type="text">Using Vec&lt;T&gt; in agents</title>
+    <id>urn:1</id><updated>2026-12-01T00:00:00Z</updated>
+    <link rel="replies" href="https://example.com/post/comments.atom"/>
+    <link rel="alternate" href="https://example.com/post"/>
+    <summary type="html">&lt;p&gt;Hello &lt;b&gt;world&lt;/b&gt;&lt;/p&gt;</summary>
+  </entry>
+</feed>"#;
+    let items = feed::extract(atom, &NO_FILTER).unwrap();
+    assert_eq!(items[0].title, "Using Vec<T> in agents");
+    assert_eq!(items[0].url, "https://example.com/post");
+    assert_eq!(items[0].text, "Hello world");
+}

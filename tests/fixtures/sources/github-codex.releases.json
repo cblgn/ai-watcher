@@ -1,0 +1,57 @@
+[
+ {
+  "id": 468588976,
+  "tag_name": "rust-v0.174.0",
+  "name": "0.174.0",
+  "html_url": "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+  "published_at": "2026-12-04T02:05:06Z",
+  "created_at": "2026-12-04T00:20:14Z",
+  "draft": false,
+  "prerelease": false,
+  "body": "## New Features\n\n- Start a Cloud chat with `codex --cloud`, or reopen one with `codex resume --cloud`. Use `--env <ENV_ID>` to choose an environment for a new chat. The terminal also remembers the environment you select for each project. (#65063, #65033)\n- Browse local and connected Cloud tasks together in the Agent Command Center. With `features.tui_workspace` enabled, you can dock and resize the task list beside a full-screen conversation on wide terminals. (#64930, #62986, #62990)\n- Review `/diff` beside your chat and open file citations with the entire cited line range highlighted. Supported terminals also preview local Markdown images directly in replies. (#64258, #64211, #64254)\n- Choose Auto, Concise, Detailed, or None for reasoning summaries in new chats under **Sessions** in `/config`. OpenAI models default to Auto in the terminal. (#62904, #62905)\n- Terminal sign-in now offers guided setup for Google Cloud Vertex AI and custom gateways by default. Compatible HTTPS gateways can populate the model picker from their `/models` endpoint. (#64795, #64791, #63807)\n- `/status` opens a tabbed report with live usage, rate limits, and the active chat’s confirmed permissions. Copy an individual field or the whole report. (#64772, #64396)\n\n## Bug Fixes\n\n- After a Cloud disconnect, the terminal can recover missed replies even in long chats, preserve your draft, and wait to send queued messages until history catches up. Press `Ctrl+R` if automatic reconnection fails. (#64770, #649"
+ },
+ {
+  "id": 469174853,
+  "tag_name": "rust-v0.176.0-alpha.7",
+  "name": "0.176.0-alpha.7",
+  "html_url": "https://github.com/openai/codex/releases/tag/rust-v0.176.0-alpha.7",
+  "published_at": "2026-12-04T13:06:41Z",
+  "created_at": "2026-12-04T12:01:07Z",
+  "draft": false,
+  "prerelease": true,
+  "body": "Release 0.176.0-alpha.7\n\n"
+ },
+ {
+  "id": 469077639,
+  "tag_name": "rust-v0.176.0-alpha.6",
+  "name": "0.176.0-alpha.6",
+  "html_url": "https://github.com/openai/codex/releases/tag/rust-v0.176.0-alpha.6",
+  "published_at": "2026-12-04T11:36:26Z",
+  "created_at": "2026-12-04T10:20:43Z",
+  "draft": false,
+  "prerelease": true,
+  "body": "Release 0.176.0-alpha.6\n\n"
+ },
+ {
+  "id": 468962754,
+  "tag_name": "rust-v0.176.0-alpha.5",
+  "name": "0.176.0-alpha.5",
+  "html_url": "https://github.com/openai/codex/releases/tag/rust-v0.176.0-alpha.5",
+  "published_at": "2026-12-04T09:53:31Z",
+  "created_at": "2026-12-04T08:52:08Z",
+  "draft": false,
+  "prerelease": true,
+  "body": "Release 0.176.0-alpha.5\n\n"
+ },
+ {
+  "id": 468874949,
+  "tag_name": "rust-v0.176.0-alpha.4",
+  "name": "0.176.0-alpha.4",
+  "html_url": "https://github.com/openai/codex/releases/tag/rust-v0.176.0-alpha.4",
+  "published_at": "2026-12-04T08:29:35Z",
+  "created_at": "2026-12-04T07:21:46Z",
+  "draft": false,
+  "prerelease": true,
+  "body": "Release 0.176.0-alpha.4\n\n"
+ }
+]
