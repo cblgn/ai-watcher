@@ -277,7 +277,7 @@ Contraintes connues :
 | HTTP | reqwest | 0.13 | rustls ; gzip/brotli. |
 | Retry | maison (~40 lignes) ou backon 1.7 | — | `backoff` 0.4 est abandonné (2021) : exclu. |
 | RSS/Atom | feed-rs | 3.1 | Maintenu (nov. 2026). |
-| HTML | scraper | 0.29 | Extraction ; `htmd` 0.7 si conversion Markdown utile. |
+| HTML | scraper | 0.29 | Extraction et texte des contenus de flux. Tire des crates MPL-2.0 (cssparser, selectors) : autorisées dans `deny.toml`. |
 | Sérialisation | serde 1.0, serde_json | — | |
 | Config | toml | 1.2 | |
 | SQLite | rusqlite (`bundled`) | 0.43 | ADR-0003. |

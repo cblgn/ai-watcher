@@ -1,0 +1,57 @@
+[
+ {
+  "id": 468155424,
+  "tag_name": "v2.1.336",
+  "name": "v2.1.336",
+  "html_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.336",
+  "published_at": "2026-12-03T20:16:11Z",
+  "created_at": "2026-12-03T20:15:51Z",
+  "draft": false,
+  "prerelease": false,
+  "body": "## What's changed\n\n- Added hooks and a status line to the settings that Claude Code applies from an organization managed in Anthropic's Enterprise Admin Console, including hooks already saved in the console\n- Added support for a base URL on Amazon Bedrock, Mantle, Google Cloud's Agent Platform and Microsoft Foundry connections in organizations managed in Anthropic's Enterprise Admin Console\n- Added identity provider sign-in for an Amazon Bedrock proxy in Enterprise Admin Console organizations: run `/login`, once an admin has registered the `/gateway-sign-in/callback` address\n- Added rows to `/status` for organizations managed in Anthropic's Enterprise Admin Console: the AWS profile they chose, and how their sign-in relates to your own `ANTHROPIC_BASE_URL`\n- Added answering an in-process agent teammate's permission prompt from Remote Control\n- Added search to the command lists in `/help`, and changed search fields to one line instead of a box\n- Added clickable file names and labelled links in Claude Code Desktop's terminal (macOS and Linux)\n- Added for mods: `$.process.open` to hold a long-lived child process, and `view.isScrolledBack` to tell when the fullscreen transcript is scrolled away from the bottom\n- Added a `claude plugin validate` warning for a plugin with files in its `bin/` folder, which claude.ai refuses; `--strict` now fails on such a plugin\n- Added a line that says when automatic compaction gives up\n- Added the time you last opened each artifact to the Artifact "
+ },
+ {
+  "id": 466942621,
+  "tag_name": "v2.1.335",
+  "name": "v2.1.335",
+  "html_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.335",
+  "published_at": "2026-12-03T00:17:36Z",
+  "created_at": "2026-12-03T00:17:10Z",
+  "draft": false,
+  "prerelease": false,
+  "body": "## What's changed\n\n- Added `claude mcp add --web` to add a remote MCP server as a claude.ai connector from your terminal, on paid plans\n- Added Tab completion for `/model`, `/effort`, `/mcp`, `/advisor`, `/tui` and `/color` arguments; in these and the `/plugin` and `/config` menus, Enter runs what you typed unless you arrow to a row\n- Added click to view: in fullscreen outside VS Code, in a git repository and a window 110 columns or wider, click a file path in a reply or tool row to see the file beside the chat, at the line named\n- Added support for cloud sessions loading the plugins and mods in a repository's `.claude/skills`; a hook that reaches out of its plugin's folder with `../` fails there and can block shell commands\n- Added a way to finish signing in to your organization's gateway through its identity provider from `/login`, over SSH or on Linux with no display\n- Linux: Added `/desktop` and `claude --desktop` on Linux desktops\n- Added `/claude-api harness-audit` to find agent harness code written for older models (loop limits, sub-agents, context management, injected reminders, session-start code) and propose fixes as a diff\n- Added support for mods calling `on()` inside their `session.start` hook, so hooks can be registered based on a fetch or MCP call\n- Added `source` and `via` to the `session.stop` mod event, saying who sent the Stop and how it arrived\n- Added `requiredByOrganization` to `claude plugin list --json` for plugins your organization requires\n- Added an"
+ },
+ {
+  "id": 465256201,
+  "tag_name": "v2.1.334",
+  "name": "v2.1.334",
+  "html_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.334",
+  "published_at": "2026-12-01T22:12:28Z",
+  "created_at": "2026-12-01T22:12:05Z",
+  "draft": false,
+  "prerelease": false,
+  "body": "## What's changed\n\n- Added a search box to `/model` when the list has more than 25 models, matching names and model IDs; press ↓ for `s` and number keys (anthropics/claude-code#99239) (anthropics/claude-code#107237)\n- Windows: Added `/desktop` and `claude --desktop` on Arm computers\n- Added an Auto-compact window row to `/config` to see and change the size that `/autocompact` sets\n- Self-hosted runner: Added `--health-host 127.0.0.1` to the orchestrator, for its health and metrics pages\n- Added `placement: \"full\"` and `Client` `autoFocus` so a mod's pane can fill the terminal in fullscreen mode until you press Esc, with its `Client` taking keys from the start\n- Added `cacheWrite5m`, `cacheWrite1h` and, for Haiku 5.5, `longPrompt` to `modelPricing`, and `cache_write_5m`, `cache_write_1h`, `long_prompt` to gateway `pricing.overrides`; old keys still work\n- Added folder-level REVIEW.md support to `/code-review`: local reviews also follow REVIEW.md files in folders above a committed change\n- Gateway: Added `claude gateway --config <file> --check config` to check a config file without starting, and a start now reports a bad managed policy before it connects to Postgres\n- Fixed requests failing with thinking turned off on models that don't accept turning it off: Claude Code now resends without that setting, so the model may think on those requests\n- Fixed sessions with an mTLS client certificate switching to expired or unusable certificate files on disk after a single temporary HTT"
+ },
+ {
+  "id": 463814025,
+  "tag_name": "v2.1.333",
+  "name": "v2.1.333",
+  "html_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.333",
+  "published_at": "2026-11-30T22:30:49Z",
+  "created_at": "2026-11-30T22:30:27Z",
+  "draft": false,
+  "prerelease": false,
+  "body": "## What's changed\n\n- Added REVIEW.md support to `/code-review`: local reviews now follow the root REVIEW.md on your repository's default branch\n- Added the ability for Claude to stop one running agent of a workflow while the others continue\n- Gateway: Added `error.details.error_code: spend_limit_reached` to the 429 for a user's reached spend limit\n- Added `CLAUDE_CODE_DISABLE_POWERSHELL_PARSER_OVERLAP=1` to stop a slow PowerShell parser before its retry starts, so the two don't run together\n- Added a notice when a held message from another session expires unanswered\n- Self-hosted runner: Added a one-time notice to a subagent resumed by a new Claude Code process, on any runner, that earlier unpushed file changes may be gone\n- Added a `Runs` list to `claude plugin validate` for the commands and servers that a plugin's or marketplace's own files name\n- Added a Built-in tab to `/plugin` that lists built-in plugins by group with plain names, and shows the ones your organization's settings lock on or off\n- Added the ability for any mod to send its own records to your OpenTelemetry collector, as `claude_code.plugin_event`\n- Added the names a mod registers to `claude plugin validate --json`, with a mark on calls that may register other names\n- Added `consent` to `$.prompt.submit` and `next.origin.isByPerson` for mods: a prompt sent in answer to your press, typed command or answer counts as a turn you started\n- Added `wait: false` to `$.prompt.submit` for mods: the prompt enters the r"
+ },
+ {
+  "id": 457391405,
+  "tag_name": "v2.1.332",
+  "name": "v2.1.332",
+  "html_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.332",
+  "published_at": "2026-11-25T01:32:14Z",
+  "created_at": "2026-11-25T01:31:52Z",
+  "draft": false,
+  "prerelease": false,
+  "body": "## What's changed\n\n- Added skills from MCP servers (beta). They show as `server:skill` in the `/` menu; other skills keep their names\n- Added a `PreSkillShellCommand` hook event that can refuse a skill or command's inline shell commands as it loads; on 2.1.331 and older, a settings file naming it opens a dialog at start\n- Added \"Always deliver\" to the prompt for held messages from other sessions\n- Added a footer line that stays while a flagged message has your session on a different model, until you pick one with `/model`\n- Added an OpenTelemetry `assistant_response` event for text Claude sends through SendUserMessage or Cowork's message tool, when response logging is on\n- Added a warning in VS Code and Desktop's Code tab when part of a session couldn't be saved, saying how to save it with `/compact`\n- Added a notice in VS Code and Desktop's Code tab when a resumed session's earlier messages weren't loaded, as the terminal already shows\n- Added your Cyber Verification Program access tier to the startup header, beside the model name when your tier applies to that model and you're signed in with a claude.ai account\n- Fixed `claude auth login` reporting `Login successful.` when a claude.ai login could not be saved: it now exits 1 and says what to check, such as a leftover lock file or a full disk\n- Fixed Read, @-mentions and compaction hanging on a named pipe that nothing writes to, such as a `.env` mounted by a locked secrets manager; the read now fails after 20 seconds\n- Fixed"
+ }
+]

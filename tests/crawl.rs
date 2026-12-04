@@ -8,14 +8,22 @@ use jiff::Timestamp;
 use observatory::collect::http::{HttpClient, HttpConfig};
 use observatory::config::{CollectionStrategy, Config, SourceConfig};
 use observatory::pipeline::crawl::{
-    self, ProcessOptions, RunStatus, Selection, SourceStatus, Trigger,
+    self, CrawlReport, ProcessOptions, RunStatus, Selection, SourceStatus, Trigger,
 };
 use observatory::store;
 use rusqlite::Connection;
-use wiremock::matchers::path;
+use wiremock::matchers::{header, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
 const STARTED: &str = "2026-12-04T05:17:00Z";
+
+fn fixture(name: &str) -> String {
+    std::fs::read_to_string(format!(
+        "{}/tests/fixtures/sources/{name}",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .unwrap()
+}
 
 fn config_with(server: &MockServer) -> Config {
     let mut config = Config::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("config")).unwrap();
@@ -45,10 +53,16 @@ fn config_with(server: &MockServer) -> Config {
 async fn server() -> MockServer {
     let server = MockServer::start().await;
     Mock::given(path("/feed.xml"))
+        .and(header("if-none-match", "\"e1\""))
+        .respond_with(ResponseTemplate::new(304))
+        .with_priority(1)
+        .mount(&server)
+        .await;
+    Mock::given(path("/feed.xml"))
         .respond_with(
             ResponseTemplate::new(200)
                 .insert_header("etag", "\"e1\"")
-                .set_body_string("<feed/>"),
+                .set_body_string(fixture("simon-willison.atom.xml")),
         )
         .mount(&server)
         .await;
@@ -70,7 +84,7 @@ async fn run(
     config: &Config,
     selection: Selection,
     dry_run: bool,
-) -> crawl::CrawlReport {
+) -> CrawlReport {
     let plan = crawl::plan(
         conn,
         config,
@@ -112,44 +126,39 @@ async fn a_failing_source_does_not_block_the_others() {
 
     assert_eq!(report.status, RunStatus::Partial);
     assert_eq!(by_source.len(), 2, "la source désactivée est ignorée");
-    assert_eq!(
-        by_source["healthy"].status,
-        SourceStatus::Skipped,
-        "extraction prévue en M2-2"
-    );
-    assert_eq!(by_source["healthy"].http_status, Some(200));
+    assert_eq!(by_source["healthy"].status, SourceStatus::Ok);
+    assert_eq!(by_source["healthy"].items_new, 5);
     assert_eq!(by_source["broken"].status, SourceStatus::Error);
     assert_eq!(by_source["broken"].http_status, Some(404));
     assert_eq!(report.totals.sources_in_error, 1);
+    assert_eq!(report.totals.items_new, 5);
 
     let run_id = report.run_id.clone().unwrap();
     assert_eq!(run_id, "r_20261204T051700Z");
-    let (status, summary): (String, String) = conn
+    let status: String = conn
         .query_row(
-            "SELECT status, summary FROM collection_runs WHERE id = ?1",
+            "SELECT status FROM collection_runs WHERE id = ?1",
             [&run_id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
+            |r| r.get(0),
         )
         .unwrap();
     assert_eq!(status, "partial");
-    assert!(summary.contains("\"sources_in_error\":1"), "{summary}");
-    assert_eq!(count(&conn, "SELECT COUNT(*) FROM source_runs"), 2);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 5);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM article_versions"), 5);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM article_sightings"), 5);
 
-    let (failures, state, error): (i64, String, String) = conn
+    let (failures, state): (i64, String) = conn
         .query_row(
-            "SELECT consecutive_failures, status, last_error FROM source_state WHERE source_id = 'broken'",
+            "SELECT consecutive_failures, status FROM source_state WHERE source_id = 'broken'",
             [],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .unwrap();
-    assert_eq!(
-        (failures, state.as_str(), error.as_str()),
-        (1, "degraded", "HTTP 404")
-    );
+    assert_eq!((failures, state.as_str()), (1, "degraded"));
 }
 
 #[tokio::test]
-async fn validators_are_not_kept_when_the_page_was_not_processed() {
+async fn second_crawl_uses_the_etag_and_writes_nothing_new() {
     let server = server().await;
     let config = config_with(&server);
     let mut conn = db(&config);
@@ -168,9 +177,67 @@ async fn validators_are_not_kept_when_the_page_was_not_processed() {
         )
         .unwrap();
     assert_eq!(
-        etag, None,
-        "sinon la page serait ignorée (304) quand l'extraction existera"
+        etag.as_deref(),
+        Some("\"e1\""),
+        "mémorisé avec les articles"
     );
+
+    let second = run(
+        &mut conn,
+        &config,
+        Selection::Source("healthy".into()),
+        false,
+    )
+    .await;
+    assert_eq!(second.sources[0].status, SourceStatus::NotModified);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 5);
+}
+
+#[tokio::test]
+async fn crawling_the_same_content_twice_is_idempotent() {
+    let server = server().await;
+    let mut config = config_with(&server);
+    let mut conn = db(&config);
+    run(
+        &mut conn,
+        &config,
+        Selection::Source("healthy".into()),
+        false,
+    )
+    .await;
+    // Sans ETag mémorisé, la page complète est relue : aucune nouvelle version.
+    conn.execute("UPDATE source_state SET etag = NULL", [])
+        .unwrap();
+    config.sources.truncate(1);
+    let again = run(&mut conn, &config, Selection::All, false).await;
+    let s = &again.sources[0];
+    assert_eq!(
+        (s.status, s.items_seen, s.items_new, s.items_updated),
+        (SourceStatus::Ok, 5, 0, 0)
+    );
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM article_versions"), 5);
+}
+
+#[tokio::test]
+async fn the_same_article_from_two_sources_is_one_article_with_two_sightings() {
+    let server = server().await;
+    let mut config = config_with(&server);
+    let mut mirror = config.sources[0].clone();
+    mirror.id = "mirror".into();
+    config.sources = vec![config.sources[0].clone(), mirror];
+    let mut conn = db(&config);
+    let report = run(&mut conn, &config, Selection::All, false).await;
+    let by_source = crawl::by_source(&report);
+    assert_eq!(
+        by_source["healthy"].items_new + by_source["mirror"].items_new,
+        5
+    );
+    assert_eq!(
+        by_source["healthy"].duplicates + by_source["mirror"].duplicates,
+        5
+    );
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 5);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM article_sightings"), 10);
 }
 
 #[tokio::test]
@@ -208,14 +275,15 @@ async fn explicit_source_selection_includes_disabled_sources_and_rejects_unknown
 }
 
 #[tokio::test]
-async fn dry_run_writes_nothing() {
+async fn dry_run_reports_exact_counts_but_writes_nothing() {
     let server = server().await;
     let config = config_with(&server);
     let mut conn = db(&config);
     let report = run(&mut conn, &config, Selection::Due, true).await;
     assert!(report.run_id.is_none());
-    assert_eq!(report.sources.len(), 2);
+    assert_eq!(report.totals.items_new, 5);
     assert_eq!(count(&conn, "SELECT COUNT(*) FROM collection_runs"), 0);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 0);
     assert_eq!(
         count(
             &conn,
@@ -240,4 +308,18 @@ async fn runs_started_in_the_same_second_get_distinct_ids() {
         .unwrap();
     assert_ne!(first, second);
     assert_eq!(second, format!("{first}-2"));
+}
+
+#[tokio::test]
+async fn crawled_data_survives_an_export_import_roundtrip() {
+    let server = server().await;
+    let config = config_with(&server);
+    let mut conn = db(&config);
+    run(&mut conn, &config, Selection::Due, false).await;
+    let dir = tempfile::tempdir().unwrap();
+    store::export(&conn, dir.path()).unwrap();
+    let mut restored = store::open_in_memory().unwrap();
+    store::import(&mut restored, dir.path()).unwrap();
+    assert_eq!(count(&restored, "SELECT COUNT(*) FROM articles"), 5);
+    assert_eq!(count(&restored, "SELECT COUNT(*) FROM source_runs"), 2);
 }

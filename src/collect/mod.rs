@@ -1,9 +1,11 @@
 //! Collecte : client HTTP, robots.txt et extraction par stratégie.
 
+pub mod feed;
+pub mod github;
 pub mod http;
 pub mod robots;
 
-use crate::config::SourceConfig;
+use crate::config::{CollectionStrategy, SourceConfig};
 use crate::domain::RawItem;
 use http::FetchedPage;
 
@@ -16,6 +18,15 @@ pub enum ExtractError {
 }
 
 /// Extrait les entrées d'une page selon la stratégie de la source.
-pub fn extract(source: &SourceConfig, _page: &FetchedPage) -> Result<Vec<RawItem>, ExtractError> {
-    Err(ExtractError::NotImplemented(source.collection.name()))
+pub fn extract(source: &SourceConfig, page: &FetchedPage) -> Result<Vec<RawItem>, ExtractError> {
+    match &source.collection {
+        CollectionStrategy::Feed { .. } => {
+            feed::extract(&page.body, &feed::FeedFilter::from_source(source))
+        }
+        CollectionStrategy::GithubReleases {
+            repo,
+            group_patch_releases,
+        } => github::extract(&page.body, repo, *group_patch_releases),
+        other => Err(ExtractError::NotImplemented(other.name())),
+    }
 }

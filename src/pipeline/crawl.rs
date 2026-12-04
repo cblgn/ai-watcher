@@ -15,13 +15,16 @@ use rusqlite::Connection;
 use serde::Serialize;
 use tokio::sync::Semaphore;
 use tokio::task::JoinSet;
-use tracing::{info, warn};
+use tracing::{debug, info, warn};
+use url::Url;
 
 use crate::collect::http::{FetchError, FetchOutcome, HttpClient, Validators};
 use crate::collect::{self, ExtractError};
 use crate::config::{Config, SourceConfig};
-use crate::domain::UpdateFrequency;
+use crate::domain::{RawItem, UpdateFrequency};
+use crate::pipeline::normalize;
 use crate::store::StoreError;
+use crate::store::articles::{self, WriteOutcome};
 use crate::store::runs::{self, SourceRunRow, SourceState, StateOutcome};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -332,10 +335,12 @@ fn write_sources(
     reports: &mut Vec<SourceReport>,
 ) -> Result<(), CrawlError> {
     for item in fetched {
-        let (report, state) = evaluate(&item);
+        // Articles, bilan et état de la source dans une seule transaction ; en simulation,
+        // elle est annulée : les compteurs sont exacts, rien n'est écrit.
+        let tx = conn.transaction()?;
+        let (report, state) = evaluate(&tx, &item, finished_at)?;
         log_source(&report);
         if let Some(run_id) = run_id {
-            let tx = conn.transaction()?;
             runs::record_source_run(
                 &tx,
                 run_id,
@@ -359,7 +364,11 @@ fn write_sources(
     Ok(())
 }
 
-fn evaluate(item: &Fetched) -> (SourceReport, StateOutcome) {
+fn evaluate(
+    conn: &Connection,
+    item: &Fetched,
+    now: &str,
+) -> Result<(SourceReport, StateOutcome), CrawlError> {
     let source = &item.planned.source;
     let mut report = SourceReport {
         source_id: source.id.clone(),
@@ -381,11 +390,21 @@ fn evaluate(item: &Fetched) -> (SourceReport, StateOutcome) {
         Ok(FetchOutcome::Fetched(page)) => {
             report.http_status = Some(page.status);
             match collect::extract(source, page) {
-                Ok(items) => {
-                    report.items_seen = items.len();
-                    // Les validateurs ne seront mémorisés qu'une fois les articles écrits
-                    // dans la même transaction (M2-2) ; sinon un 304 ferait perdre ces articles.
-                    StateOutcome::Success { validators: None }
+                Ok(raw_items) => {
+                    report.items_seen = raw_items.len();
+                    store_items(
+                        conn,
+                        &source.id,
+                        &raw_items,
+                        &page.final_url,
+                        now,
+                        &mut report,
+                    )?;
+                    // Mémorisés seulement maintenant : les articles sont écrits dans la même transaction.
+                    let v = &page.validators;
+                    StateOutcome::Success {
+                        validators: Some((v.etag.clone(), v.last_modified.clone())),
+                    }
                 }
                 // Les validateurs ne sont pas mémorisés : la page devra être relue.
                 Err(error @ ExtractError::NotImplemented(_)) => {
@@ -418,7 +437,30 @@ fn evaluate(item: &Fetched) -> (SourceReport, StateOutcome) {
             }
         }
     };
-    (report, state)
+    Ok((report, state))
+}
+
+fn store_items(
+    conn: &Connection,
+    source_id: &str,
+    raw_items: &[RawItem],
+    base: &Url,
+    now: &str,
+    report: &mut SourceReport,
+) -> Result<(), CrawlError> {
+    for raw in raw_items {
+        let Some(item) = normalize::normalize_item(raw, base) else {
+            debug!(source = source_id, url = %raw.url, "entrée ignorée (URL ou titre invalide)");
+            continue;
+        };
+        match articles::upsert_item(conn, source_id, &item, now)?.outcome {
+            WriteOutcome::New => report.items_new += 1,
+            WriteOutcome::Updated => report.items_updated += 1,
+            WriteOutcome::Duplicate => report.duplicates += 1,
+            WriteOutcome::Unchanged => {}
+        }
+    }
+    Ok(())
 }
 
 fn log_source(report: &SourceReport) {
