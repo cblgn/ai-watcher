@@ -29,6 +29,9 @@ $B db import --dir data      # recharge un export dans une base vide
 $B crawl                     # collecte les sources dont la fréquence est échue
 $B crawl --all --dry-run     # toutes les sources, sans rien écrire
 $B crawl --source anthropic-changelog --report run.json
+$B classify --explain a_f9c7232b1b78fccd   # thèmes, preuves et détail du score
+$B classify                  # reclasse après une modification de topics.toml
+$B rescore                   # recalcule les scores
 $B stats
 ```
 

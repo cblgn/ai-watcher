@@ -6,6 +6,8 @@
 # trust_level : primary (officiel / auteur direct) | secondary (analyse, média) | community (signal, jamais un fait)
 # priority    : 1 (haute) à 3 (basse)
 # update_frequency : nombre + unité m | h | d | w (ex. "6h", "1d")
+# topics      : thèmes attribués à tous les articles de la source ; liste vide pour une
+#               source généraliste (seules les règles de topics.toml s'appliquent)
 # [sources.collection] strategy : feed | github_releases | sitemap | html_list
 
 [[sources]]
@@ -17,9 +19,9 @@ category = "practitioner"
 trust_level = "secondary"
 priority = 1
 enabled = true
-topics = ["coding-agents"]
+topics = []
 update_frequency = "6h"
-limits = "Blog très prolifique et généraliste : seuls les billets correspondant à la taxonomie sont retenus."
+limits = "Blog très prolifique et généraliste : aucun thème par défaut, seuls les billets reconnus par les règles de topics.toml sont thématisés."
 [sources.collection]
 strategy = "feed"
 url = "https://simonwillison.net/atom/everything/"

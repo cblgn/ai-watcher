@@ -1,5 +1,9 @@
 # Taxonomie contrôlée. `keywords` et `url_patterns` alimentent la classification
-# déterministe (M2) ; la correspondance est insensible à la casse, sur des mots entiers.
+# déterministe : mot entier, insensible à la casse ; un mot-clé contenant une majuscule
+# est sensible à la casse (« Cursor » l'éditeur, pas le curseur d'un terminal).
+# Préférer des expressions précises aux mots génériques (`cost`, `architecture`…), qui
+# multiplient les faux positifs sur les notes de version. Vérifier avec
+# `observatory classify --explain <article>`, puis `observatory classify` pour appliquer.
 #
 # kind : tool | practice | domain
 # core : thème central pour le score de pertinence (défaut : true)
@@ -31,14 +35,14 @@ id = "antigravity"
 label_fr = "Google Antigravity / Gemini CLI"
 kind = "tool"
 parent = "coding-agents"
-keywords = ["antigravity", "gemini cli", "jules"]
+keywords = ["Antigravity", "gemini cli", "Jules"]
 
 [[topics]]
 id = "cursor"
 label_fr = "Cursor"
 kind = "tool"
 parent = "coding-agents"
-keywords = ["cursor"]
+keywords = ["Cursor", "cursor.com", "cursor ide", "cursor agent", "cursor rules"]
 
 [[topics]]
 id = "opencode"
@@ -51,7 +55,7 @@ keywords = ["opencode"]
 id = "harness-engineering"
 label_fr = "Harness engineering"
 kind = "practice"
-keywords = ["harness", "agent harness", "harness engineering", "agent loop"]
+keywords = ["agent harness", "harness engineering", "agent loop", "coding harness"]
 
 [[topics]]
 id = "context-engineering"
@@ -69,13 +73,13 @@ keywords = ["spec-driven", "spec driven development", "openspec", "spec-kit", "b
 id = "skills"
 label_fr = "Skills, rules et instructions"
 kind = "practice"
-keywords = ["agent skills", "skills", "custom instructions", "cursor rules", "slash commands"]
+keywords = ["agent skills", "skills", "SKILL.md", "custom instructions", "cursor rules", "slash commands"]
 
 [[topics]]
 id = "hooks"
 label_fr = "Hooks"
 kind = "practice"
-keywords = ["hooks", "pre-commit hook", "lifecycle hooks"]
+keywords = ["hooks", "hook", "lifecycle hooks"]
 
 [[topics]]
 id = "mcp"
@@ -94,19 +98,19 @@ keywords = ["multi-agent", "multi agent", "subagent", "subagents", "agent teams"
 id = "orchestration"
 label_fr = "Orchestration et parallélisation"
 kind = "practice"
-keywords = ["orchestration", "orchestrator", "worktree", "worktrees", "parallel agents", "background agents"]
+keywords = ["agent orchestration", "orchestrator agent", "worktree", "worktrees", "parallel agents", "background agents", "cloud agents"]
 
 [[topics]]
 id = "testing-evals"
 label_fr = "Tests et évaluations"
 kind = "practice"
-keywords = ["evals", "evaluation", "benchmark", "swe-bench", "test-driven", "tdd", "code review"]
+keywords = ["evals", "swe-bench", "terminal-bench", "test-driven", "tdd", "code review", "benchmarks"]
 
 [[topics]]
 id = "cost-optimization"
 label_fr = "Coûts, tokens et contexte"
 kind = "practice"
-keywords = ["token usage", "tokens", "pricing", "cost", "rate limits", "usage limits"]
+keywords = ["token usage", "token costs", "pricing", "rate limits", "usage limits", "cost optimization"]
 
 [[topics]]
 id = "local-models"
@@ -118,10 +122,10 @@ keywords = ["local model", "local models", "ollama", "llama.cpp", "vllm", "open-
 id = "ide-cli"
 label_fr = "IDE, CLI et automatisation"
 kind = "domain"
-keywords = ["ide", "vs code", "vscode", "jetbrains", "terminal", "cli", "github actions", "headless mode"]
+keywords = ["IDE", "IDEs", "vs code", "vscode", "jetbrains", "cli", "github actions", "headless mode"]
 
 [[topics]]
 id = "software-architecture"
 label_fr = "Architecture des systèmes agentiques"
 kind = "domain"
-keywords = ["architecture", "agent architecture", "system design", "sandbox", "sandboxing"]
+keywords = ["agent architecture", "system design", "sandboxing", "sandboxed", "agentic systems"]

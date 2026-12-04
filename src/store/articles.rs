@@ -9,6 +9,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
 
 use super::StoreError;
+use crate::pipeline::classify::TopicMatch;
 use crate::pipeline::normalize::{NormalizedItem, article_id};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -34,7 +35,7 @@ pub fn upsert_item(
     now: &str,
 ) -> Result<Written, StoreError> {
     let existing = find_existing(conn, source_id, item)?;
-    let Some((mut id, by_external_id)) = existing else {
+    let Some((mut id, url_may_have_moved)) = existing else {
         let id = unique_article_id(conn, &item.canonical_url)?;
         conn.execute(
             "INSERT INTO articles (id, canonical_url, title, content_kind, published_at, source_updated_at,
@@ -59,7 +60,7 @@ pub fn upsert_item(
         });
     };
 
-    if by_external_id {
+    if url_may_have_moved {
         let current_url: String = conn.query_row(
             "SELECT canonical_url FROM articles WHERE id = ?1",
             [&id],
@@ -154,7 +155,8 @@ pub fn upsert_item(
     })
 }
 
-/// `(id, trouvé par identifiant externe)`.
+/// `(id, URL susceptible d'avoir été déplacée)` : vrai si trouvé par identifiant externe,
+/// ou par empreinte d'un article que la même source voyait déjà.
 fn find_existing(
     conn: &Connection,
     source_id: &str,
@@ -172,14 +174,141 @@ fn find_existing(
             return Ok(Some((id, true)));
         }
     }
-    Ok(conn
+    let by_url: Option<String> = conn
         .query_row(
             "SELECT id FROM articles WHERE canonical_url = ?1",
             [&item.canonical_url],
             |r| r.get(0),
         )
+        .optional()?;
+    if let Some(id) = by_url {
+        return Ok(Some((id, false)));
+    }
+    let Some(id) = find_by_content(conn, item)? else {
+        return Ok(None);
+    };
+    // Même contenu, déjà vu par cette source sous une autre URL : l'URL a été déplacée
+    // (traité comme une correspondance par identifiant externe).
+    let same_source = conn
+        .query_row(
+            "SELECT 1 FROM article_sightings WHERE article_id = ?1 AND source_id = ?2",
+            params![id, source_id],
+            |_| Ok(()),
+        )
         .optional()?
-        .map(|id| (id, false)))
+        .is_some();
+    Ok(Some((id, same_source)))
+}
+
+/// Longueur minimale d'un texte pour fusionner deux URL par empreinte : en dessous,
+/// deux billets courts au même titre seraient confondus.
+pub const MIN_LENGTH_FOR_HASH_DEDUP: usize = 200;
+
+fn find_by_content(conn: &Connection, item: &NormalizedItem) -> Result<Option<String>, StoreError> {
+    if item.content_length < MIN_LENGTH_FOR_HASH_DEDUP {
+        return Ok(None);
+    }
+    Ok(conn
+        .query_row(
+            "SELECT article_id FROM article_versions WHERE content_hash = ?1 ORDER BY article_id LIMIT 1",
+            [&item.content_hash],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+
+/// Attribue des thèmes par règles (jamais retirés : une règle ajoutée ne fait qu'enrichir).
+pub fn assign_rule_topics(
+    conn: &Connection,
+    article_id: &str,
+    matches: &[TopicMatch],
+    now: &str,
+) -> Result<usize, StoreError> {
+    let mut added = 0;
+    for m in matches {
+        added += conn.execute(
+            "INSERT OR IGNORE INTO article_topics (article_id, topic_id, method, evidence, assigned_at)
+             SELECT ?1, ?2, 'rule', ?3, ?4 WHERE EXISTS (SELECT 1 FROM topics WHERE id = ?2)",
+            params![article_id, m.topic_id, m.evidence, now],
+        )?;
+    }
+    Ok(added)
+}
+
+/// Seuil de similarité (Jaccard sur les mots) au-delà duquel deux titres sont signalés.
+pub const TITLE_SIMILARITY_THRESHOLD: f64 = 0.8;
+const TITLE_WINDOW_DAYS: i64 = 30;
+
+/// Signale (sans fusionner) un article récent d'une autre source au titre très proche.
+/// Les releases sont exclues : leurs titres (« codex 0.176.0-alpha.6 ») se ressemblent tous.
+pub fn flag_similar_title(
+    conn: &Connection,
+    article_id: &str,
+    now: &str,
+) -> Result<Option<String>, StoreError> {
+    let (title, kind, source): (String, String, String) = conn.query_row(
+        "SELECT title, content_kind, primary_source_id FROM articles WHERE id = ?1",
+        [article_id],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+    if kind.starts_with("release") {
+        return Ok(None);
+    }
+    let words = title_words(&title);
+    if words.len() < 4 {
+        return Ok(None);
+    }
+    let since = now
+        .parse::<jiff::Timestamp>()
+        .ok()
+        .and_then(|t| {
+            t.checked_sub(jiff::SignedDuration::from_hours(24 * TITLE_WINDOW_DAYS))
+                .ok()
+        })
+        .map(crate::pipeline::normalize::rfc3339)
+        .unwrap_or_default();
+    let mut stmt = conn.prepare(
+        "SELECT id, title FROM articles WHERE id <> ?1 AND primary_source_id <> ?2
+           AND content_kind NOT LIKE 'release%' AND first_seen_at >= ?3",
+    )?;
+    let candidates = stmt.query_map(params![article_id, source, since], |r| {
+        Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+    })?;
+    let mut best: Option<(f64, String)> = None;
+    for candidate in candidates {
+        let (id, other) = candidate?;
+        let similarity = jaccard(&words, &title_words(&other));
+        if similarity >= TITLE_SIMILARITY_THRESHOLD
+            && best.as_ref().is_none_or(|(s, _)| similarity > *s)
+        {
+            best = Some((similarity, id));
+        }
+    }
+    let flagged = best.map(|(_, id)| id);
+    if let Some(other) = &flagged {
+        conn.execute(
+            "UPDATE articles SET possible_duplicate_of = ?2 WHERE id = ?1",
+            params![article_id, other],
+        )?;
+    }
+    Ok(flagged)
+}
+
+fn title_words(title: &str) -> std::collections::BTreeSet<String> {
+    title
+        .to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| w.chars().count() >= 2)
+        .map(str::to_owned)
+        .collect()
+}
+
+fn jaccard(a: &std::collections::BTreeSet<String>, b: &std::collections::BTreeSet<String>) -> f64 {
+    let union = a.union(b).count();
+    if union == 0 {
+        return 0.0;
+    }
+    a.intersection(b).count() as f64 / union as f64
 }
 
 /// L'id dérive de l'URL de première découverte ; si un article déplacé l'occupe déjà,

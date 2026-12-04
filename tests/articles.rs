@@ -140,3 +140,115 @@ fn only_the_primary_source_moves_the_canonical_url() {
     );
     assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 1);
 }
+
+#[test]
+fn identical_long_content_under_another_url_is_a_duplicate() {
+    let conn = db();
+    let long = "agent ".repeat(60);
+    let a = upsert_item(&conn, SRC, &item("https://e.org/a", None, &long), NOW).unwrap();
+    let mirror = upsert_item(
+        &conn,
+        "openai-developers-codex",
+        &item("https://mirror.org/x", None, &long),
+        NOW,
+    )
+    .unwrap();
+    assert_eq!(mirror.article_id, a.article_id);
+    assert_eq!(mirror.outcome, WriteOutcome::Duplicate);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 1);
+}
+
+#[test]
+fn identical_short_content_is_not_merged() {
+    let conn = db();
+    upsert_item(&conn, SRC, &item("https://e.org/a", None, "court"), NOW).unwrap();
+    let other = upsert_item(
+        &conn,
+        "openai-developers-codex",
+        &item("https://e.org/b", None, "court"),
+        NOW,
+    )
+    .unwrap();
+    assert_eq!(other.outcome, WriteOutcome::New);
+}
+
+#[test]
+fn very_similar_titles_from_another_source_are_flagged_not_merged() {
+    let conn = db();
+    let titled = |url: &str, title: &str| NormalizedItem {
+        title: title.into(),
+        content_hash: content_hash(title, url),
+        ..item(url, None, url)
+    };
+    let a = upsert_item(
+        &conn,
+        SRC,
+        &titled(
+            "https://e.org/a",
+            "Claude Code adds lifecycle hooks for agents",
+        ),
+        NOW,
+    )
+    .unwrap();
+    let b = upsert_item(
+        &conn,
+        "openai-developers-codex",
+        &titled(
+            "https://other.org/b",
+            "Claude Code adds lifecycle hooks for agents!",
+        ),
+        NOW,
+    )
+    .unwrap();
+    let flagged =
+        observatory::store::articles::flag_similar_title(&conn, &b.article_id, NOW).unwrap();
+    assert_eq!(flagged, Some(a.article_id));
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 2);
+
+    let c = upsert_item(
+        &conn,
+        "openai-developers-codex",
+        &titled("https://other.org/c", "Something else entirely about MCP"),
+        NOW,
+    )
+    .unwrap();
+    assert_eq!(
+        observatory::store::articles::flag_similar_title(&conn, &c.article_id, NOW).unwrap(),
+        None
+    );
+}
+
+#[test]
+fn same_source_moving_a_long_post_without_external_id_is_followed() {
+    let conn = db();
+    let long = "harness ".repeat(40);
+    let a = upsert_item(
+        &conn,
+        SRC,
+        &item("https://e.org/old-slug", None, &long),
+        NOW,
+    )
+    .unwrap();
+    let moved = upsert_item(
+        &conn,
+        SRC,
+        &item("https://e.org/new-slug", None, &long),
+        NOW,
+    )
+    .unwrap();
+    assert_eq!(moved.article_id, a.article_id);
+    let url: String = conn
+        .query_row("SELECT canonical_url FROM articles", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(url, "https://e.org/new-slug");
+    // Une modification ultérieure à la nouvelle URL est une version, pas un nouvel article.
+    let edited = upsert_item(
+        &conn,
+        SRC,
+        &item("https://e.org/new-slug", None, "modifié"),
+        NOW,
+    )
+    .unwrap();
+    assert_eq!(edited.outcome, WriteOutcome::Updated);
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 1);
+}

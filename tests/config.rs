@@ -51,10 +51,6 @@ fn invalid_config_reports_every_problem() {
         ("sources[dup].collection.repo", "propriétaire/dépôt"),
         ("sources[html-without-selectors].url", "http(s)"),
         (
-            "sources[html-without-selectors].topics",
-            "au moins un thème",
-        ),
-        (
             "sources[html-without-selectors].collection.item",
             "sélecteur CSS manquant",
         ),
