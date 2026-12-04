@@ -103,3 +103,40 @@ fn external_id_already_used_is_not_copied_to_another_sighting() {
         1
     );
 }
+
+#[test]
+fn only_the_primary_source_moves_the_canonical_url() {
+    let conn = db();
+    let other = "openai-developers-codex";
+    let a = upsert_item(&conn, SRC, &item("https://e.org/u1", Some("s1"), "x"), NOW).unwrap();
+    upsert_item(
+        &conn,
+        other,
+        &item("https://e.org/u1", Some("t1"), "x"),
+        NOW,
+    )
+    .unwrap();
+    upsert_item(&conn, SRC, &item("https://e.org/u2", Some("s1"), "x"), NOW).unwrap();
+    for _ in 0..2 {
+        upsert_item(
+            &conn,
+            other,
+            &item("https://e.org/u1", Some("t1"), "x"),
+            NOW,
+        )
+        .unwrap();
+        upsert_item(&conn, SRC, &item("https://e.org/u2", Some("s1"), "x"), NOW).unwrap();
+    }
+    let url: String = conn
+        .query_row(
+            "SELECT canonical_url FROM articles WHERE id = ?1",
+            [&a.article_id],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(
+        url, "https://e.org/u2",
+        "stable, imposée par la source principale"
+    );
+    assert_eq!(count(&conn, "SELECT COUNT(*) FROM articles"), 1);
+}

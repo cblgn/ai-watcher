@@ -77,11 +77,12 @@ pub fn upsert_item(
                 // Identifiant réutilisé pour un autre article déjà connu : l'URL l'emporte.
                 Some(other) => id = other,
                 // URL déplacée (ou identifiant réutilisé pour une URL nouvelle, indiscernable) :
-                // l'article garde son id et suit la nouvelle URL.
+                // l'article garde son id. Seule sa source principale déplace l'URL canonique,
+                // sinon deux sources en désaccord la feraient osciller à chaque collecte.
                 None => {
                     conn.execute(
-                        "UPDATE articles SET canonical_url = ?2 WHERE id = ?1",
-                        params![id, item.canonical_url],
+                        "UPDATE articles SET canonical_url = ?2 WHERE id = ?1 AND primary_source_id = ?3",
+                        params![id, item.canonical_url, source_id],
                     )?;
                     conn.execute(
                         "UPDATE article_sightings SET item_url = ?3 WHERE article_id = ?1 AND source_id = ?2",
