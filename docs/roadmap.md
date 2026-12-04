@@ -1,0 +1,176 @@
+# Roadmap
+
+Statut : **proposition Phase 0**. Chaque jalon se termine par : tests verts,
+`cargo clippy -- -D warnings`, `cargo fmt --check`, documentation à jour, et un
+court bilan (ce qui marche, limites restantes) ajouté en bas de ce fichier.
+
+Principe : un jalon livre quelque chose d'utilisable. Le site existe dès M3 avec
+5 sources, avant toute intelligence.
+
+---
+
+## M0 — Cadrage (en cours)
+
+Livrables : `architecture.md`, `data-model.md`, `roadmap.md`, ADR 0001–0007.
+
+**Critère d'acceptation** : arbitrages A1–A7 tranchés (voir plus bas), ADR
+passées de « proposé » à « accepté » ou modifiées.
+
+## M1 — Socle (Phase 1)
+
+- Package Cargo unique, `rust-toolchain.toml`, profil CI.
+- `config.rs` : chargement + validation de `settings.toml`, `sources.toml`, `topics.toml`
+  (erreurs explicites avec chemin du champ fautif).
+- CLI clap : `sources list`, `sources validate`, `stats`, `db migrate`, `db export`, `db import`.
+- SQLite + migration 0001 + export/import JSONL.
+- tracing (texte en local, JSON avec `--log-format json`).
+
+**Critères d'acceptation**
+- `observatory sources validate` détecte : id dupliqué, URL invalide, stratégie
+  inconnue, thème inconnu, sélecteurs manquants pour `html_list`.
+- Test : migrations sur base vide + `integrity_check` + `foreign_key_check`.
+- Test : `import(export(db)) == db` sur un jeu de fixture, et deux exports successifs sont identiques octet pour octet.
+- CI GitHub (sans cron) : fmt, clippy, tests.
+
+## M2 — Collecte (Phase 2)
+
+M2a — flux structurés :
+- Client HTTP (timeouts, retry/backoff/jitter, `Retry-After`, conditionnel ETag/Last-Modified, UA, délai par hôte).
+- Stratégies `feed` et `github_releases`.
+- Normalisation, déduplication, versions, classification par règles, score v1.
+- `crawl`, `crawl --source`, `crawl --all`, `--dry-run`, `--report`.
+- Sources : Simon Willison, OpenAI Developers (filtré Codex), releases `anthropics/claude-code` et `openai/codex`.
+
+M2b — sources sans flux :
+- Stratégie `html_list` (et `sitemap`, sans source l'utilisant pour l'instant).
+- Sources : Anthropic Engineering et Anthropic Changelog (toutes deux `html_list`).
+
+**Critères d'acceptation**
+- Tests wiremock : 200, 304, 404, 429 avec `Retry-After`, 503 puis succès, timeout, flux invalide.
+- Tests de parsing sur fixtures réelles enregistrées pour chacune des 5 sources.
+- Tests de dédup : même article via 2 sources → 1 article et 2 sightings ; contenu modifié → nouvelle version ; contenu identique → aucune écriture.
+- Deux `crawl` successifs sur les mêmes réponses : 0 nouvel article, aucun diff d'export.
+- Une source en erreur → statut `partial`, les autres sont traitées, code de sortie documenté.
+- Bilan affiché : sources interrogées / en erreur, articles détectés / nouveaux / doublons / qualifiés, durée.
+- Alerte si une source `html_list`/`sitemap` renvoie 0 item alors qu'elle en renvoyait avant.
+- Revue manuelle : sur 1 semaine de collecte réelle, < 10 % d'articles mal classés sur un échantillon de 30.
+
+## M3 — Site statique (Phase 3)
+
+- `observatory build` → `site/content/`.
+- Templates Zola : flux (tri chronologique, score, source, confiance, thèmes, extrait, lien original), page article, pages de taxonomie (thème, outil, source).
+- Pagefind : recherche + filtres thème/outil/source/confiance/mois.
+- CSS responsive sans framework, mode sombre via `prefers-color-scheme`.
+- Page « État des sources » : dernière collecte réussie, erreurs, sources bloquées.
+
+**Critères d'acceptation**
+- `zola build` sans avertissement ; Lighthouse mobile ≥ 90 en performance et accessibilité.
+- Toute page article affiche l'URL d'origine, la source, le niveau de confiance et les dates de publication et de collecte.
+- Les sources `community` sont visuellement distinguées et libellées « signal communautaire ».
+- Test snapshot (insta) du front matter généré.
+- Aucun texte intégral publié (vérifié par un test qui borne la taille des extraits).
+
+## M4 — Automatisation (Phase 4)
+
+- Workflow `pipeline.yml` (cron + manuel, concurrence 1), branche `data`, commit conditionnel.
+- Publication selon l'ADR-0004 (GitHub Pages, ou Netlify avec plafond).
+- `netlify.toml` (si Netlify) : headers de sécurité (CSP stricte, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`), cache des assets Pagefind.
+- `docs/operations.md` : réactiver un cron désactivé, restaurer `data`, ajouter une source, faire tourner en local, quotas en vigueur.
+
+**Critères d'acceptation**
+- 14 jours consécutifs de runs automatiques sans intervention.
+- Un run sans nouveauté ne crée ni commit ni déploiement.
+- Quota d'hébergement projeté < 60 % du gratuit (calcul documenté).
+- Restauration testée : supprimer la base, rejouer `import`, retrouver le même site.
+
+## M5 — Qualification intelligente (Phase 5)
+
+- Briefing hebdomadaire **déterministe** d'abord : top par thème, nouveautés des outils, releases majeures, sources en erreur.
+- Observations éditoriales (`editorial/observations/*.toml`) : chargement, validation (articles référencés existants), pages Tendances, historique via `observation_events`.
+- `trait LlmProvider` + implémentations OpenAI-compatible (OpenAI, Ollama) et Anthropic.
+- Tâches LLM : résumé FR, nature du contenu, thèmes suggérés, affirmations clés ; suggestions d'articles pour les observations (à valider à la main).
+- Score v2 (facteurs LLM étiquetés, désactivables).
+
+**Critères d'acceptation**
+- Pipeline complet identique avec `provider = "none"` (test).
+- Chaque sortie LLM affichée porte modèle + date + mention « interprétation automatique ».
+- Rejouer sans changement d'entrée ni de prompt = 0 appel API (test avec provider simulé).
+- Coût mensuel mesuré et documenté ; plafond par run respecté.
+- Une observation avec un seul article support est automatiquement affichée « confiance faible ».
+
+## M6 — Enrichissement (Phase 6)
+
+- Comparatifs outils (`editorial/comparisons/`) : chaque cellule référence une source et une date ; affichage « vérifié le ».
+- Dossiers thématiques.
+- Tendances historiques : volume par thème et par mois (graphiques SVG générés à la compilation, sans JS lourd).
+- Nouvelles sources par lots de 5, chacune avec sa fiche de limites documentées.
+- HN via API Algolia ; Reddit seulement si les conditions d'API le permettent.
+
+**Critères d'acceptation** : définis au démarrage de M6, selon le bilan de M5.
+
+---
+
+## Arbitrages nécessaires (à trancher avant M1)
+
+| # | Question | Options | Recommandation |
+|---|----------|---------|----------------|
+| A1 | Hébergement | GitHub Pages / Netlify avec plafond de déploiements / Cloudflare Pages | GitHub Pages si dépôt public ; sinon Netlify plafonné à 3 déploiements par semaine (ADR-0004). |
+| A2 | Visibilité du dépôt | Public / privé | Public : minutes illimitées, Pages gratuit, mais cron désactivé après 60 jours d'inactivité et données visibles. Si le site est public de toute façon, rien ne justifie un dépôt privé. |
+| A3 | Persistance | JSONL sur branche `data` / `.db` committé / release asset | JSONL sur branche `data` (ADR-0002). |
+| A4 | Observations | Éditoriales (manuelles) / automatiques | Éditoriales, avec suggestions LLM plus tard (ADR-0006). |
+| A5 | Résumés FR sans LLM | Accepter l'extrait original au MVP / exiger un LLM dès M3 | Extrait original au MVP. |
+| A6 | Accès SQLite | rusqlite / SQLx | rusqlite (ADR-0003). |
+| A7 | Texte intégral | Non stocké / stocké localement non exporté / stocké | Non stocké (ADR-0007). |
+| A8 | Provider LLM cible (M5) | Aucun / Ollama local / OpenAI / Anthropic, budget mensuel ? | À décider en M5. Budget à fixer (ex. 5 €/mois). |
+| A9 | Fréquence de publication | Quotidienne / 3 par semaine / hebdomadaire | Dépend d'A1. |
+
+---
+
+## Arbitrages tranchés (2026-12-04)
+
+- A1 : Netlify avec déploiements plafonnés (ADR-0004 révisée).
+- A2 : **ouvert**. Le compte GitHub actuel (Enterprise Managed User) ne peut créer
+  aucun dépôt. Le projet reste local ; à trancher avant M4 (compte personnel ou dépôt
+  fourni par un admin).
+- A4 : observations éditoriales (ADR-0006 acceptée).
+- A5 : extrait original au MVP, résumés FR en M5.
+- A9 : collecte quotidienne, publication au plus 3 fois par semaine si le site a changé.
+- Reste ouvert : A3, A6, A7 (recommandations par défaut appliquées sauf objection), A8 (en M5).
+
+---
+
+## Bilans
+
+### M1 — Socle (2026-12-04)
+
+**Livré**
+- Package unique `observatory` (lib + bin), Rust 1.100.1 épinglé, édition 2024.
+- Configuration : `settings.toml`, `sources.toml` (6 sources de la Phase 2), `topics.toml`
+  (19 thèmes). Champs inconnus et stratégies inconnues refusés au chargement ; validation
+  exhaustive avec localisation (`sources[id].champ`), erreurs et avertissements séparés.
+- CLI : `sources list|validate`, `db migrate|export|import`, `stats`. Logs `tracing` texte
+  ou JSON sur stderr. Codes de sortie : 0, 1 (exécution), 2 (configuration).
+- SQLite (rusqlite `bundled`, tables `STRICT`, clés étrangères actives, WAL) ; migrations
+  embarquées suivies par `user_version`. Synchronisation config → base avec retrait doux.
+- Export/import JSONL déterministe, partitionné par mois, import tout ou rien.
+- 24 tests (unitaires, base, CLI de bout en bout) ; clippy `-D warnings` et rustfmt propres.
+- CI GitHub : fmt, clippy, tests (sans cron).
+
+**Critères d'acceptation** : tous atteints. Validation des cas demandés, migrations +
+`integrity_check` + `foreign_key_check`, `import(export(db))` identique octet pour octet,
+export idempotent.
+
+**Écarts et constats**
+- Anthropic Engineering : le sitemap ne permet pas d'isoler les billets (ils pointent
+  vers `/research/...`), la source passe en `html_list` (ADR-0005 mise à jour).
+- Format d'export plat (une table par fichier) plutôt qu'imbriqué (data-model.md mis à jour).
+- Dépôt GitHub : impossible avec le compte Enterprise Managed User (ni public, ni privé
+  dans l'espace personnel). Projet en local en attendant un autre compte ; le user-agent
+  garde le marqueur `OWNER/REPO` (avertissement émis par chaque commande).
+
+**Limites restantes**
+- Aucune collecte : les sélecteurs `html_list` ne sont validés que syntaxiquement
+  (non vides). Leur vérification sur des fixtures réelles se fera en M2b.
+- `sources list` n'affiche pas encore l'état de collecte (dernière réussite, erreurs),
+  qui n'existe qu'à partir de M2.
+- Pas encore de branche `data` : à créer en M4.

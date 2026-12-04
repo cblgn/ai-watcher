@@ -1,0 +1,13 @@
+[http]
+user_agent = ""
+timeout_secs = 0
+max_retries = 3
+per_host_delay_ms = 1000
+max_concurrency = 4
+
+[storage]
+database = "observatory.db"
+data_dir = "data"
+
+[retention]
+source_runs_days = 180

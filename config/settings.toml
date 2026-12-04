@@ -1,0 +1,18 @@
+# Paramètres globaux. Les chemins relatifs sont résolus depuis le répertoire courant.
+
+[http]
+# User-Agent explicite avec un moyen de contact. Remplacer OWNER/REPO par l'URL publique
+# du projet (`sources validate` le signale tant que ce n'est pas fait).
+user_agent = "agentic-observatory/0.1 (+https://github.com/OWNER/REPO)"
+timeout_secs = 20
+max_retries = 3
+# Délai minimal entre deux requêtes vers le même hôte.
+per_host_delay_ms = 1000
+max_concurrency = 4
+
+[storage]
+database = "observatory.db"
+data_dir = "data"
+
+[retention]
+source_runs_days = 180

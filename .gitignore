@@ -1,0 +1,10 @@
+/target
+*.db
+*.db-wal
+*.db-shm
+# Export JSONL : vit sur la branche `data` (ADR-0002), jamais sur `main`.
+/data/
+# Contenu Zola généré par `observatory build`.
+/site/content/
+/site/public/
+/public/

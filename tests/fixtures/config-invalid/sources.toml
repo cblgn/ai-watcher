@@ -1,0 +1,48 @@
+# Configuration volontairement invalide : chaque anomalie est attendue par tests/config.rs.
+
+[[sources]]
+id = "dup"
+name = "Première"
+url = "https://example.com/"
+type = "blog"
+category = "practitioner"
+trust_level = "secondary"
+priority = 1
+enabled = true
+topics = ["mcp"]
+update_frequency = "1d"
+[sources.collection]
+strategy = "feed"
+url = "https://example.com/feed.xml"
+
+[[sources]]
+id = "dup"
+name = "Seconde"
+url = "not a url"
+type = "blog"
+category = "practitioner"
+trust_level = "secondary"
+priority = 5
+enabled = true
+topics = ["unknown-topic"]
+update_frequency = "daily"
+[sources.collection]
+strategy = "github_releases"
+repo = "missing-slash"
+
+[[sources]]
+id = "html-without-selectors"
+name = "HTML"
+url = "ftp://example.com/"
+type = "changelog_html"
+category = "official"
+trust_level = "primary"
+priority = 2
+enabled = true
+topics = []
+update_frequency = "1d"
+[sources.collection]
+strategy = "html_list"
+item = ""
+title = " "
+link = "a"

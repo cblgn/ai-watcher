@@ -1,0 +1,17 @@
+# Configuration volontairement invalide : chaque anomalie est attendue par tests/config.rs.
+
+[[topics]]
+id = "mcp"
+label_fr = "MCP"
+kind = "domain"
+
+[[topics]]
+id = "orphan"
+label_fr = "Thème orphelin"
+kind = "practice"
+parent = "does-not-exist"
+
+[[topics]]
+id = "mcp"
+label_fr = "Doublon"
+kind = "domain"

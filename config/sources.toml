@@ -1,0 +1,116 @@
+# Sources de veille. Ajouter une source utilisant une stratégie existante ne demande
+# aucune modification du code (ADR-0005). Vérifier avec `observatory sources validate`.
+#
+# type        : rss_atom | github_releases | github_changelog | blog | changelog_html | specialized_site | community
+# category    : official | engineering_blog | practitioner | media | community | project
+# trust_level : primary (officiel / auteur direct) | secondary (analyse, média) | community (signal, jamais un fait)
+# priority    : 1 (haute) à 3 (basse)
+# update_frequency : nombre + unité m | h | d | w (ex. "6h", "1d")
+# [sources.collection] strategy : feed | github_releases | sitemap | html_list
+
+[[sources]]
+id = "simon-willison"
+name = "Simon Willison's Weblog"
+url = "https://simonwillison.net/"
+type = "blog"
+category = "practitioner"
+trust_level = "secondary"
+priority = 1
+enabled = true
+topics = ["coding-agents"]
+update_frequency = "6h"
+limits = "Blog très prolifique et généraliste : seuls les billets correspondant à la taxonomie sont retenus."
+[sources.collection]
+strategy = "feed"
+url = "https://simonwillison.net/atom/everything/"
+
+[[sources]]
+id = "openai-developers-codex"
+name = "OpenAI Developers (Codex)"
+url = "https://developers.openai.com/blog/topic/codex"
+type = "blog"
+category = "official"
+trust_level = "primary"
+priority = 1
+enabled = true
+topics = ["codex"]
+update_frequency = "1d"
+limits = "Pas de flux dédié à Codex : flux global du site (sans catégories) filtré par mot-clé. Contient aussi des liens YouTube."
+[sources.collection]
+strategy = "feed"
+url = "https://developers.openai.com/rss.xml"
+keywords = ["codex"]
+
+[[sources]]
+id = "github-claude-code-releases"
+name = "Claude Code — releases GitHub"
+url = "https://github.com/anthropics/claude-code/releases"
+type = "github_releases"
+category = "official"
+trust_level = "primary"
+priority = 2
+enabled = true
+topics = ["claude-code"]
+update_frequency = "1d"
+limits = "Releases quasi quotidiennes ; les correctifs sont regroupés et faiblement notés."
+[sources.collection]
+strategy = "github_releases"
+repo = "anthropics/claude-code"
+group_patch_releases = true
+
+[[sources]]
+id = "github-codex-releases"
+name = "OpenAI Codex CLI — releases GitHub"
+url = "https://github.com/openai/codex/releases"
+type = "github_releases"
+category = "official"
+trust_level = "primary"
+priority = 2
+enabled = true
+topics = ["codex"]
+update_frequency = "1d"
+limits = "Releases fréquentes, y compris des pré-versions ; les correctifs sont regroupés et faiblement notés."
+[sources.collection]
+strategy = "github_releases"
+repo = "openai/codex"
+group_patch_releases = true
+
+[[sources]]
+id = "anthropic-engineering"
+name = "Anthropic Engineering"
+url = "https://www.anthropic.com/engineering"
+type = "blog"
+category = "engineering_blog"
+trust_level = "primary"
+priority = 1
+enabled = true
+topics = ["coding-agents"]
+update_frequency = "1d"
+limits = "Pas de flux ni d'ETag. Les billets pointent vers /research/... et le sitemap ne permet pas de les isoler : extraction HTML de la page de liste (fragile en cas de refonte)."
+[sources.collection]
+strategy = "html_list"
+item = "article[data-listing-row]"
+title = "h3"
+link = "a[href]"
+date = "time"
+date_format = "%b %d, %Y"
+
+[[sources]]
+id = "anthropic-changelog"
+name = "Claude Changelog"
+url = "https://claude.com/changelog"
+type = "changelog_html"
+category = "official"
+trust_level = "primary"
+priority = 1
+enabled = true
+topics = ["claude-code"]
+update_frequency = "1d"
+limits = "Pas de flux ni d'ETag. Page unique (~700 Ko) ; classes CSS hachées, extraction basée sur l'attribut data-post. Couvre tous les produits Claude, pas seulement Claude Code."
+[sources.collection]
+strategy = "html_list"
+item = "article[data-post]"
+title = "h2"
+link = "h2 a[href]"
+date = "span[class*='postDate']"
+date_format = "%b %d, %Y"

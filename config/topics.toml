@@ -1,0 +1,127 @@
+# Taxonomie contrôlée. `keywords` et `url_patterns` alimentent la classification
+# déterministe (M2) ; la correspondance est insensible à la casse, sur des mots entiers.
+#
+# kind : tool | practice | domain
+# core : thème central pour le score de pertinence (défaut : true)
+
+[[topics]]
+id = "coding-agents"
+label_fr = "Agents de développement"
+kind = "domain"
+keywords = ["coding agent", "coding agents", "agentic coding", "ai coding", "agentic engineering"]
+
+[[topics]]
+id = "claude-code"
+label_fr = "Claude Code"
+kind = "tool"
+parent = "coding-agents"
+keywords = ["claude code"]
+url_patterns = ["github.com/anthropics/claude-code"]
+
+[[topics]]
+id = "codex"
+label_fr = "OpenAI Codex"
+kind = "tool"
+parent = "coding-agents"
+keywords = ["codex", "codex cli"]
+url_patterns = ["github.com/openai/codex"]
+
+[[topics]]
+id = "antigravity"
+label_fr = "Google Antigravity / Gemini CLI"
+kind = "tool"
+parent = "coding-agents"
+keywords = ["antigravity", "gemini cli", "jules"]
+
+[[topics]]
+id = "cursor"
+label_fr = "Cursor"
+kind = "tool"
+parent = "coding-agents"
+keywords = ["cursor"]
+
+[[topics]]
+id = "opencode"
+label_fr = "OpenCode"
+kind = "tool"
+parent = "coding-agents"
+keywords = ["opencode"]
+
+[[topics]]
+id = "harness-engineering"
+label_fr = "Harness engineering"
+kind = "practice"
+keywords = ["harness", "agent harness", "harness engineering", "agent loop"]
+
+[[topics]]
+id = "context-engineering"
+label_fr = "Context engineering"
+kind = "practice"
+keywords = ["context engineering", "context window", "agents.md", "claude.md", "compaction", "prompt caching"]
+
+[[topics]]
+id = "sdd"
+label_fr = "Spec-Driven Development"
+kind = "practice"
+keywords = ["spec-driven", "spec driven development", "openspec", "spec-kit", "bmad"]
+
+[[topics]]
+id = "skills"
+label_fr = "Skills, rules et instructions"
+kind = "practice"
+keywords = ["agent skills", "skills", "custom instructions", "cursor rules", "slash commands"]
+
+[[topics]]
+id = "hooks"
+label_fr = "Hooks"
+kind = "practice"
+keywords = ["hooks", "pre-commit hook", "lifecycle hooks"]
+
+[[topics]]
+id = "mcp"
+label_fr = "Model Context Protocol"
+kind = "domain"
+keywords = ["mcp", "model context protocol", "mcp server", "mcp servers"]
+url_patterns = ["github.com/modelcontextprotocol"]
+
+[[topics]]
+id = "multi-agent"
+label_fr = "Multi-agents et subagents"
+kind = "practice"
+keywords = ["multi-agent", "multi agent", "subagent", "subagents", "agent teams"]
+
+[[topics]]
+id = "orchestration"
+label_fr = "Orchestration et parallélisation"
+kind = "practice"
+keywords = ["orchestration", "orchestrator", "worktree", "worktrees", "parallel agents", "background agents"]
+
+[[topics]]
+id = "testing-evals"
+label_fr = "Tests et évaluations"
+kind = "practice"
+keywords = ["evals", "evaluation", "benchmark", "swe-bench", "test-driven", "tdd", "code review"]
+
+[[topics]]
+id = "cost-optimization"
+label_fr = "Coûts, tokens et contexte"
+kind = "practice"
+keywords = ["token usage", "tokens", "pricing", "cost", "rate limits", "usage limits"]
+
+[[topics]]
+id = "local-models"
+label_fr = "Modèles locaux et inférence"
+kind = "domain"
+keywords = ["local model", "local models", "ollama", "llama.cpp", "vllm", "open-weight", "open weights"]
+
+[[topics]]
+id = "ide-cli"
+label_fr = "IDE, CLI et automatisation"
+kind = "domain"
+keywords = ["ide", "vs code", "vscode", "jetbrains", "terminal", "cli", "github actions", "headless mode"]
+
+[[topics]]
+id = "software-architecture"
+label_fr = "Architecture des systèmes agentiques"
+kind = "domain"
+keywords = ["architecture", "agent architecture", "system design", "sandbox", "sandboxing"]
