@@ -70,6 +70,19 @@ struct ArticleExtra {
     possible_duplicate_of: Option<String>,
     topic_labels: Vec<TopicBadge>,
     sightings: Vec<SightingMeta>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    llm_qualification: Option<LlmQualificationMeta>,
+}
+
+#[derive(Debug, Serialize)]
+struct LlmQualificationMeta {
+    model: String,
+    provider: String,
+    created_at: String,
+    summary_fr: String,
+    content_nature: String,
+    key_claims: Vec<String>,
+    suggested_topics: Vec<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -416,6 +429,8 @@ fn load_articles(conn: &Connection) -> Result<Vec<ArticleFrontMatter>, SiteError
         );
         let is_community = trust_level == "community";
 
+        let llm_qualification = load_llm_qualification(conn, &id)?;
+
         out.push(ArticleFrontMatter {
             title,
             date,
@@ -444,10 +459,50 @@ fn load_articles(conn: &Connection) -> Result<Vec<ArticleFrontMatter>, SiteError
                 possible_duplicate_of,
                 topic_labels: topic_badges,
                 sightings,
+                llm_qualification,
             },
         });
     }
     Ok(out)
+}
+
+fn load_llm_qualification(
+    conn: &Connection,
+    article_id: &str,
+) -> Result<Option<LlmQualificationMeta>, SiteError> {
+    let row: Option<(String, String, String, String)> = conn
+        .query_row(
+            "SELECT model, provider, created_at, output
+             FROM llm_analyses
+             WHERE target_type = 'article' AND target_id = ?1 AND task = 'qualify'
+             ORDER BY created_at DESC LIMIT 1",
+            [article_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+        )
+        .optional()?;
+    let Some((model, provider, created_at, output)) = row else {
+        return Ok(None);
+    };
+    let Ok(parsed) = serde_json::from_str::<crate::llm::QualifyOutput>(&output) else {
+        return Ok(None);
+    };
+    Ok(Some(LlmQualificationMeta {
+        model: crate::pipeline::normalize::collapse_whitespace(&model),
+        provider: crate::pipeline::normalize::collapse_whitespace(&provider),
+        created_at,
+        summary_fr: crate::pipeline::normalize::collapse_whitespace(&parsed.summary_fr),
+        content_nature: crate::pipeline::normalize::collapse_whitespace(&parsed.content_nature),
+        key_claims: parsed
+            .key_claims
+            .iter()
+            .map(|c| crate::pipeline::normalize::collapse_whitespace(c))
+            .collect(),
+        suggested_topics: parsed
+            .suggested_topics
+            .iter()
+            .map(|t| crate::pipeline::normalize::collapse_whitespace(t))
+            .collect(),
+    }))
 }
 
 fn load_sources(conn: &Connection) -> Result<Vec<SourceStatusMeta>, SiteError> {

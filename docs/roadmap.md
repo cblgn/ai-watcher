@@ -213,5 +213,19 @@ export idempotent.
 - La validation sur 14 jours consécutifs de runs automatiques ne peut être constatée qu'après fusion sur `main` et activation de GitHub Pages sur le dépôt.
 - Le briefing hebdomadaire (`digest weekly`) sera branché dans `pipeline.yml` dès M5.
 
+### M5 — Qualification intelligente (2026-12-04)
+
+**Livré**
+- Briefing hebdomadaire déterministe (`src/digest.rs`, `observatory digest weekly`) : top par thème, nouveautés des outils, releases majeures, sources en anomalie, échappement HTML/Markdown strict, rendu Zola (`/briefings/`), exécuté le lundi dans `pipeline.yml`.
+- Observations éditoriales (`src/editorial.rs`, `observatory observations validate|sync`) : validation contre SQLite (thèmes et articles existants), synchronisation strictement idempotente, journalisation automatique des évolutions dans `observation_events`, rendu Zola (`/observations/`). Règle M5 appliquée : toute observation ayant ≤ 1 article support est automatiquement affichée « Confiance faible ».
+- Abstraction LLM optionnelle (`src/llm/mod.rs`, `trait LlmProvider`, `observatory llm qualify`) : `provider = "none"` par défaut (pipeline strictement identique), implémentations `OpenAiCompatibleProvider` (OpenAI + Ollama) et `AnthropicProvider`, cache strict par `(target_type, target_id, task, prompt_version, model, input_hash)` (0 appel API au rejeu), plafonds par run (`max_articles_per_run`, `max_tokens_per_run`).
+- Score v2 désactivable (`settings.llm.enable_score_v2`) ajoutant un facteur étiqueté `llm_nature` ; affichage sur le site avec modèle, date et mention explicite « Interprétation automatique ».
+- Suites de tests `tests/digest_observations.rs` et `tests/llm.rs`.
+
+**Limites restantes**
+- Le coût mensuel réel dépendra du fournisseur et du modèle choisis lors de l'activation (par défaut `provider = "none"`, coût 0 €).
+- Comparatifs, dossiers thématiques, graphiques SVG et HN Algolia restent pour M6.
+
+
 
 
