@@ -261,6 +261,12 @@ pub fn build(conn: &Connection, output_dir: &Path) -> Result<BuildReport, SiteEr
     )?;
     report.files_written += 1;
 
+    // Briefings hebdomadaires
+    report.files_written += build_briefings(conn, output_dir)?;
+
+    // Observations éditoriales (Tendances)
+    report.files_written += build_observations(conn, output_dir)?;
+
     Ok(report)
 }
 
@@ -493,4 +499,273 @@ fn last_run(conn: &Connection) -> Result<(Option<String>, Option<String>), SiteE
         Some((at, st)) => (Some(at), Some(st)),
         None => (None, None),
     })
+}
+
+#[derive(Debug, Serialize)]
+struct BriefingFrontMatter {
+    title: String,
+    date: String,
+    slug: String,
+    extra: BriefingExtra,
+}
+
+#[derive(Debug, Serialize)]
+struct BriefingExtra {
+    digest_id: String,
+    period_start: String,
+    period_end: String,
+    generated_at: String,
+    generator: String,
+}
+
+fn build_briefings(conn: &Connection, output_dir: &Path) -> Result<usize, SiteError> {
+    let dir = output_dir.join("briefings");
+    if dir.exists() {
+        fs::remove_dir_all(&dir).map_err(|source| SiteError::Io {
+            path: dir.clone(),
+            source,
+        })?;
+    }
+    fs::create_dir_all(&dir).map_err(|source| SiteError::Io {
+        path: dir.clone(),
+        source,
+    })?;
+
+    let index = SectionFrontMatter {
+        title: "Briefings hebdomadaires".into(),
+        sort_by: Some("date"),
+        paginate_by: Some(20),
+        template: Some("briefings.html"),
+        page_template: Some("briefing.html"),
+        extra: EmptyExtra {},
+    };
+    write_file(&dir.join("_index.md"), &render_front_matter(&index)?)?;
+    let mut files = 1;
+
+    let mut stmt = conn.prepare(
+        "SELECT id, period_start, period_end, generated_at, generator, body_md
+         FROM digests
+         ORDER BY period_end DESC, id ASC",
+    )?;
+    let rows = stmt.query_map([], |r| {
+        Ok((
+            r.get::<_, String>(0)?,
+            r.get::<_, String>(1)?,
+            r.get::<_, String>(2)?,
+            r.get::<_, String>(3)?,
+            r.get::<_, String>(4)?,
+            r.get::<_, String>(5)?,
+        ))
+    })?;
+    for row in rows {
+        let (id, period_start, period_end, generated_at, generator, body_md) = row?;
+        let fm = BriefingFrontMatter {
+            title: format!("Briefing {id}"),
+            date: period_end.clone(),
+            slug: id.clone(),
+            extra: BriefingExtra {
+                digest_id: id.clone(),
+                period_start,
+                period_end,
+                generated_at,
+                generator,
+            },
+        };
+        let content = format!("{}\n{body_md}", render_front_matter(&fm)?);
+        write_file(&dir.join(format!("{id}.md")), &content)?;
+        files += 1;
+    }
+    Ok(files)
+}
+
+#[derive(Debug, Serialize)]
+struct ObservationFrontMatter {
+    title: String,
+    date: String,
+    slug: String,
+    extra: ObservationExtra,
+}
+
+#[derive(Debug, Serialize)]
+struct ObservationExtra {
+    observation_id: String,
+    description: String,
+    topic_id: String,
+    topic_label: String,
+    status: String,
+    declared_confidence: String,
+    /// Automatiquement `low` si <= 1 article support (critère M5).
+    effective_confidence: String,
+    low_confidence_auto: bool,
+    maturity: String,
+    support_count: usize,
+    first_seen_at: String,
+    last_seen_at: String,
+    updated_at: String,
+    articles: Vec<ObservationLinkedArticle>,
+    events: Vec<ObservationEventMeta>,
+}
+
+#[derive(Debug, Serialize)]
+struct ObservationLinkedArticle {
+    article_id: String,
+    title: String,
+    original_url: String,
+    stance: String,
+    note: Option<String>,
+    added_by: String,
+}
+
+#[derive(Debug, Serialize)]
+struct ObservationEventMeta {
+    at: String,
+    field: String,
+    old_value: Option<String>,
+    new_value: Option<String>,
+    reason: Option<String>,
+}
+
+fn build_observations(conn: &Connection, output_dir: &Path) -> Result<usize, SiteError> {
+    let dir = output_dir.join("observations");
+    if dir.exists() {
+        fs::remove_dir_all(&dir).map_err(|source| SiteError::Io {
+            path: dir.clone(),
+            source,
+        })?;
+    }
+    fs::create_dir_all(&dir).map_err(|source| SiteError::Io {
+        path: dir.clone(),
+        source,
+    })?;
+
+    let index = SectionFrontMatter {
+        title: "Tendances et observations".into(),
+        sort_by: Some("date"),
+        paginate_by: None,
+        template: Some("observations.html"),
+        page_template: Some("observation.html"),
+        extra: EmptyExtra {},
+    };
+    write_file(&dir.join("_index.md"), &render_front_matter(&index)?)?;
+    let mut files = 1;
+
+    let mut stmt = conn.prepare(
+        "SELECT o.id, o.title, o.description, o.topic_id, t.label_fr, o.status,
+                o.confidence, o.maturity, o.first_seen_at, o.last_seen_at, o.updated_at
+         FROM observations o
+         JOIN topics t ON t.id = o.topic_id
+         ORDER BY o.updated_at DESC, o.id ASC",
+    )?;
+    let mut art_stmt = conn.prepare(
+        "SELECT oa.article_id, a.title, a.canonical_url, oa.stance, oa.note, oa.added_by
+         FROM observation_articles oa
+         JOIN articles a ON a.id = oa.article_id
+         WHERE oa.observation_id = ?1
+         ORDER BY oa.stance ASC, a.id ASC",
+    )?;
+    let mut ev_stmt = conn.prepare(
+        "SELECT at, field, old_value, new_value, reason
+         FROM observation_events
+         WHERE observation_id = ?1
+         ORDER BY at DESC, field ASC",
+    )?;
+
+    let rows = stmt.query_map([], |r| {
+        Ok((
+            r.get::<_, String>(0)?,
+            r.get::<_, String>(1)?,
+            r.get::<_, String>(2)?,
+            r.get::<_, String>(3)?,
+            r.get::<_, String>(4)?,
+            r.get::<_, String>(5)?,
+            r.get::<_, String>(6)?,
+            r.get::<_, String>(7)?,
+            r.get::<_, String>(8)?,
+            r.get::<_, String>(9)?,
+            r.get::<_, String>(10)?,
+        ))
+    })?;
+
+    for row in rows {
+        let (
+            id,
+            title,
+            description,
+            topic_id,
+            topic_label,
+            status,
+            declared_confidence,
+            maturity,
+            first_seen_at,
+            last_seen_at,
+            updated_at,
+        ) = row?;
+
+        let articles: Vec<ObservationLinkedArticle> = art_stmt
+            .query_map([&id], |r| {
+                Ok(ObservationLinkedArticle {
+                    article_id: r.get(0)?,
+                    title: crate::pipeline::normalize::collapse_whitespace(&r.get::<_, String>(1)?),
+                    original_url: r.get(2)?,
+                    stance: r.get(3)?,
+                    note: r
+                        .get::<_, Option<String>>(4)?
+                        .map(|n| crate::pipeline::normalize::collapse_whitespace(&n)),
+                    added_by: r.get(5)?,
+                })
+            })?
+            .collect::<Result<_, _>>()?;
+
+        let events: Vec<ObservationEventMeta> = ev_stmt
+            .query_map([&id], |r| {
+                Ok(ObservationEventMeta {
+                    at: r.get(0)?,
+                    field: r.get(1)?,
+                    old_value: r
+                        .get::<_, Option<String>>(2)?
+                        .map(|v| crate::pipeline::normalize::collapse_whitespace(&v)),
+                    new_value: r
+                        .get::<_, Option<String>>(3)?
+                        .map(|v| crate::pipeline::normalize::collapse_whitespace(&v)),
+                    reason: r
+                        .get::<_, Option<String>>(4)?
+                        .map(|v| crate::pipeline::normalize::collapse_whitespace(&v)),
+                })
+            })?
+            .collect::<Result<_, _>>()?;
+
+        let support_count = articles.iter().filter(|a| a.stance == "supports").count();
+        let low_confidence_auto = support_count <= 1;
+        let effective_confidence = if low_confidence_auto {
+            "low".to_owned()
+        } else {
+            declared_confidence.clone()
+        };
+
+        let fm = ObservationFrontMatter {
+            title: crate::pipeline::normalize::collapse_whitespace(&title),
+            date: updated_at.clone(),
+            slug: id.clone(),
+            extra: ObservationExtra {
+                observation_id: id.clone(),
+                description: crate::pipeline::normalize::collapse_whitespace(&description),
+                topic_id,
+                topic_label,
+                status,
+                declared_confidence,
+                effective_confidence,
+                low_confidence_auto,
+                maturity,
+                support_count,
+                first_seen_at,
+                last_seen_at,
+                updated_at,
+                articles,
+                events,
+            },
+        };
+        write_file(&dir.join(format!("{id}.md")), &render_front_matter(&fm)?)?;
+        files += 1;
+    }
+    Ok(files)
 }

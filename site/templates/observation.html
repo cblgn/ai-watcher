@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} — {{ config.title }}{% endblock title %}
+
+{% block content %}
+<article data-pagefind-body>
+  <h1>{{ page.title }}</h1>
+  <div class="card-meta">
+    <span class="badge">{{ page.extra.status }}</span>
+    <span>Thème : <a href="{{ get_taxonomy_url(kind='topics', name=page.extra.topic_id) }}">{{ page.extra.topic_label }}</a></span>
+    <span>Maturité : {{ page.extra.maturity }}</span>
+    {% if page.extra.effective_confidence == "low" %}
+      <span class="badge badge-degraded">Confiance faible</span>
+    {% elif page.extra.effective_confidence == "high" %}
+      <span class="badge badge-ok">Confiance élevée</span>
+    {% else %}
+      <span class="badge">Confiance moyenne</span>
+    {% endif %}
+  </div>
+
+  {% if page.extra.low_confidence_auto %}
+    <p class="notice">
+      <strong>Confiance faible</strong> — Cette observation s'appuie sur {{ page.extra.support_count }} article(s) support au plus ; elle est automatiquement classée en confiance faible jusqu'à corroboration.
+    </p>
+  {% endif %}
+
+  <p>{{ page.extra.description }}</p>
+
+  <p class="muted">
+    Première observation : {{ page.extra.first_seen_at }} · Dernière observation : {{ page.extra.last_seen_at }} · Mise à jour : {{ page.extra.updated_at }}
+  </p>
+
+  <h2>Articles liés ({{ page.extra.articles | length }})</h2>
+  {% if page.extra.articles %}
+    <ul>
+      {% for a in page.extra.articles %}
+        <li>
+          <span class="badge">{{ a.stance }}</span>
+          <a href="{{ a.original_url }}" rel="noopener noreferrer">{{ a.title }}</a>
+          {% if a.note %} — {{ a.note }}{% endif %}
+          <span class="muted">({{ a.added_by }})</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Aucun article lié.</p>
+  {% endif %}
+
+  {% if page.extra.events %}
+    <h2>Historique d'évolution</h2>
+    <ul>
+      {% for ev in page.extra.events %}
+        <li>
+          <strong>{{ ev.at }}</strong> — <code>{{ ev.field }}</code> :
+          <code>{{ ev.old_value | default(value="—") }}</code> → <code>{{ ev.new_value | default(value="—") }}</code>
+          {% if ev.reason %} ({{ ev.reason }}){% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</article>
+{% endblock content %}
