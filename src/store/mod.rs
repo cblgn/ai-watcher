@@ -5,6 +5,7 @@
 
 pub mod articles;
 mod export;
+pub mod gc;
 mod migrations;
 pub mod runs;
 mod stats;

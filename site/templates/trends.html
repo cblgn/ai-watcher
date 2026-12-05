@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ config.title }}{% endblock title %}
+
+{% block content %}
+<h1>{{ section.title }}</h1>
+<p class="muted">Graphiques SVG générés à la compilation, sans JavaScript.</p>
+
+{% if section.extra.has_data %}
+  {% if section.extra.monthly_svg %}
+    <h2>Volume d'articles par mois</h2>
+    <div class="notice">{{ section.extra.monthly_svg | safe }}</div>
+  {% endif %}
+  {% if section.extra.topics_svg %}
+    <h2>Volume d'articles par thème (top 15)</h2>
+    <div class="notice">{{ section.extra.topics_svg | safe }}</div>
+  {% endif %}
+{% else %}
+  <p class="notice">Pas encore assez de données pour afficher les tendances historiques.</p>
+{% endif %}
+{% endblock content %}
