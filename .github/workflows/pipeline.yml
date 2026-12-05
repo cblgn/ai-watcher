@@ -16,10 +16,7 @@ concurrency:
   group: observatory
   cancel-in-progress: false
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}
 
 env:
   ZOLA_VERSION: "0.23.6"
@@ -31,6 +28,10 @@ jobs:
   pipeline:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -39,18 +40,32 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Checkout branche data (ou initialisation orpheline)
+        id: data_checkout
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
-            git clone --branch data --single-branch "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
-          else
+          repo_url="https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+          set +e
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
+            ls-remote --exit-code --heads "$repo_url" data >/dev/null 2>&1
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
+              clone --branch data --single-branch "$repo_url" data
+            echo "initialized=false" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -eq 2 ]; then
             mkdir -p data
             git -C data init -b data
-            git -C data remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+            git -C data remote add origin "$repo_url"
+            echo "initialized=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Erreur git ls-remote (code $rc) : abandon." >&2
+            exit "$rc"
           fi
           git -C data config user.name "github-actions[bot]"
           git -C data config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Toolchain Rust
         run: rustup show active-toolchain || rustup toolchain install
@@ -76,21 +91,35 @@ jobs:
           if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then
             exit "$code"
           fi
+          changes=$(jq -r '(.totals.items_new + .totals.items_updated + .totals.sources_in_error)' run.json)
+          if [ "$changes" -gt 0 ] || [ "${{ steps.data_checkout.outputs.initialized }}" = "true" ]; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Exporter l'état durable JSONL et committer si changement
+      - name: Exporter l'état durable JSONL et committer si nouveauté ou changement d'état
         id: export
+        if: steps.crawl.outputs.has_changes == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ./target/release/observatory --log-format json db export --dir data
           if [ -n "$(git -C data status --porcelain)" ]; then
             git -C data add -A
             git -C data commit -m "data: collecte $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
             for attempt in 1 2 3; do
-              if git -C data push -u origin data; then
+              if git -C data -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
+                push -u origin data; then
                 echo "changed=true" >> "$GITHUB_OUTPUT"
                 exit 0
               fi
-              echo "Push échoué (tentative $attempt/3), rebase..."
-              git -C data pull --rebase origin data
+              if [ "$attempt" -lt 3 ]; then
+                echo "Push échoué (tentative $attempt/3), rebase..."
+                git -C data -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
+                  pull --rebase origin data
+              fi
             done
             exit 1
           else
@@ -107,11 +136,11 @@ jobs:
             echo ""
             echo "| Source | Statut | HTTP | Vus | Nouveaux | Erreur |"
             echo "|--------|--------|------|-----|----------|--------|"
-            jq -r '.sources[] | "| `\(.source_id)` | \(.status) | \(.http_status // "-") | \(.items_seen) | \(.items_new) | \(.error // "") |"' run.json
+            jq -r '.sources[] | "| `\(.source_id)` | \(.status) | \(.http_status // "-") | \(.items_seen) | \(.items_new) | \((.error // "") | gsub("[\r\n]+"; " ") | gsub("\\|"; "\\|")) |"' run.json
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Installer Zola et Pagefind (binaires vérifiés SHA-256)
-        if: steps.export.outputs.changed == 'true' || inputs.force_deploy == true
+        if: (steps.export.outputs.changed == 'true' && steps.crawl.outputs.exit_code != '3') || inputs.force_deploy == true
         run: |
           mkdir -p "$HOME/.local/bin"
           zola_tar="zola-v${ZOLA_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
@@ -128,25 +157,25 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Générer le site statique et l'index Pagefind
-        if: steps.export.outputs.changed == 'true' || inputs.force_deploy == true
+        if: (steps.export.outputs.changed == 'true' && steps.crawl.outputs.exit_code != '3') || inputs.force_deploy == true
         run: |
           ./target/release/observatory --log-format json build --output site/content
           zola --root site build
           pagefind --site site/public
 
       - name: Configurer GitHub Pages
-        if: steps.export.outputs.changed == 'true' || inputs.force_deploy == true
+        if: (steps.export.outputs.changed == 'true' && steps.crawl.outputs.exit_code != '3') || inputs.force_deploy == true
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Empaqueter l'artefact GitHub Pages
-        if: steps.export.outputs.changed == 'true' || inputs.force_deploy == true
+        if: (steps.export.outputs.changed == 'true' && steps.crawl.outputs.exit_code != '3') || inputs.force_deploy == true
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site/public
 
       - name: Déployer sur GitHub Pages
         id: deployment
-        if: steps.export.outputs.changed == 'true' || inputs.force_deploy == true
+        if: (steps.export.outputs.changed == 'true' && steps.crawl.outputs.exit_code != '3') || inputs.force_deploy == true
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
       - name: Signaler l'échec si toutes les sources ont échoué
