@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{{ taxonomy.name }} — {{ config.title }}{% endblock title %}
+
+{% block content %}
+<h1>
+  {% if taxonomy.name == "topics" %}Thèmes
+  {% elif taxonomy.name == "tools" %}Outils
+  {% elif taxonomy.name == "sources" %}Sources
+  {% elif taxonomy.name == "trust" %}Niveaux de confiance
+  {% else %}{{ taxonomy.name }}{% endif %}
+</h1>
+{% if terms %}
+  <ul class="card-list">
+    {% for term in terms %}
+      <li class="article-card">
+        <a href="{{ term.permalink }}"><strong>{{ term.name }}</strong></a>
+        <span class="muted">({{ term.pages | length }} article(s))</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="notice">Aucune entrée dans cette taxonomie.</p>
+{% endif %}
+{% endblock content %}

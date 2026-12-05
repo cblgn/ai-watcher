@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+  <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+  <meta name="description" content="{{ config.description }}">
+  <link rel="stylesheet" href="{{ get_url(path='style.css') }}">
+  <link rel="alternate" type="application/atom+xml" title="{{ config.title }}" href="{{ get_url(path='atom.xml') }}">
+  {% block head %}{% endblock head %}
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu principal</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ get_url(path='/') }}">{{ config.title }}</a>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="{{ get_url(path='articles/') }}">Flux</a>
+        <a href="{{ get_url(path='topics/') }}">Thèmes</a>
+        <a href="{{ get_url(path='tools/') }}">Outils</a>
+        <a href="{{ get_url(path='sources/') }}">Sources</a>
+        <a href="{{ get_url(path='etat-sources/') }}">État des sources</a>
+        <a href="{{ get_url(path='recherche/') }}">Recherche</a>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu">
+    {% block content %}{% endblock content %}
+  </main>
+  <footer class="site-footer">
+    <p>
+      Observatoire personnel de veille sur l'ingénierie logicielle agentique.
+      Seuls des métadonnées et extraits courts sont publiés ; chaque entrée renvoie vers sa source originale.
+      <a href="{{ config.extra.repo_url }}" rel="noopener noreferrer">Code source</a>.
+    </p>
+  </footer>
+</body>
+</html>

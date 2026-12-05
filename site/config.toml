@@ -1,0 +1,21 @@
+base_url = "https://cblgn.github.io/ai-watcher"
+title = "Agentic Engineering Observatory"
+description = "Veille sourcée sur l'ingénierie logicielle assistée par agents."
+default_language = "fr"
+compile_sass = false
+build_search_index = false
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+
+taxonomies = [
+    { name = "topics", paginate_by = 30 },
+    { name = "tools", paginate_by = 30 },
+    { name = "sources", paginate_by = 30 },
+    { name = "trust", paginate_by = 30 },
+]
+
+[slugify]
+paths = "safe"
+
+[extra]
+repo_url = "https://github.com/cblgn/ai-watcher"
