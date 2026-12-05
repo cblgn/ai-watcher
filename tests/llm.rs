@@ -42,7 +42,7 @@ impl LlmProvider for FakeProvider {
         Box::pin(async {
             Ok(LlmCompletion {
                 content: r#"{"summary_fr":"Résumé français concis.","content_nature":"experimentation","suggested_topics":["mcp"],"key_claims":["Point clé 1"],"observation_suggestions":[]}"#.into(),
-                model: "fake-model-1".into(),
+                model: "fake-model-1-2026".into(),
                 tokens_in: Some(120),
                 tokens_out: Some(80),
             })
@@ -130,7 +130,7 @@ async fn replay_without_changes_makes_zero_api_calls_and_respects_budget() {
     site::build(&conn, tmp.path()).unwrap();
     let md =
         std::fs::read_to_string(tmp.path().join(format!("articles/2026/12/{id1}.md"))).unwrap();
-    assert!(md.contains("model = \"fake-model-1\""), "{md}");
+    assert!(md.contains("model = \"fake-model-1-2026\""), "{md}");
     assert!(md.contains("created_at = \"2026-12-04T05:17:00Z\""), "{md}");
     assert!(md.contains("Résumé français concis."), "{md}");
 }

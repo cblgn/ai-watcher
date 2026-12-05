@@ -91,7 +91,7 @@ pub fn from_settings(settings: &LlmSettings) -> Result<Option<Box<dyn LlmProvide
         "openai_compatible" => {
             let api_key = match settings.api_key_env.as_deref() {
                 Some(var) if !var.trim().is_empty() => match std::env::var(var) {
-                    Ok(k) if !k.trim().is_empty() => Some(k),
+                    Ok(k) if !k.trim().is_empty() => Some(k.trim().to_owned()),
                     _ => {
                         warn!(env = %var, "clé API LLM absente : qualification sautée");
                         return Ok(None);
@@ -176,6 +176,7 @@ impl LlmProvider for OpenAiCompatibleProvider {
             let url = format!("{}/chat/completions", self.base_url);
             let body = serde_json::json!({
                 "model": self.model,
+                "max_tokens": 600,
                 "temperature": 0.1,
                 "messages": [
                     { "role": "system", "content": system },
@@ -325,18 +326,22 @@ pub async fn qualify_articles(
         );
         let input_hash = sha256_hex(input.as_bytes());
 
-        // Cache strict : 0 appel API si l'entrée, le modèle et le prompt n'ont pas changé.
+        // Cache strict : 0 appel API si l'entrée, le modèle (ou son alias résolu) et le prompt n'ont pas changé.
+        let model_prefix = format!("{}-%", provider.model_name());
         let cached: bool = conn
             .query_row(
                 "SELECT 1 FROM llm_analyses
                  WHERE target_type = 'article' AND target_id = ?1 AND task = ?2
-                   AND prompt_version = ?3 AND model = ?4 AND input_hash = ?5
+                   AND prompt_version = ?3 AND provider = ?4
+                   AND (model = ?5 OR model LIKE ?6) AND input_hash = ?7
                  LIMIT 1",
                 params![
                     art.id,
                     TASK_QUALIFY,
                     PROMPT_VERSION,
+                    provider.provider_name(),
                     provider.model_name(),
+                    model_prefix,
                     input_hash
                 ],
                 |_| Ok(()),

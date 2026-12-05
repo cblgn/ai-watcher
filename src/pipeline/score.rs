@@ -128,7 +128,7 @@ pub fn rescore_article_with_options(
             .query_row(
                 "SELECT output FROM llm_analyses
                  WHERE target_type = 'article' AND target_id = ?1 AND task = 'qualify'
-                 ORDER BY created_at DESC LIMIT 1",
+                 ORDER BY created_at DESC, id ASC LIMIT 1",
                 [article_id],
                 |r| r.get(0),
             )
