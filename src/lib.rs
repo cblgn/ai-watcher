@@ -15,6 +15,7 @@ pub mod config;
 pub mod digest;
 pub mod domain;
 pub mod editorial;
+pub mod llm;
 pub mod pipeline;
 pub mod site;
 pub mod store;
