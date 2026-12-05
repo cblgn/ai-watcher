@@ -927,9 +927,12 @@ fn build_editorial_section(
     paths.sort();
 
     for path in paths {
-        let Some(name) = path.file_name() else {
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
             continue;
         };
+        if name.starts_with('_') || name.eq_ignore_ascii_case("readme.md") {
+            continue;
+        }
         let content = fs::read_to_string(&path).map_err(|source| SiteError::Io {
             path: path.clone(),
             source,

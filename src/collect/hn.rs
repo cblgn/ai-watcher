@@ -56,14 +56,19 @@ pub fn extract(body: &[u8], min_points: u32) -> Result<Vec<RawItem>, ExtractErro
         else {
             continue;
         };
-        let hn_url = format!("https://news.ycombinator.com/item?id={}", hit.object_id);
-        let url = hit
+        let object_id = hit.object_id.trim();
+        let hn_url = (!object_id.is_empty())
+            .then(|| format!("https://news.ycombinator.com/item?id={object_id}"));
+        let Some(url) = hit
             .url
             .as_deref()
             .map(str::trim)
             .filter(|u| !u.is_empty())
             .map(str::to_owned)
-            .unwrap_or(hn_url);
+            .or(hn_url)
+        else {
+            continue;
+        };
         let comments = hit.num_comments.unwrap_or(0);
         let story = hit
             .story_text
@@ -78,13 +83,18 @@ pub fn extract(body: &[u8], min_points: u32) -> Result<Vec<RawItem>, ExtractErro
 
         items.push(RawItem {
             url,
-            external_id: Some(hit.object_id),
+            external_id: (!object_id.is_empty()).then(|| object_id.to_owned()),
             title,
             kind: ContentKind::Discussion,
             published_at: hit.created_at.as_deref().and_then(parse_date),
             updated_at: None,
             text,
-            author: hit.author,
+            author: hit
+                .author
+                .as_deref()
+                .map(str::trim)
+                .filter(|a| !a.is_empty())
+                .map(str::to_owned),
         });
     }
     Ok(items)

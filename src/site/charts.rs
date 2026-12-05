@@ -85,7 +85,7 @@ fn render_monthly_bar_svg(monthly: &BTreeMap<String, usize>) -> String {
     );
     svg.push_str("<title>Volume d'articles par mois</title>");
     for (idx, (ym, count)) in monthly.iter().enumerate() {
-        let h = (*count * chart_h) / max_val;
+        let h = ((*count * chart_h) / max_val).max(if *count > 0 { 2 } else { 0 });
         let x = pad_x + idx * (bar_w + gap);
         let y = 20 + (chart_h - h);
         svg.push_str(&format!(
@@ -113,7 +113,7 @@ fn render_topics_bar_svg(topics: &[TopicVolume]) -> String {
     }
     let max_val = topics.iter().map(|t| t.count).max().unwrap_or(1).max(1);
     let row_h = 26usize;
-    let label_w = 180usize;
+    let label_w = 220usize;
     let bar_max_w = 340usize;
     let width = label_w + bar_max_w + 60;
     let height = topics.len() * row_h + 16;
@@ -152,4 +152,5 @@ fn escape_xml(s: &str) -> String {
         .replace('<', "&lt;")
         .replace('>', "&gt;")
         .replace('"', "&quot;")
+        .replace('\'', "&#39;")
 }
