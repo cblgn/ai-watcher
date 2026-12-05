@@ -124,7 +124,16 @@ pub fn run(cli: Cli) -> Result<ExitCode> {
         Command::Sources(SourcesCommand::Validate) => validate(&cli.config_dir),
         Command::Sources(SourcesCommand::List) => {
             let config = load_valid_config(&cli.config_dir)?;
-            list_sources(&config);
+            let path = db_path(&cli.db, &config);
+            let states = if path.is_file() {
+                store::open(&path)
+                    .ok()
+                    .and_then(|conn| store::runs::source_states(&conn).ok())
+                    .unwrap_or_default()
+            } else {
+                std::collections::HashMap::new()
+            };
+            list_sources(&config, &states);
             Ok(ExitCode::SUCCESS)
         }
         Command::Db(DbCommand::Migrate) => {
@@ -440,20 +449,30 @@ fn print_crawl_report(report: &CrawlReport) {
     );
 }
 
-fn list_sources(config: &Config) {
+fn list_sources(
+    config: &Config,
+    states: &std::collections::HashMap<String, store::runs::SourceState>,
+) {
     println!(
-        "{:<30} {:<10} {:>4} {:<16} {:<6} {:<7} NOM",
-        "ID", "CONFIANCE", "PRIO", "STRATÉGIE", "FRÉQ.", "ACTIVE"
+        "{:<30} {:<10} {:>4} {:<16} {:<6} {:<7} {:<9} {:<20} NOM",
+        "ID", "CONFIANCE", "PRIO", "STRATÉGIE", "FRÉQ.", "ACTIVE", "ÉTAT", "DERN. RÉUSSITE"
     );
     for s in &config.sources {
+        let state = states.get(&s.id);
+        let status = state.map(|st| st.status.as_str()).unwrap_or("-");
+        let last_ok = state
+            .and_then(|st| st.last_success_at.as_deref())
+            .unwrap_or("-");
         println!(
-            "{:<30} {:<10} {:>4} {:<16} {:<6} {:<7} {}",
+            "{:<30} {:<10} {:>4} {:<16} {:<6} {:<7} {:<9} {:<20} {}",
             s.id,
             s.trust_level.as_str(),
             s.priority,
             s.collection.name(),
             s.update_frequency,
             if s.enabled { "oui" } else { "non" },
+            status,
+            last_ok,
             s.name
         );
     }
