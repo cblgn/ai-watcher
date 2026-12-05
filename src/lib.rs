@@ -11,4 +11,5 @@ pub mod collect;
 pub mod config;
 pub mod domain;
 pub mod pipeline;
+pub mod site;
 pub mod store;

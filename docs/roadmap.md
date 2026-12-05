@@ -187,3 +187,17 @@ export idempotent.
 - Les fixtures HTML d'Anthropic Engineering et Claude Changelog valident les sélecteurs configurés hors-ligne ; une revue manuelle sur une semaine de collecte réelle reste à faire une fois le pipeline planifié actif en M4.
 - Pas encore de génération de site statique (M3).
 
+### M3 — Site statique (2026-12-04)
+
+**Livré**
+- Commande `observatory build` (`src/site/mod.rs`) : génère `site/content/` de façon déterministe (`articles/YYYY/MM/<id>.md`, `_index.md`, `articles/_index.md`, `sources/_index.md`, `recherche/_index.md`). Front matter TOML sérialisé via `toml`, extraits bornés à 600 caractères (ADR-0007).
+- Projet Zola complet (`site/config.toml`, `site/templates/`, `site/static/style.css`) : flux chronologique paginé, pages article (URL d'origine, source, niveau de confiance, dates de publication et de collecte, provenance multi-sources, score décomposé), taxonomies (`topics`, `tools`, `sources`, `trust`), page « État des sources » (dernière réussite, erreurs, sources bloquées, limites), page recherche Pagefind.
+- Distinction visuelle et libellé explicite « Signal communautaire » pour les sources `community`.
+- CSS responsive sans framework, mode sombre via `prefers-color-scheme`, CSP par `<meta>`.
+- Attributs Pagefind (`data-pagefind-body`, `data-pagefind-filter` sur thème, outil, source, confiance, mois).
+- Vérification `zola build` (0.23.6) sans avertissement et `pagefind` (1.6.0), plus tests d'intégration (`tests/site.rs`).
+
+**Limites restantes**
+- Pas encore de workflow de publication automatisé (M4) ni de sections éditoriales / briefings (M5–M6).
+
+

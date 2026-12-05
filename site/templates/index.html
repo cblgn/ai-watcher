@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>{{ section.title }}</h1>
+<p class="muted">
+  {{ section.extra.article_count }} article(s) suivis · {{ section.extra.source_count }} source(s) actives
+  {% if section.extra.last_run_at %}
+    · Dernière collecte : {{ section.extra.last_run_at }} ({{ section.extra.last_run_status }})
+  {% endif %}
+</p>
+
+{% set articles_section = get_section(path="articles/_index.md") %}
+{% if articles_section.pages %}
+  <ul class="card-list">
+    {% for page in articles_section.pages %}
+      {% if loop.index0 < 25 %}
+        {% include "article_card.html" %}
+      {% endif %}
+    {% endfor %}
+  </ul>
+  {% if articles_section.pages | length > 25 %}
+    <p><a href="{{ get_url(path='articles/') }}">Voir tout le flux →</a></p>
+  {% endif %}
+{% else %}
+  <p class="notice">Aucun article collecté pour le moment.</p>
+{% endif %}
+{% endblock content %}

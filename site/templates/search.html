@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Recherche — {{ config.title }}{% endblock title %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ get_url(path='pagefind/pagefind-ui.css') }}">
+{% endblock head %}
+
+{% block content %}
+<h1>Recherche et filtres</h1>
+<p class="muted">Recherche plein texte statique (Pagefind) avec filtres par thème, outil, source, niveau de confiance et mois.</p>
+<div id="search"></div>
+<noscript>
+  <p class="notice">La recherche interactive nécessite JavaScript. Parcourez les <a href="{{ get_url(path='topics/') }}">thèmes</a> ou le <a href="{{ get_url(path='articles/') }}">flux</a>.</p>
+</noscript>
+<script src="{{ get_url(path='pagefind/pagefind-ui.js') }}"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", function () {
+    if (typeof PagefindUI !== "undefined") {
+      new PagefindUI({ element: "#search", showSubResults: false, resetStyles: false });
+    }
+  });
+</script>
+{% endblock content %}
