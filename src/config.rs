@@ -436,11 +436,24 @@ fn validate_strategy(strategy: &CollectionStrategy, loc: &str, issues: &mut Issu
             for (field, selector) in [("item", item), ("title", title), ("link", link)] {
                 if selector.trim().is_empty() {
                     issues.error(format!("{loc}.{field}"), "sélecteur CSS manquant");
+                } else if let Err(err) = scraper::Selector::parse(selector) {
+                    issues.error(
+                        format!("{loc}.{field}"),
+                        format!("sélecteur CSS invalide : {err}"),
+                    );
                 }
             }
             match (date, date_format) {
                 (Some(d), _) if d.trim().is_empty() => {
                     issues.error(format!("{loc}.date"), "sélecteur CSS vide");
+                }
+                (Some(d), _) => {
+                    if let Err(err) = scraper::Selector::parse(d) {
+                        issues.error(
+                            format!("{loc}.date"),
+                            format!("sélecteur CSS invalide : {err}"),
+                        );
+                    }
                 }
                 (None, Some(_)) => {
                     issues.warning(format!("{loc}.date_format"), "ignoré sans sélecteur `date`");

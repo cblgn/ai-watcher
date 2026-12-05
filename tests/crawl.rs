@@ -414,3 +414,108 @@ async fn a_second_source_raises_the_confirmation_score() {
         .unwrap();
     assert_eq!(after, before + 5);
 }
+
+#[tokio::test]
+async fn html_list_crawls_and_alerts_when_items_drop_to_zero() {
+    let server = MockServer::start().await;
+    Mock::given(path("/engineering"))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_string(fixture("anthropic-engineering.html")),
+        )
+        .up_to_n_times(1)
+        .mount(&server)
+        .await;
+    Mock::given(path("/engineering"))
+        .respond_with(
+            ResponseTemplate::new(200).set_body_string("<html><body><main></main></body></html>"),
+        )
+        .mount(&server)
+        .await;
+
+    let mut config = Config::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("config")).unwrap();
+    config.settings.http.per_host_delay_ms = 0;
+    let mut eng = config.source("anthropic-engineering").unwrap().clone();
+    eng.url = format!("{}/engineering", server.uri());
+    config.sources = vec![eng];
+
+    let mut conn = db(&config);
+    let first = run(&mut conn, &config, Selection::All, false).await;
+    assert_eq!(first.status, RunStatus::Ok);
+    assert_eq!(first.sources[0].items_seen, 5);
+    assert_eq!(first.sources[0].items_new, 5);
+    assert!(first.sources[0].error.is_none());
+
+    // Second run: la page ne renvoie plus aucun item -> alerte et état `degraded`.
+    let second = run(&mut conn, &config, Selection::All, false).await;
+    assert_eq!(second.sources[0].items_seen, 0);
+    assert!(
+        second.sources[0]
+            .error
+            .as_deref()
+            .is_some_and(|e| e.contains("alerte")),
+        "{:?}",
+        second.sources[0].error
+    );
+    let states = store::runs::source_states(&conn).unwrap();
+    assert_eq!(states["anthropic-engineering"].status, "degraded");
+}
+
+#[tokio::test]
+async fn sitemap_strategy_fetches_new_pages_and_respects_max_new_per_run() {
+    let server = MockServer::start().await;
+    let sitemap_xml = format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+        <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+          <url><loc>{u}/blog/one</loc><lastmod>2026-12-01</lastmod></url>
+          <url><loc>{u}/blog/two</loc><lastmod>2026-12-02</lastmod></url>
+          <url><loc>{u}/about</loc><lastmod>2026-12-01</lastmod></url>
+        </urlset>"#,
+        u = server.uri()
+    );
+    Mock::given(path("/sitemap.xml"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .insert_header("etag", "\"sm1\"")
+                .set_body_string(sitemap_xml),
+        )
+        .mount(&server)
+        .await;
+    Mock::given(path("/blog/one"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(
+            "<html><head><title>First MCP post</title><meta name=\"description\" content=\"Details one\"></head></html>",
+        ))
+        .mount(&server)
+        .await;
+    Mock::given(path("/blog/two"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(
+            "<html><head><title>Second Claude Code post</title><meta name=\"description\" content=\"Details two\"></head></html>",
+        ))
+        .mount(&server)
+        .await;
+
+    let mut config = config_with(&server);
+    let mut sm = config.sources[0].clone();
+    sm.id = "sm-source".into();
+    sm.url = format!("{}/blog/", server.uri());
+    sm.collection = CollectionStrategy::Sitemap {
+        sitemap_url: format!("{}/sitemap.xml", server.uri()),
+        url_prefix: format!("{}/blog/", server.uri()),
+        max_new_per_run: 1,
+    };
+    config.sources = vec![sm];
+
+    let mut conn = db(&config);
+    // Run 1 : plafonné à 1 nouvelle page sur 2.
+    let r1 = run(&mut conn, &config, Selection::All, false).await;
+    assert_eq!(r1.sources[0].items_seen, 2);
+    assert_eq!(r1.sources[0].items_new, 1);
+
+    // Run 2 : l'ETag n'ayant pas été figé (has_more=true), la 2e page est collectée.
+    let r2 = run(&mut conn, &config, Selection::All, false).await;
+    assert_eq!(r2.sources[0].items_seen, 2);
+    assert_eq!(r2.sources[0].items_new, 1);
+
+    // Run 3 : toutes les pages sont déjà connues -> 0 nouvelle.
+    let r3 = run(&mut conn, &config, Selection::All, false).await;
+    assert_eq!(r3.sources[0].items_new, 0);
+}

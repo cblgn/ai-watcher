@@ -2,11 +2,13 @@
 
 pub mod feed;
 pub mod github;
+pub mod html;
 pub mod http;
 pub mod robots;
+pub mod sitemap;
 
 use crate::config::{CollectionStrategy, SourceConfig};
-use crate::domain::RawItem;
+use crate::domain::{ContentKind, RawItem, SourceKind};
 use http::FetchedPage;
 
 #[derive(Debug, thiserror::Error)]
@@ -27,6 +29,33 @@ pub fn extract(source: &SourceConfig, page: &FetchedPage) -> Result<Vec<RawItem>
             repo,
             group_patch_releases,
         } => github::extract(&page.body, repo, *group_patch_releases),
-        other => Err(ExtractError::NotImplemented(other.name())),
+        CollectionStrategy::HtmlList {
+            item,
+            title,
+            link,
+            date,
+            date_format,
+        } => html::extract(
+            &page.body,
+            &html::HtmlListSpec {
+                item,
+                title,
+                link,
+                date: date.as_deref(),
+                date_format: date_format.as_deref(),
+                kind: content_kind_for_source(source),
+            },
+        ),
+        CollectionStrategy::Sitemap { .. } => Err(ExtractError::Parse(
+            "la stratégie `sitemap` requiert la collecte des pages découvertes".into(),
+        )),
+    }
+}
+
+pub fn content_kind_for_source(source: &SourceConfig) -> ContentKind {
+    match source.kind {
+        SourceKind::ChangelogHtml | SourceKind::GithubChangelog => ContentKind::ChangelogEntry,
+        SourceKind::Community => ContentKind::Discussion,
+        _ => ContentKind::Post,
     }
 }
