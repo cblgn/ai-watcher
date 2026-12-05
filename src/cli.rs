@@ -83,6 +83,12 @@ pub enum Command {
     /// Qualification LLM optionnelle (`settings.toml` -> `[llm]`).
     #[command(subcommand)]
     Llm(LlmCommand),
+    /// Applique la politique de rétention (`source_runs`, `llm_analyses` obsolètes).
+    Gc {
+        /// Affiche ce qui serait supprimé sans modifier la base.
+        #[arg(long)]
+        dry_run: bool,
+    },
     /// Indicateurs de la base.
     Stats,
 }
@@ -352,6 +358,22 @@ pub fn run(cli: Cli) -> Result<ExitCode> {
                 } else {
                     ""
                 }
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Gc { dry_run } => {
+            let config = load_valid_config(&cli.config_dir)?;
+            let mut conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            let report = store::gc::run_gc(
+                &mut conn,
+                config.settings.retention.source_runs_days,
+                jiff::Timestamp::now(),
+                dry_run,
+            )?;
+            let mode = if report.dry_run { " (simulation)" } else { "" };
+            println!(
+                "Rétention{mode} : {} source_runs, {} llm_analyses obsolète(s) supprimé(s).",
+                report.source_runs_deleted, report.llm_analyses_deleted
             );
             Ok(ExitCode::SUCCESS)
         }

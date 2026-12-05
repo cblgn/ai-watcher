@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} — {{ config.title }}{% endblock title %}
+
+{% block content %}
+<article data-pagefind-body>
+  <h1>{{ page.title }}</h1>
+  <div class="card-meta">
+    {% if page.extra.verified_at %}
+      <span class="badge badge-ok">Vérifié le {{ page.extra.verified_at }}</span>
+    {% endif %}
+    {% if page.date %}
+      <span>Mis à jour : {{ page.date }}</span>
+    {% endif %}
+  </div>
+  {{ page.content | safe }}
+</article>
+{% endblock content %}
