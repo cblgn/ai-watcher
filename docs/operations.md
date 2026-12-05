@@ -56,9 +56,10 @@ cargo run --locked -- db import --dir data
 cargo run --locked -- stats
 ```
 
-Pour revenir en arrière en production sur la branche `data`, créer un commit de revert
-sur `data` (ou relancer `pipeline.yml` via `workflow_dispatch` avec `force_deploy: true`
-après restauration).
+Pour revenir en arrière en production sur la branche `data` (opération exceptionnelle à
+effectuer hors fenêtre cron, après désactivation temporaire du workflow), créer un commit
+de revert sur `data`, réactiver le workflow puis lancer `pipeline.yml` via
+`workflow_dispatch` avec `force_deploy: true`.
 
 ---
 
@@ -87,7 +88,8 @@ Sur un dépôt GitHub public, les workflows `schedule` sont automatiquement dés
 après 60 jours sans activité sur le dépôt (les commits automatiques du bot peuvent ne
 pas suffire à réinitialiser ce compteur).
 
-**Symptôme** : la date de « Dernière collecte » sur `/etat-sources/` n'avance plus.
+**Symptôme** : aucun nouveau run dans l'onglet **Actions → pipeline** (et la date de
+« Dernière collecte » sur `/etat-sources/` n'avance plus lors de publications nouvelles).
 
 **Procédure de réactivation** :
 1. Ouvrir l'onglet **Actions → pipeline** sur `https://github.com/cblgn/ai-watcher/actions/workflows/pipeline.yml`.
@@ -107,11 +109,12 @@ Hébergement retenu : **GitHub Pages** sur dépôt public (`cblgn/ai-watcher`, A
 | Ressource | Plafond gratuit | Usage projeté (1 run/jour) | % du plafond |
 |-----------|-----------------|----------------------------|--------------|
 | Minutes GitHub Actions (dépôt public) | Illimité | ~3 min × 30 = ~90 min/mois | 0 % (illimité) |
-| Déploiements GitHub Pages | 10 builds/heure (soft limit) | ≤ 1 build/jour (0 si aucun diff) | < 0,5 % |
+| Déploiements GitHub Pages | 10 builds/heure (soft limit) | ≤ 1 build/jour (0 sans nouveauté) | < 0,5 % |
 | Taille du site publié (`public/`) | 1 Go | ~5–15 Mo (HTML + index Pagefind) | < 2 % |
 | Bande passante GitHub Pages | 100 Go/mois (soft limit) | < 1 Go/mois (usage personnel) | < 1 % |
 | Taille de la branche `data` (JSONL) | 1 Go recommandé par dépôt | ~10–20 Mo/an non compressé (~3 Mo git) | < 1 % |
 | API GitHub (`github_releases`) | 1 000 req/h avec `GITHUB_TOKEN` en Actions | 2 req/jour (avec ETag / 304) | < 0,1 % |
 
 La projection reste largement **sous le seuil cible de 60 %** des plafonds gratuits.
-Un run sans nouveauté (`git status --porcelain` vide sur `data/`) ne crée ni commit ni déploiement.
+Un run sans nouveauté ni changement d'erreur (`items_new + items_updated + sources_in_error == 0`)
+ne crée ni commit sur `data` ni déploiement GitHub Pages.
