@@ -5,8 +5,10 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use jiff::civil::Date;
+use jiff::{ToSpan, civil::Date};
 use rusqlite::{Connection, params};
+
+use crate::pipeline::normalize::collapse_whitespace;
 
 #[derive(Debug, thiserror::Error)]
 pub enum DigestError {
@@ -49,12 +51,7 @@ pub fn generate_weekly(
         .parse()
         .map_err(|_| DigestError::InvalidDate(end_date.to_owned()))?;
     let start = end
-        .yesterday()
-        .and_then(|d| d.yesterday())
-        .and_then(|d| d.yesterday())
-        .and_then(|d| d.yesterday())
-        .and_then(|d| d.yesterday())
-        .and_then(|d| d.yesterday())
+        .checked_sub(6.days())
         .map_err(|_| DigestError::InvalidDate(end_date.to_owned()))?;
 
     let iso = end.iso_week_date();
@@ -103,7 +100,7 @@ pub fn generate_weekly(
         md.push_str("_Aucun article thématisé sur cette période._\n\n");
     } else {
         for ((label, _tid), list) in &by_topic {
-            md.push_str(&format!("### {label}\n\n"));
+            md.push_str(&format!("### {}\n\n", escape_md(label)));
             for art in list.iter().take(5) {
                 md.push_str(&format_article_line(art));
             }
@@ -116,7 +113,7 @@ pub fn generate_weekly(
         md.push_str("_Aucune nouveauté outil détectée sur cette période._\n\n");
     } else {
         for ((label, _tid), list) in &by_tool {
-            md.push_str(&format!("### {label}\n\n"));
+            md.push_str(&format!("### {}\n\n", escape_md(label)));
             for art in list.iter().take(5) {
                 md.push_str(&format_article_line(art));
             }
@@ -139,8 +136,13 @@ pub fn generate_weekly(
         md.push_str("_Toutes les sources actives sont opérationnelles._\n");
     } else {
         for (sid, name, status, err) in &unhealthy {
-            let detail = err.as_deref().unwrap_or("aucun détail");
-            md.push_str(&format!("- **{name}** (`{sid}`) — `{status}` : {detail}\n"));
+            let detail = escape_md(err.as_deref().unwrap_or("aucun détail"));
+            md.push_str(&format!(
+                "- **{}** (`{}`) — `{}` : {detail}\n",
+                escape_md(name),
+                escape_md(sid),
+                escape_md(status),
+            ));
         }
     }
 
@@ -156,6 +158,7 @@ pub fn generate_weekly(
            period_end = excluded.period_end,
            generated_at = excluded.generated_at,
            generator = excluded.generator,
+           llm_analysis_id = excluded.llm_analysis_id,
            body_md = excluded.body_md,
            article_ids = excluded.article_ids",
         params![
@@ -184,11 +187,41 @@ fn format_article_line(art: &DigestArticle) -> String {
     } else {
         ""
     };
-    let date_short = &art.published_or_seen[..art.published_or_seen.len().min(10)];
+    let date_short: String = art.published_or_seen.chars().take(10).collect();
     format!(
-        "- [{}]({}) — {} (score {}/100, {}){tag}\n",
-        art.title, art.url, art.source_name, art.score, date_short
+        "- [{}](<{}>) — {} (score {}/100, {}){tag}\n",
+        escape_md(&art.title),
+        sanitize_md_url(&art.url),
+        escape_md(&art.source_name),
+        art.score,
+        escape_md(&date_short)
     )
+}
+
+/// Compacte les espaces et échappe HTML et syntaxe Markdown pour tout texte issu d'une source externe.
+fn escape_md(raw: &str) -> String {
+    let clean = collapse_whitespace(raw);
+    let mut out = String::with_capacity(clean.len());
+    for ch in clean.chars() {
+        match ch {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '\\' | '[' | ']' | '`' | '*' | '_' => {
+                out.push('\\');
+                out.push(ch);
+            }
+            _ => out.push(ch),
+        }
+    }
+    out
+}
+
+fn sanitize_md_url(url: &str) -> String {
+    url.trim()
+        .replace(' ', "%20")
+        .replace('<', "%3C")
+        .replace('>', "%3E")
 }
 
 fn load_period_articles(

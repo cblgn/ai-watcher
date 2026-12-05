@@ -178,4 +178,30 @@ fn observations_validate_sync_record_events_and_enforce_low_confidence_on_single
     assert!(md2.contains("effective_confidence = \"high\""), "{md2}");
     assert!(md2.contains("low_confidence_auto = false"), "{md2}");
     assert!(md2.contains("Corroboré par une deuxième source"), "{md2}");
+
+    // Idempotence stricte à t3 != t2 : aucun changement ni modification de updated_at / added_at
+    let rep3 = editorial::sync_observations(&mut conn, &obs_v2, "2026-12-06T05:17:00Z").unwrap();
+    assert_eq!(rep3.changed, 0);
+    assert_eq!(rep3.events_recorded, 0);
+    let updated_at: String = conn
+        .query_row(
+            "SELECT updated_at FROM observations WHERE id = 'compact-context'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(updated_at, "2026-12-05T05:17:00Z");
+}
+
+#[test]
+fn weekly_digest_escapes_html_and_markdown_in_external_fields() {
+    let (conn, id1, _) = seeded_db();
+    conn.execute(
+        "UPDATE articles SET title = ?1 WHERE id = ?2",
+        ["<style>body{display:none}</style> [evil]", &id1],
+    )
+    .unwrap();
+    let d = digest::generate_weekly(&conn, "2026-12-04", NOW).unwrap();
+    assert!(!d.body_md.contains("<style>"), "{}", d.body_md);
+    assert!(d.body_md.contains("&lt;style&gt;"), "{}", d.body_md);
 }

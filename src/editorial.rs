@@ -65,6 +65,7 @@ fn default_added_by() -> String {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ObservationSyncReport {
     pub observations: usize,
+    pub changed: usize,
     pub events_recorded: usize,
 }
 
@@ -215,8 +216,8 @@ pub fn validate_observations(
     }
 }
 
-/// Synchronise les observations éditoriales en base et enregistre les changements de champs
-/// dans `observation_events`.
+/// Synchronise les observations éditoriales en base de façon strictement idempotente
+/// et enregistre les changements de champs dans `observation_events`.
 pub fn sync_observations(
     conn: &mut Connection,
     observations: &[ObservationFile],
@@ -227,27 +228,110 @@ pub fn sync_observations(
     let mut report = ObservationSyncReport::default();
 
     for obs in observations {
-        let (first_seen, last_seen) = compute_date_bounds(&tx, &obs.articles, now)?;
+        struct ExistingObservation {
+            title: String,
+            description: String,
+            topic_id: String,
+            status: String,
+            confidence: String,
+            maturity: String,
+            first_seen_at: String,
+            last_seen_at: String,
+        }
 
-        let existing: Option<(String, String, String, String, String)> = tx
+        let existing = tx
             .query_row(
-                "SELECT title, description, status, confidence, maturity
+                "SELECT title, description, topic_id, status, confidence, maturity,
+                        first_seen_at, last_seen_at
                  FROM observations WHERE id = ?1",
                 [&obs.id],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+                |r| {
+                    Ok(ExistingObservation {
+                        title: r.get(0)?,
+                        description: r.get(1)?,
+                        topic_id: r.get(2)?,
+                        status: r.get(3)?,
+                        confidence: r.get(4)?,
+                        maturity: r.get(5)?,
+                        first_seen_at: r.get(6)?,
+                        last_seen_at: r.get(7)?,
+                    })
+                },
             )
             .optional()?;
 
-        if let Some((old_title, old_desc, old_status, old_conf, old_mat)) = existing {
+        let fallback_bounds = existing
+            .as_ref()
+            .map(|e| (e.first_seen_at.as_str(), e.last_seen_at.as_str()))
+            .unwrap_or((now, now));
+        let (first_seen, last_seen) = compute_date_bounds(&tx, &obs.articles, fallback_bounds)?;
+
+        let mut existing_links: std::collections::BTreeMap<
+            String,
+            (String, Option<String>, String, String),
+        > = std::collections::BTreeMap::new();
+        {
+            let mut stmt = tx.prepare(
+                "SELECT article_id, stance, note, added_by, added_at
+                 FROM observation_articles WHERE observation_id = ?1",
+            )?;
+            let rows = stmt.query_map([&obs.id], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    (
+                        r.get::<_, String>(1)?,
+                        r.get::<_, Option<String>>(2)?,
+                        r.get::<_, String>(3)?,
+                        r.get::<_, String>(4)?,
+                    ),
+                ))
+            })?;
+            for row in rows {
+                let (k, v) = row?;
+                existing_links.insert(k, v);
+            }
+        }
+
+        let desired_links: std::collections::BTreeMap<String, (String, Option<String>, String)> =
+            obs.articles
+                .iter()
+                .map(|l| {
+                    (
+                        l.article_id.clone(),
+                        (l.stance.clone(), l.note.clone(), l.added_by.clone()),
+                    )
+                })
+                .collect();
+
+        let links_changed = existing_links.len() != desired_links.len()
+            || desired_links.iter().any(|(aid, want)| {
+                existing_links
+                    .get(aid)
+                    .is_none_or(|(st, n, by, _)| (&want.0, &want.1, &want.2) != (st, n, by))
+            });
+
+        if let Some(old) = existing {
             let diffs = [
-                ("title", old_title.as_str(), obs.title.as_str()),
-                ("description", old_desc.as_str(), obs.description.as_str()),
-                ("status", old_status.as_str(), obs.status.as_str()),
-                ("confidence", old_conf.as_str(), obs.confidence.as_str()),
-                ("maturity", old_mat.as_str(), obs.maturity.as_str()),
+                ("title", old.title.as_str(), obs.title.as_str()),
+                (
+                    "description",
+                    old.description.as_str(),
+                    obs.description.as_str(),
+                ),
+                ("topic_id", old.topic_id.as_str(), obs.topic_id.as_str()),
+                ("status", old.status.as_str(), obs.status.as_str()),
+                (
+                    "confidence",
+                    old.confidence.as_str(),
+                    obs.confidence.as_str(),
+                ),
+                ("maturity", old.maturity.as_str(), obs.maturity.as_str()),
             ];
+            let mut fields_changed =
+                old.first_seen_at != first_seen || old.last_seen_at != last_seen;
             for (field, old_val, new_val) in diffs {
                 if old_val != new_val {
+                    fields_changed = true;
                     tx.execute(
                         "INSERT OR REPLACE INTO observation_events
                          (observation_id, at, field, old_value, new_value, reason)
@@ -257,25 +341,28 @@ pub fn sync_observations(
                     report.events_recorded += 1;
                 }
             }
-            tx.execute(
-                "UPDATE observations
-                 SET title = ?2, description = ?3, topic_id = ?4, status = ?5,
-                     confidence = ?6, maturity = ?7, first_seen_at = ?8,
-                     last_seen_at = ?9, updated_at = ?10
-                 WHERE id = ?1",
-                params![
-                    obs.id,
-                    obs.title,
-                    obs.description,
-                    obs.topic_id,
-                    obs.status,
-                    obs.confidence,
-                    obs.maturity,
-                    first_seen,
-                    last_seen,
-                    now
-                ],
-            )?;
+            if fields_changed || links_changed {
+                tx.execute(
+                    "UPDATE observations
+                     SET title = ?2, description = ?3, topic_id = ?4, status = ?5,
+                         confidence = ?6, maturity = ?7, first_seen_at = ?8,
+                         last_seen_at = ?9, updated_at = ?10
+                     WHERE id = ?1",
+                    params![
+                        obs.id,
+                        obs.title,
+                        obs.description,
+                        obs.topic_id,
+                        obs.status,
+                        obs.confidence,
+                        obs.maturity,
+                        first_seen,
+                        last_seen,
+                        now
+                    ],
+                )?;
+                report.changed += 1;
+            }
         } else {
             tx.execute(
                 "INSERT INTO observations
@@ -295,27 +382,33 @@ pub fn sync_observations(
                     now
                 ],
             )?;
+            report.changed += 1;
         }
 
-        // Remplacement propre des liens articles de cette observation
-        tx.execute(
-            "DELETE FROM observation_articles WHERE observation_id = ?1",
-            [&obs.id],
-        )?;
-        for link in &obs.articles {
+        if links_changed {
             tx.execute(
-                "INSERT INTO observation_articles
-                 (observation_id, article_id, stance, note, added_at, added_by)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                params![
-                    obs.id,
-                    link.article_id,
-                    link.stance,
-                    link.note,
-                    now,
-                    link.added_by
-                ],
+                "DELETE FROM observation_articles WHERE observation_id = ?1",
+                [&obs.id],
             )?;
+            for link in &obs.articles {
+                let added_at = existing_links
+                    .get(&link.article_id)
+                    .map(|(_, _, _, ts)| ts.as_str())
+                    .unwrap_or(now);
+                tx.execute(
+                    "INSERT INTO observation_articles
+                     (observation_id, article_id, stance, note, added_at, added_by)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                    params![
+                        obs.id,
+                        link.article_id,
+                        link.stance,
+                        link.note,
+                        added_at,
+                        link.added_by
+                    ],
+                )?;
+            }
         }
         report.observations += 1;
     }
@@ -327,7 +420,7 @@ pub fn sync_observations(
 fn compute_date_bounds(
     conn: &Connection,
     links: &[ObservationArticleRef],
-    fallback: &str,
+    fallback: (&str, &str),
 ) -> Result<(String, String), EditorialError> {
     let mut dates = Vec::new();
     for link in links {
@@ -345,6 +438,6 @@ fn compute_date_bounds(
     dates.sort();
     match (dates.first(), dates.last()) {
         (Some(first), Some(last)) => Ok((first.clone(), last.clone())),
-        _ => Ok((fallback.to_owned(), fallback.to_owned())),
+        _ => Ok((fallback.0.to_owned(), fallback.1.to_owned())),
     }
 }
