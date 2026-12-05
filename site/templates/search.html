@@ -14,11 +14,5 @@
   <p class="notice">La recherche interactive nécessite JavaScript. Parcourez les <a href="{{ get_url(path='topics/') }}">thèmes</a> ou le <a href="{{ get_url(path='articles/') }}">flux</a>.</p>
 </noscript>
 <script src="{{ get_url(path='pagefind/pagefind-ui.js') }}"></script>
-<script>
-  window.addEventListener("DOMContentLoaded", function () {
-    if (typeof PagefindUI !== "undefined") {
-      new PagefindUI({ element: "#search", showSubResults: false, resetStyles: false });
-    }
-  });
-</script>
+<script src="{{ get_url(path='search.js') }}"></script>
 {% endblock content %}

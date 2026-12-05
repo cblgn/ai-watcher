@@ -194,7 +194,7 @@ pub fn build(conn: &Connection, output_dir: &Path) -> Result<BuildReport, SiteEr
         page_template: None,
         extra: HomeExtra {
             article_count: report.articles,
-            source_count: report.sources,
+            source_count: sources.iter().filter(|s| s.enabled).count(),
             last_run_at: last_run_at.clone(),
             last_run_status: last_run_status.clone(),
         },
@@ -269,7 +269,9 @@ fn render_article_markdown(fm: &ArticleFrontMatter) -> Result<String, SiteError>
 }
 
 fn render_front_matter<T: Serialize>(fm: &T) -> Result<String, SiteError> {
-    let toml = toml::to_string_pretty(fm)?;
+    // `to_string` échappe les retours à la ligne sur une seule ligne, empêchant toute
+    // coupure du délimiteur Zola `+++` par une chaîne issue d'une source externe.
+    let toml = toml::to_string(fm)?;
     Ok(format!("+++\n{toml}+++\n"))
 }
 
@@ -281,7 +283,12 @@ fn write_file(path: &Path, content: &str) -> Result<(), SiteError> {
 }
 
 fn year_month(rfc3339: &str) -> (&str, &str) {
-    if rfc3339.len() >= 7 && rfc3339.is_char_boundary(4) && rfc3339.is_char_boundary(7) {
+    let b = rfc3339.as_bytes();
+    if b.len() >= 7
+        && b[0..4].iter().all(u8::is_ascii_digit)
+        && b[4] == b'-'
+        && b[5..7].iter().all(u8::is_ascii_digit)
+    {
         (&rfc3339[0..4], &rfc3339[5..7])
     } else {
         ("0000", "00")
@@ -460,12 +467,14 @@ fn load_sources(conn: &Connection) -> Result<Vec<SourceStatusMeta>, SiteError> {
             priority: r.get(6)?,
             enabled: r.get::<_, i64>(7)? != 0,
             update_frequency: r.get(8)?,
-            limits: r.get(9)?,
+            limits: crate::pipeline::normalize::collapse_whitespace(&r.get::<_, String>(9)?),
             status: r.get(10)?,
             last_success_at: r.get(11)?,
             last_attempt_at: r.get(12)?,
             consecutive_failures: r.get(13)?,
-            last_error: r.get(14)?,
+            last_error: r
+                .get::<_, Option<String>>(14)?
+                .map(|e| crate::pipeline::normalize::collapse_whitespace(&e)),
             article_count: r.get(15)?,
         })
     })?;

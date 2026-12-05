@@ -290,3 +290,24 @@ fn copy_dir_all(src: &Path, dst: &Path) {
         }
     }
 }
+
+#[test]
+fn front_matter_escapes_delimiters_and_handles_invalid_dates() {
+    let (conn, _) = seeded_db();
+    conn.execute(
+        "UPDATE source_state SET last_error = ?1 WHERE source_id = 'anthropic-changelog'",
+        ["erreur\n+++\n# injection"],
+    )
+    .unwrap();
+    conn.execute("UPDATE articles SET published_at = ?1", ["2026é0-invalid"])
+        .unwrap();
+
+    let tmp = tempfile::tempdir().unwrap();
+    let report = site::build(&conn, tmp.path()).unwrap();
+    assert_eq!(report.articles, 2);
+
+    // Le délimiteur `+++` ne doit apparaître qu'au début et à la fin du fichier.
+    let sources_md = std::fs::read_to_string(tmp.path().join("etat-sources/_index.md")).unwrap();
+    assert_eq!(sources_md.matches("\n+++\n").count(), 1);
+    assert!(tmp.path().join("articles/0000/00").is_dir());
+}
