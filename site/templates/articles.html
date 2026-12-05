@@ -4,7 +4,7 @@
 
 {% block content %}
 <h1>{{ section.title }}</h1>
-{% if paginator %}
+{% if paginator and paginator.pages %}
   <ul class="card-list">
     {% for page in paginator.pages %}
       {% include "article_card.html" %}
