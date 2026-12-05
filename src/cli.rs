@@ -74,8 +74,38 @@ pub enum Command {
         #[arg(long, default_value = "site/content")]
         output: PathBuf,
     },
+    /// Génération des briefings déterministes.
+    #[command(subcommand)]
+    Digest(DigestCommand),
+    /// Gestion des observations éditoriales (`editorial/observations/*.toml`).
+    #[command(subcommand)]
+    Observations(ObservationsCommand),
     /// Indicateurs de la base.
     Stats,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum DigestCommand {
+    /// Génère le briefing hebdomadaire (7 derniers jours jusqu'à `--date` ou aujourd'hui UTC).
+    Weekly {
+        /// Date de fin de période (YYYY-MM-DD, défaut : aujourd'hui UTC).
+        #[arg(long)]
+        date: Option<String>,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum ObservationsCommand {
+    /// Valide les fichiers TOML d'observations contre la base SQLite.
+    Validate {
+        #[arg(long, default_value = "editorial/observations")]
+        dir: PathBuf,
+    },
+    /// Synchronise les observations éditoriales dans SQLite et journalise les changements.
+    Sync {
+        #[arg(long, default_value = "editorial/observations")]
+        dir: PathBuf,
+    },
 }
 
 #[derive(Debug, clap::Args)]
@@ -238,6 +268,37 @@ pub fn run(cli: Cli) -> Result<ExitCode> {
                 report.articles,
                 report.sources,
                 report.files_written
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Digest(DigestCommand::Weekly { date }) => {
+            let config = load_valid_config(&cli.config_dir)?;
+            let conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            let now_ts = now();
+            let end_date = date.unwrap_or_else(|| now_ts[..10].to_owned());
+            let d = observatory::digest::generate_weekly(&conn, &end_date, &now_ts)?;
+            println!(
+                "Briefing {} généré ({} → {}, {} article(s)).",
+                d.id, d.period_start, d.period_end, d.article_count
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Observations(ObservationsCommand::Validate { dir }) => {
+            let config = load_valid_config(&cli.config_dir)?;
+            let conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            let obs = observatory::editorial::load_observations(&dir)?;
+            observatory::editorial::validate_observations(&conn, &obs)?;
+            println!("{} observation(s) valide(s).", obs.len());
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Observations(ObservationsCommand::Sync { dir }) => {
+            let config = load_valid_config(&cli.config_dir)?;
+            let mut conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            let obs = observatory::editorial::load_observations(&dir)?;
+            let report = observatory::editorial::sync_observations(&mut conn, &obs, &now())?;
+            println!(
+                "{} observation(s) synchronisée(s), {} événement(s) enregistré(s).",
+                report.observations, report.events_recorded
             );
             Ok(ExitCode::SUCCESS)
         }
