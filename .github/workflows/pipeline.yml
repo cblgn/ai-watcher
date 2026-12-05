@@ -98,9 +98,22 @@ jobs:
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Synchroniser les observations éditoriales et générer le briefing du lundi
+        id: editorial
+        run: |
+          if [ -d editorial/observations ]; then
+            ./target/release/observatory --log-format json observations sync --dir editorial/observations
+          fi
+          if [ "$(date -u +%u)" = "1" ]; then
+            ./target/release/observatory --log-format json digest weekly
+            echo "digest_generated=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "digest_generated=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Exporter l'état durable JSONL et committer si nouveauté ou changement d'état
         id: export
-        if: steps.crawl.outputs.has_changes == 'true'
+        if: steps.crawl.outputs.has_changes == 'true' || steps.editorial.outputs.digest_generated == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ config.title }}{% endblock title %}
+
+{% block content %}
+<h1>{{ section.title }}</h1>
+<p class="muted">Observations éditoriales sourcées (ADR-0006).</p>
+{% if section.pages %}
+  <ul class="card-list">
+    {% for page in section.pages %}
+      <li class="article-card">
+        <div class="card-header">
+          <h2 class="card-title"><a href="{{ page.permalink }}">{{ page.title }}</a></h2>
+          <span class="badge">{{ page.extra.status }}</span>
+        </div>
+        <div class="card-meta">
+          <span>Thème : <strong>{{ page.extra.topic_label }}</strong></span>
+          <span>Maturité : {{ page.extra.maturity }}</span>
+          {% if page.extra.effective_confidence == "low" %}
+            <span class="badge badge-degraded">Confiance faible{% if page.extra.low_confidence_auto %} (≤ 1 source){% endif %}</span>
+          {% elif page.extra.effective_confidence == "high" %}
+            <span class="badge badge-ok">Confiance élevée</span>
+          {% else %}
+            <span class="badge">Confiance moyenne</span>
+          {% endif %}
+          <span>{{ page.extra.support_count }} article(s) support</span>
+        </div>
+        <p class="excerpt">{{ page.extra.description }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="notice">Aucune observation éditoriale enregistrée.</p>
+{% endif %}
+{% endblock content %}
