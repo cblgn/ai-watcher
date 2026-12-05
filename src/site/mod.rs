@@ -475,7 +475,7 @@ fn load_llm_qualification(
             "SELECT model, provider, created_at, output
              FROM llm_analyses
              WHERE target_type = 'article' AND target_id = ?1 AND task = 'qualify'
-             ORDER BY created_at DESC LIMIT 1",
+             ORDER BY created_at DESC, id ASC LIMIT 1",
             [article_id],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
         )
@@ -490,7 +490,10 @@ fn load_llm_qualification(
         model: crate::pipeline::normalize::collapse_whitespace(&model),
         provider: crate::pipeline::normalize::collapse_whitespace(&provider),
         created_at,
-        summary_fr: crate::pipeline::normalize::collapse_whitespace(&parsed.summary_fr),
+        summary_fr: excerpt(
+            &crate::pipeline::normalize::collapse_whitespace(&parsed.summary_fr),
+            EXCERPT_MAX_CHARS,
+        ),
         content_nature: crate::pipeline::normalize::collapse_whitespace(&parsed.content_nature),
         key_claims: parsed
             .key_claims
