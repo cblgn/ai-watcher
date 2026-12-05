@@ -392,19 +392,26 @@ pub fn known_urls_for_source(
     source_id: &str,
 ) -> Result<std::collections::HashSet<String>, StoreError> {
     let mut stmt = conn.prepare(
-        "SELECT s.item_url, a.canonical_url
+        "SELECT s.item_url, a.canonical_url, s.external_id
          FROM article_sightings s
          JOIN articles a ON a.id = s.article_id
          WHERE s.source_id = ?1",
     )?;
     let mut urls = std::collections::HashSet::new();
     let rows = stmt.query_map([source_id], |row| {
-        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, String>(1)?,
+            row.get::<_, Option<String>>(2)?,
+        ))
     })?;
     for row in rows {
-        let (item_url, canonical_url) = row?;
+        let (item_url, canonical_url, external_id) = row?;
         urls.insert(item_url);
         urls.insert(canonical_url);
+        if let Some(ext) = external_id {
+            urls.insert(ext);
+        }
     }
     Ok(urls)
 }

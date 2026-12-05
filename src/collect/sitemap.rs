@@ -2,12 +2,13 @@
 //! de chaque nouvelle page.
 
 use scraper::{Html, Selector};
+use url::Url;
 
 use crate::domain::{ContentKind, RawItem};
 use crate::pipeline::normalize::collapse_whitespace;
 
 use super::ExtractError;
-use super::html::parse_flexible_date;
+use super::html::{element_text, parse_flexible_date};
 
 /// Entrée brute d'un sitemap XML (`<url>`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -17,6 +18,7 @@ pub struct SitemapEntry {
 }
 
 /// Extrait les entrées `<url>` d'un sitemap XML filtrées par `url_prefix`.
+/// Limite connue : ne gère pas les commentaires XML ni les préfixes de namespace (`<sm:urlset>`).
 pub fn parse_urls(body: &[u8], url_prefix: &str) -> Result<Vec<SitemapEntry>, ExtractError> {
     let xml = String::from_utf8_lossy(body);
     if xml.contains("<sitemapindex") {
@@ -40,34 +42,38 @@ pub fn parse_urls(body: &[u8], url_prefix: &str) -> Result<Vec<SitemapEntry>, Ex
         let block = &after_open[..end];
         rest = &after_open[end + "</url>".len()..];
 
-        let Some(loc) = extract_tag_text(block, "loc") else {
+        let Some(url) = extract_tag_text(block, "loc") else {
             continue;
         };
-        let url = decode_xml_entities(loc.trim());
         if !url.starts_with(url_prefix) {
             continue;
         }
-        let lastmod = extract_tag_text(block, "lastmod")
-            .map(|s| decode_xml_entities(s.trim()))
-            .and_then(|s| parse_flexible_date(&s, None));
+        let lastmod =
+            extract_tag_text(block, "lastmod").and_then(|s| parse_flexible_date(&s, None));
         entries.push(SitemapEntry { url, lastmod });
     }
     Ok(entries)
 }
 
 /// Extrait les métadonnées d'une page HTML découverte via sitemap.
+/// `sitemap_loc` est conservé dans `external_id` pour éviter de re-télécharger une URL
+/// redirigée ou dotée d'un `<link rel="canonical">` différent.
 pub fn extract_page(
     body: &[u8],
     page_url: &str,
+    sitemap_loc: Option<&str>,
     lastmod: Option<&str>,
     kind: ContentKind,
 ) -> Option<RawItem> {
     let html = String::from_utf8_lossy(body);
     let doc = Html::parse_document(&html);
 
-    let canonical = select_attr(&doc, "link[rel='canonical']", "href")
-        .map(|s| s.trim().to_owned())
-        .filter(|s| !s.is_empty());
+    let base = Url::parse(page_url).ok();
+    let canonical =
+        select_attr(&doc, "link[rel='canonical']", "href").and_then(|href| match &base {
+            Some(b) => b.join(href.trim()).ok().map(|u| u.to_string()),
+            None => (!href.trim().is_empty()).then(|| href.trim().to_owned()),
+        });
 
     let title = select_attr(&doc, "meta[property='og:title']", "content")
         .or_else(|| select_attr(&doc, "meta[name='twitter:title']", "content"))
@@ -95,7 +101,7 @@ pub fn extract_page(
 
     Some(RawItem {
         url: canonical.unwrap_or_else(|| page_url.to_owned()),
-        external_id: None,
+        external_id: sitemap_loc.map(str::to_owned),
         title,
         kind,
         published_at,
@@ -117,7 +123,7 @@ fn select_attr(doc: &Html, selector: &str, attr: &str) -> Option<String> {
 fn select_text(doc: &Html, selector: &str) -> Option<String> {
     let sel = Selector::parse(selector).ok()?;
     let el = doc.select(&sel).next()?;
-    let text = collapse_whitespace(&el.text().collect::<Vec<_>>().join(" "));
+    let text = element_text(el);
     (!text.is_empty()).then_some(text)
 }
 
@@ -138,7 +144,7 @@ fn find_open_tag(xml: &str, tag: &str) -> Option<usize> {
     None
 }
 
-fn extract_tag_text<'a>(block: &'a str, tag: &str) -> Option<&'a str> {
+fn extract_tag_text(block: &str, tag: &str) -> Option<String> {
     let start = find_open_tag(block, tag)?;
     let close = format!("</{tag}>");
     let end = block[start..].find(&close)?;
@@ -147,19 +153,20 @@ fn extract_tag_text<'a>(block: &'a str, tag: &str) -> Option<&'a str> {
         .strip_prefix("<![CDATA[")
         .and_then(|s| s.strip_suffix("]]>"))
     {
-        Some(stripped)
+        Some(stripped.trim().to_owned())
     } else {
-        Some(raw)
+        Some(decode_xml_entities(raw))
     }
 }
 
 fn decode_xml_entities(input: &str) -> String {
+    // `&amp;` doit être décodé en dernier pour ne pas double-décoder `&amp;lt;`.
     input
-        .replace("&amp;", "&")
         .replace("&lt;", "<")
         .replace("&gt;", ">")
         .replace("&quot;", "\"")
         .replace("&apos;", "'")
+        .replace("&amp;", "&")
 }
 
 #[cfg(test)]
@@ -224,11 +231,16 @@ mod tests {
         let item = extract_page(
             html,
             "https://example.com/blog/raw-slug",
+            Some("https://example.com/blog/raw-slug"),
             Some("2026-12-01T00:00:00Z"),
             ContentKind::Post,
         )
         .unwrap();
         assert_eq!(item.url, "https://example.com/blog/canonical-slug");
+        assert_eq!(
+            item.external_id.as_deref(),
+            Some("https://example.com/blog/raw-slug")
+        );
         assert_eq!(item.title, "Building coding agents");
         assert_eq!(item.text, "Retour d'expérience sur les agents.");
         assert_eq!(item.published_at.as_deref(), Some("2026-11-30T08:00:00Z"));

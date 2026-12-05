@@ -447,12 +447,15 @@ fn validate_strategy(strategy: &CollectionStrategy, loc: &str, issues: &mut Issu
                 (Some(d), _) if d.trim().is_empty() => {
                     issues.error(format!("{loc}.date"), "sélecteur CSS vide");
                 }
-                (Some(d), _) => {
+                (Some(d), df) => {
                     if let Err(err) = scraper::Selector::parse(d) {
                         issues.error(
                             format!("{loc}.date"),
                             format!("sélecteur CSS invalide : {err}"),
                         );
+                    }
+                    if df.as_deref().is_some_and(|f| f.trim().is_empty()) {
+                        issues.error(format!("{loc}.date_format"), "format de date vide");
                     }
                 }
                 (None, Some(_)) => {

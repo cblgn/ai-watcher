@@ -66,22 +66,30 @@ fn parse_selector(field: &str, raw: &str) -> Result<Selector, ExtractError> {
 }
 
 fn extract_href(element: ElementRef<'_>, link_sel: &Selector) -> Option<String> {
-    let href = element
+    element
         .select(link_sel)
-        .find_map(|el| el.value().attr("href"))
+        .find_map(|el| {
+            el.value()
+                .attr("href")
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+        })
         .or_else(|| {
             if link_sel.matches(&element) {
-                element.value().attr("href")
+                element
+                    .value()
+                    .attr("href")
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
             } else {
                 None
             }
-        })?;
-    let trimmed = href.trim();
-    (!trimmed.is_empty()).then(|| trimmed.to_owned())
+        })
+        .map(str::to_owned)
 }
 
 /// Texte visible d'un élément, en ignorant `<script>` et `<style>`.
-fn element_text(element: ElementRef<'_>) -> String {
+pub(crate) fn element_text(element: ElementRef<'_>) -> String {
     let mut buf = String::new();
     collect_visible_text(element, &mut buf);
     collapse_whitespace(&buf)

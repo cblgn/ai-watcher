@@ -242,8 +242,9 @@ fn is_due(source: &SourceConfig, state: Option<&SourceState>, now: Timestamp) ->
 pub struct SitemapFetched {
     pub entries_total: usize,
     pub items: Vec<RawItem>,
-    /// Vrai si `max_new_per_run` a interrompu le téléchargement : les validateurs ne doivent pas être figés.
-    pub has_more: bool,
+    /// Vrai si `max_new_per_run` a interrompu le téléchargement ou si une sous-page a échoué :
+    /// les validateurs du sitemap ne doivent pas être figés.
+    pub incomplete: bool,
 }
 
 pub struct Fetched {
@@ -325,9 +326,13 @@ async fn fetch_sitemap_pages(
     let kind = collect::content_kind_for_source(source);
     let mut items = Vec::new();
     let mut fetched_count = 0;
-    let mut has_more = false;
+    let mut incomplete = false;
+    let mut seen_in_run = HashSet::new();
 
     for entry in entries {
+        if !seen_in_run.insert(entry.url.clone()) {
+            continue;
+        }
         let canonical = Url::parse(&entry.url)
             .ok()
             .and_then(|u| normalize::canonical_url(&u));
@@ -337,7 +342,7 @@ async fn fetch_sitemap_pages(
             continue;
         }
         if fetched_count >= max_new_per_run {
-            has_more = true;
+            incomplete = true;
             break;
         }
         fetched_count += 1;
@@ -346,6 +351,7 @@ async fn fetch_sitemap_pages(
                 if let Some(item) = sitemap::extract_page(
                     &subpage.body,
                     subpage.final_url.as_str(),
+                    Some(&entry.url),
                     entry.lastmod.as_deref(),
                     kind,
                 ) {
@@ -354,6 +360,7 @@ async fn fetch_sitemap_pages(
             }
             Ok(FetchOutcome::NotModified) => {}
             Err(error) => {
+                incomplete = true;
                 warn!(
                     source = %source.id,
                     url = %entry.url,
@@ -366,7 +373,7 @@ async fn fetch_sitemap_pages(
     Ok(SitemapFetched {
         entries_total,
         items,
-        has_more,
+        incomplete,
     })
 }
 
@@ -510,7 +517,7 @@ fn evaluate(
         Ok(FetchOutcome::Fetched(page)) => {
             report.http_status = Some(page.status);
             let extracted = match &item.sitemap {
-                Some(Ok(sm)) => Ok((sm.entries_total, sm.items.clone(), !sm.has_more)),
+                Some(Ok(sm)) => Ok((sm.entries_total, sm.items.clone(), !sm.incomplete)),
                 Some(Err(err)) => Err(err.to_string()),
                 None => match collect::extract(source, page) {
                     Ok(raw_items) => Ok((raw_items.len(), raw_items, true)),
