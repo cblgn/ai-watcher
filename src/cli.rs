@@ -297,8 +297,8 @@ pub fn run(cli: Cli) -> Result<ExitCode> {
             let obs = observatory::editorial::load_observations(&dir)?;
             let report = observatory::editorial::sync_observations(&mut conn, &obs, &now())?;
             println!(
-                "{} observation(s) synchronisée(s), {} événement(s) enregistré(s).",
-                report.observations, report.events_recorded
+                "{} observation(s) synchronisée(s), {} modifiée(s), {} événement(s) enregistré(s).",
+                report.observations, report.changed, report.events_recorded
             );
             Ok(ExitCode::SUCCESS)
         }

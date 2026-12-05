@@ -16,6 +16,11 @@
       </li>
     {% endfor %}
   </ul>
+  <nav class="pagination" aria-label="Pagination">
+    <span>{% if paginator.previous %}<a href="{{ paginator.previous }}">← Plus récents</a>{% endif %}</span>
+    <span class="muted">Page {{ paginator.current_index }} / {{ paginator.number_pagers }}</span>
+    <span>{% if paginator.next %}<a href="{{ paginator.next }}">Plus anciens →</a>{% endif %}</span>
+  </nav>
 {% else %}
   <p class="notice">Aucun briefing hebdomadaire généré pour le moment.</p>
 {% endif %}

@@ -102,7 +102,15 @@ jobs:
         id: editorial
         run: |
           if [ -d editorial/observations ]; then
-            ./target/release/observatory --log-format json observations sync --dir editorial/observations
+            out=$(./target/release/observatory --log-format json observations sync --dir editorial/observations)
+            echo "$out"
+            if echo "$out" | grep -q "0 modifiée(s)"; then
+              echo "obs_changed=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "obs_changed=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "obs_changed=false" >> "$GITHUB_OUTPUT"
           fi
           if [ "$(date -u +%u)" = "1" ]; then
             ./target/release/observatory --log-format json digest weekly
@@ -113,7 +121,7 @@ jobs:
 
       - name: Exporter l'état durable JSONL et committer si nouveauté ou changement d'état
         id: export
-        if: steps.crawl.outputs.has_changes == 'true' || steps.editorial.outputs.digest_generated == 'true'
+        if: steps.crawl.outputs.has_changes == 'true' || steps.editorial.outputs.digest_generated == 'true' || steps.editorial.outputs.obs_changed == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
