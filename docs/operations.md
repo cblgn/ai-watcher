@@ -1,0 +1,120 @@
+# Exploitation et maintenance
+
+Ce document décrit les procédures courantes pour exploiter l'observatoire :
+exécuter le pipeline en local, ajouter une source, restaurer la base depuis la
+branche `data`, réactiver un cron désactivé, et suivre les quotas.
+
+---
+
+## 1. Exécuter le pipeline en local
+
+Prérequis : Rust (toolchain épinglée dans `rust-toolchain.toml`), `zola` (0.23.6) et `pagefind` (1.6.0).
+
+```bash
+# 1. Valider la configuration
+cargo run --locked -- sources validate
+
+# 2. Importer un export existant (optionnel, si la branche data est clonée dans ./data)
+cargo run --locked -- db import --dir data
+
+# 3. Collecter les sources (ajouter --dry-run pour simuler sans écrire)
+cargo run --locked -- crawl --all --report run.json
+
+# 4. Exporter l'état déterministe
+cargo run --locked -- db export --dir data
+
+# 5. Générer le site statique et l'index de recherche
+cargo run --locked -- build --output site/content
+zola --root site build
+pagefind --site site/public
+
+# Prévisualisation locale
+zola --root site serve
+```
+
+Ne jamais pousser manuellement sur la branche `data` : le workflow `pipeline.yml` est
+l'unique écrivain (`concurrency: observatory`, ADR-0002).
+
+---
+
+## 2. Restaurer la base depuis la branche `data`
+
+La base SQLite (`observatory.db`) est reconstruite intégralement à partir des fichiers
+JSONL versionnés sur la branche `data`.
+
+```bash
+# Supprimer la base locale corrompue ou obsolète
+rm -f observatory.db observatory.db-wal observatory.db-shm
+
+# Récupérer la branche data (ou un commit antérieur précis)
+git clone --branch data --single-branch https://github.com/cblgn/ai-watcher.git data
+# Optionnel : revenir à un état antérieur
+# git -C data checkout <commit-sha>
+
+# Reconstruire la base et vérifier son intégrité
+cargo run --locked -- db import --dir data
+cargo run --locked -- stats
+```
+
+Pour revenir en arrière en production sur la branche `data` (opération exceptionnelle à
+effectuer hors fenêtre cron, après désactivation temporaire du workflow), créer un commit
+de revert sur `data`, réactiver le workflow puis lancer `pipeline.yml` via
+`workflow_dispatch` avec `force_deploy: true`.
+
+---
+
+## 3. Ajouter une source
+
+Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`),
+aucune modification du code Rust n'est nécessaire (ADR-0005) :
+
+1. Ajouter un bloc `[[sources]]` dans `config/sources.toml` en documentant impérativement
+   le champ `limits`.
+2. Vérifier la syntaxe et les sélecteurs :
+   ```bash
+   cargo run --locked -- sources validate
+   ```
+3. Tester en simulation sur cette source :
+   ```bash
+   cargo run --locked -- crawl --source <id> --dry-run
+   ```
+4. Ouvrir une PR sur `main`. La source sera synchronisée automatiquement au prochain run.
+
+---
+
+## 4. Réactiver un workflow planifié désactivé (règle des 60 jours)
+
+Sur un dépôt GitHub public, les workflows `schedule` sont automatiquement désactivés
+après 60 jours sans activité sur le dépôt (les commits automatiques du bot peuvent ne
+pas suffire à réinitialiser ce compteur).
+
+**Symptôme** : aucun nouveau run dans l'onglet **Actions → pipeline** (et la date de
+« Dernière collecte » sur `/etat-sources/` n'avance plus lors de publications nouvelles).
+
+**Procédure de réactivation** :
+1. Ouvrir l'onglet **Actions → pipeline** sur `https://github.com/cblgn/ai-watcher/actions/workflows/pipeline.yml`.
+2. Cliquer sur **Enable workflow** (ou via CLI : `gh workflow enable pipeline.yml`).
+3. Lancer une exécution manuelle immédiate :
+   ```bash
+   gh workflow run pipeline.yml -f force_deploy=true
+   ```
+4. Vérifier le résumé dans `$GITHUB_STEP_SUMMARY` et la mise à jour de `/etat-sources/`.
+
+---
+
+## 5. Quotas et projection d'utilisation
+
+Hébergement retenu : **GitHub Pages** sur dépôt public (`cblgn/ai-watcher`, ADR-0004).
+
+| Ressource | Plafond gratuit | Usage projeté (1 run/jour) | % du plafond |
+|-----------|-----------------|----------------------------|--------------|
+| Minutes GitHub Actions (dépôt public) | Illimité | ~3 min × 30 = ~90 min/mois | 0 % (illimité) |
+| Déploiements GitHub Pages | 10 builds/heure (soft limit) | ≤ 1 build/jour (0 sans nouveauté) | < 0,5 % |
+| Taille du site publié (`public/`) | 1 Go | ~5–15 Mo (HTML + index Pagefind) | < 2 % |
+| Bande passante GitHub Pages | 100 Go/mois (soft limit) | < 1 Go/mois (usage personnel) | < 1 % |
+| Taille de la branche `data` (JSONL) | 1 Go recommandé par dépôt | ~10–20 Mo/an non compressé (~3 Mo git) | < 1 % |
+| API GitHub (`github_releases`) | 1 000 req/h avec `GITHUB_TOKEN` en Actions | 2 req/jour (avec ETag / 304) | < 0,1 % |
+
+La projection reste largement **sous le seuil cible de 60 %** des plafonds gratuits.
+Un run sans nouveauté ni changement d'erreur (`items_new + items_updated + sources_in_error == 0`)
+ne crée ni commit sur `data` ni déploiement GitHub Pages.
