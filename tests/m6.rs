@@ -60,11 +60,18 @@ fn gc_respects_dry_run_and_purges_old_source_runs_and_obsolete_llm_analyses() {
     )
     .unwrap();
 
-    // Une analyse LLM obsolète (> 1 an, prompt_version v0) et une courante (v1)
+    // Une analyse LLM obsolète (> 1 an, prompt_version v0), une autre référencée par un digest, et une courante (v1)
     conn.execute(
         "INSERT INTO llm_analyses (id, target_type, target_id, task, prompt_version, provider, model, input_hash, output, created_at)
          VALUES ('l_old', 'article', 'a_1', 'qualify', 'v0', 'fake', 'm', 'h1', '{}', '2025-01-01T00:00:00Z'),
+                ('l_used', 'digest', 'weekly-2025-W01', 'digest', 'v0', 'fake', 'm', 'h3', '{}', '2025-01-01T00:00:00Z'),
                 ('l_new', 'article', 'a_1', 'qualify', 'v1', 'fake', 'm', 'h2', '{}', '2025-01-01T00:00:00Z')",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO digests (id, kind, period_start, period_end, generated_at, generator, llm_analysis_id, body_md, article_ids)
+         VALUES ('weekly-2025-W01', 'weekly', '2025-01-01T00:00:00Z', '2025-01-07T23:59:59Z', '2025-01-07T23:59:59Z', 'llm', 'l_used', 'body', '[]')",
         [],
     )
     .unwrap();
@@ -81,7 +88,7 @@ fn gc_respects_dry_run_and_purges_old_source_runs_and_obsolete_llm_analyses() {
         .unwrap();
     assert_eq!(sr_count, 2);
 
-    // Exécution réelle
+    // Exécution réelle : l_old est purgé, l_used (référencé par digests) et l_new sont conservés.
     let real = gc::run_gc(&mut conn, 180, now_ts, false).unwrap();
     assert_eq!(real.source_runs_deleted, 1);
     assert_eq!(real.llm_analyses_deleted, 1);
@@ -92,7 +99,7 @@ fn gc_respects_dry_run_and_purges_old_source_runs_and_obsolete_llm_analyses() {
     let llm_after: i64 = conn
         .query_row("SELECT COUNT(*) FROM llm_analyses", [], |r| r.get(0))
         .unwrap();
-    assert_eq!(llm_after, 1);
+    assert_eq!(llm_after, 2);
 }
 
 #[test]
