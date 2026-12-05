@@ -80,8 +80,21 @@ pub enum Command {
     /// Gestion des observations éditoriales (`editorial/observations/*.toml`).
     #[command(subcommand)]
     Observations(ObservationsCommand),
+    /// Qualification LLM optionnelle (`settings.toml` -> `[llm]`).
+    #[command(subcommand)]
+    Llm(LlmCommand),
     /// Indicateurs de la base.
     Stats,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum LlmCommand {
+    /// Qualifie les articles non encore analysés (sauté proprement si `provider = "none"` ou clé absente).
+    Qualify {
+        /// Surcharge le plafond d'articles pour cette exécution.
+        #[arg(long)]
+        max_articles: Option<usize>,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -248,12 +261,17 @@ pub fn run(cli: Cli) -> Result<ExitCode> {
         Command::Rescore => {
             let config = load_valid_config(&cli.config_dir)?;
             let mut conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            let v2 = config.settings.llm.enable_score_v2;
             let tx = conn.transaction()?;
-            let count = score::rescore_all(&tx)?;
+            let count = score::rescore_all_with_options(&tx, v2)?;
             tx.commit()?;
             println!(
                 "{count} score(s) recalculé(s) (barème v{}).",
-                score::SCORING_VERSION
+                if v2 {
+                    score::SCORING_VERSION_V2
+                } else {
+                    score::SCORING_VERSION
+                }
             );
             Ok(ExitCode::SUCCESS)
         }
@@ -299,6 +317,41 @@ pub fn run(cli: Cli) -> Result<ExitCode> {
             println!(
                 "{} observation(s) synchronisée(s), {} modifiée(s), {} événement(s) enregistré(s).",
                 report.observations, report.changed, report.events_recorded
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Llm(LlmCommand::Qualify { max_articles }) => {
+            let config = load_valid_config(&cli.config_dir)?;
+            let conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            let Some(provider) = observatory::llm::from_settings(&config.settings.llm)? else {
+                println!("Qualification LLM sautée (provider = none ou clé API absente).");
+                return Ok(ExitCode::SUCCESS);
+            };
+            let runtime = tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .build()
+                .context("démarrage du runtime tokio")?;
+            let limit = max_articles.unwrap_or(config.settings.llm.max_articles_per_run);
+            let report = runtime.block_on(observatory::llm::qualify_articles(
+                &conn,
+                provider.as_ref(),
+                limit,
+                config.settings.llm.max_tokens_per_run,
+                &now(),
+            ))?;
+            println!(
+                "LLM ({}/{}) : {} analysé(s), {} en cache, tokens in/out {}/{}{}.",
+                provider.provider_name(),
+                provider.model_name(),
+                report.analyzed,
+                report.skipped_cached,
+                report.tokens_in,
+                report.tokens_out,
+                if report.stopped_by_budget {
+                    " (plafond atteint)"
+                } else {
+                    ""
+                }
             );
             Ok(ExitCode::SUCCESS)
         }

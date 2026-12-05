@@ -71,7 +71,7 @@ pub fn reclassify_all(
             report.topics_added += articles::assign_rule_topics(&tx, &id, &matches, now)?;
         }
     }
-    score::rescore_all(&tx)?;
+    score::rescore_all_with_options(&tx, config.settings.llm.enable_score_v2)?;
     tx.commit()?;
     Ok(report)
 }

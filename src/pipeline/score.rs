@@ -12,12 +12,13 @@
 //! Toute modification des poids incrémente [`SCORING_VERSION`] ; `observatory rescore`
 //! recalcule l'ensemble.
 
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 
 use crate::store::StoreError;
 
 pub const SCORING_VERSION: i64 = 1;
+pub const SCORING_VERSION_V2: i64 = 2;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 pub struct ScoreDetails {
@@ -26,11 +27,20 @@ pub struct ScoreDetails {
     pub topics: i64,
     pub kind: i64,
     pub confirmation: i64,
+    /// Facteur LLM étiqueté (score v2, désactivable).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub llm_nature: Option<i64>,
 }
 
 impl ScoreDetails {
     pub fn total(&self) -> i64 {
-        self.trust + self.priority + self.topics + self.kind + self.confirmation
+        (self.trust
+            + self.priority
+            + self.topics
+            + self.kind
+            + self.confirmation
+            + self.llm_nature.unwrap_or(0))
+        .clamp(0, 100)
     }
 }
 
@@ -64,11 +74,31 @@ pub fn compute(inputs: &ScoreInputs<'_>) -> ScoreDetails {
             _ => 3,
         },
         confirmation: ((inputs.sources - 1) * 5).clamp(0, 10),
+        llm_nature: None,
     }
 }
 
-/// Recalcule et enregistre le score d'un article à partir de la base.
+/// Bonus étiqueté du score v2 selon la nature LLM détectée (`experimentation` / `experience_report` / `announcement` / `opinion`).
+pub fn llm_nature_bonus(content_nature: &str) -> i64 {
+    match content_nature {
+        "experimentation" | "experience_report" => 8,
+        "announcement" => 5,
+        "opinion" => 2,
+        _ => 0,
+    }
+}
+
+/// Recalcule et enregistre le score v1 d'un article à partir de la base.
 pub fn rescore_article(conn: &Connection, article_id: &str) -> Result<ScoreDetails, StoreError> {
+    rescore_article_with_options(conn, article_id, false)
+}
+
+/// Recalcule et enregistre le score d'un article (v1, ou v2 avec facteur LLM étiqueté si `enable_llm_v2`).
+pub fn rescore_article_with_options(
+    conn: &Connection,
+    article_id: &str,
+    enable_llm_v2: bool,
+) -> Result<ScoreDetails, StoreError> {
     let (trust_level, priority, content_kind): (String, i64, String) = conn.query_row(
         "SELECT s.trust_level, s.priority, a.content_kind
          FROM articles a JOIN sources s ON s.id = a.primary_source_id WHERE a.id = ?1",
@@ -86,29 +116,57 @@ pub fn rescore_article(conn: &Connection, article_id: &str) -> Result<ScoreDetai
         [article_id],
         |r| r.get(0),
     )?;
-    let details = compute(&ScoreInputs {
+    let mut details = compute(&ScoreInputs {
         trust_level: &trust_level,
         priority,
         core_topics,
         content_kind: &content_kind,
         sources,
     });
+    let version = if enable_llm_v2 {
+        let llm_output: Option<String> = conn
+            .query_row(
+                "SELECT output FROM llm_analyses
+                 WHERE target_type = 'article' AND target_id = ?1 AND task = 'qualify'
+                 ORDER BY created_at DESC, id ASC LIMIT 1",
+                [article_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(raw) = llm_output
+            && let Ok(val) = serde_json::from_str::<serde_json::Value>(&raw)
+            && let Some(nature) = val["content_nature"].as_str()
+        {
+            details.llm_nature = Some(llm_nature_bonus(nature));
+        }
+        SCORING_VERSION_V2
+    } else {
+        SCORING_VERSION
+    };
     let json = serde_json::to_string(&details).unwrap_or_else(|_| "{}".to_owned());
     conn.execute(
         "UPDATE articles SET score = ?2, score_details = ?3, scoring_version = ?4 WHERE id = ?1",
-        params![article_id, details.total(), json, SCORING_VERSION],
+        params![article_id, details.total(), json, version],
     )?;
     Ok(details)
 }
 
-/// Recalcule tous les scores (après un changement de pondération ou de taxonomie).
+/// Recalcule tous les scores v1 (après un changement de pondération ou de taxonomie).
 pub fn rescore_all(conn: &Connection) -> Result<usize, StoreError> {
+    rescore_all_with_options(conn, false)
+}
+
+/// Recalcule tous les scores (v1 ou v2 selon `enable_llm_v2`).
+pub fn rescore_all_with_options(
+    conn: &Connection,
+    enable_llm_v2: bool,
+) -> Result<usize, StoreError> {
     let ids: Vec<String> = conn
         .prepare("SELECT id FROM articles ORDER BY id")?
         .query_map([], |r| r.get(0))?
         .collect::<Result<_, _>>()?;
     for id in &ids {
-        rescore_article(conn, id)?;
+        rescore_article_with_options(conn, id, enable_llm_v2)?;
     }
     Ok(ids.len())
 }
@@ -141,7 +199,8 @@ mod tests {
                 priority: 10,
                 topics: 0,
                 kind: 3,
-                confirmation: 0
+                confirmation: 0,
+                llm_nature: None,
             }
         );
         let community = compute(&ScoreInputs {
