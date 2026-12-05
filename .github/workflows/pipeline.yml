@@ -1,0 +1,156 @@
+name: pipeline
+
+on:
+  schedule:
+    # 05:17 UTC chaque jour : éviter l'heure pile (retards fréquents sur GitHub Actions).
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      force_deploy:
+        description: "Forcer la reconstruction et le déploiement même sans nouveauté"
+        type: boolean
+        default: false
+
+# Écrivain unique sur la branche `data` et GitHub Pages (ADR-0002).
+concurrency:
+  group: observatory
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+env:
+  ZOLA_VERSION: "0.23.6"
+  ZOLA_SHA256: "8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4"
+  PAGEFIND_VERSION: "1.6.0"
+  PAGEFIND_SHA256: "004d40c9a644c995dadc42b8031196c6f17e7a6dacf9a6c15c63286dd6ead5f2"
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout code (main)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Checkout branche data (ou initialisation orpheline)
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git clone --branch data --single-branch "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+          else
+            mkdir -p data
+            git -C data init -b data
+            git -C data remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
+          git -C data config user.name "github-actions[bot]"
+          git -C data config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Toolchain Rust
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Compiler observatory (release)
+        run: cargo build --release --locked
+
+      - name: Importer l'état durable JSONL dans SQLite
+        run: ./target/release/observatory --log-format json db import --dir data
+
+      - name: Collecter les sources
+        id: crawl
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          ./target/release/observatory --log-format json crawl --all --report run.json
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -ne 0 ] && [ "$code" -ne 3 ]; then
+            exit "$code"
+          fi
+
+      - name: Exporter l'état durable JSONL et committer si changement
+        id: export
+        run: |
+          ./target/release/observatory --log-format json db export --dir data
+          if [ -n "$(git -C data status --porcelain)" ]; then
+            git -C data add -A
+            git -C data commit -m "data: collecte $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            for attempt in 1 2 3; do
+              if git -C data push -u origin data; then
+                echo "changed=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "Push échoué (tentative $attempt/3), rebase..."
+              git -C data pull --rebase origin data
+            done
+            exit 1
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Résumé du run dans GITHUB_STEP_SUMMARY
+        if: always() && hashFiles('run.json') != ''
+        run: |
+          {
+            echo "## Bilan de collecte"
+            echo ""
+            jq -r '"- Statut : **\(.status)** (`\(.run_id // "-")`, \(.duration_ms) ms)\n- Sources interrogées : \(.totals.sources_queried) (en erreur : \(.totals.sources_in_error))\n- Articles détectés : \(.totals.items_seen) · nouveaux : \(.totals.items_new) · mis à jour : \(.totals.items_updated) · doublons : \(.totals.duplicates)"' run.json
+            echo ""
+            echo "| Source | Statut | HTTP | Vus | Nouveaux | Erreur |"
+            echo "|--------|--------|------|-----|----------|--------|"
+            jq -r '.sources[] | "| `\(.source_id)` | \(.status) | \(.http_status // "-") | \(.items_seen) | \(.items_new) | \(.error // "") |"' run.json
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Installer Zola et Pagefind (binaires vérifiés SHA-256)
+        if: steps.export.outputs.changed == 'true' || inputs.force_deploy == true
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          zola_tar="zola-v${ZOLA_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSLO "https://github.com/getzola/zola/releases/download/v${ZOLA_VERSION}/${zola_tar}"
+          echo "${ZOLA_SHA256}  ${zola_tar}" | sha256sum -c -
+          tar xzf "${zola_tar}" -C "$HOME/.local/bin" zola
+          rm -f "${zola_tar}"
+
+          pf_tar="pagefind-v${PAGEFIND_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSLO "https://github.com/CloudCannon/pagefind/releases/download/v${PAGEFIND_VERSION}/${pf_tar}"
+          echo "${PAGEFIND_SHA256}  ${pf_tar}" | sha256sum -c -
+          tar xzf "${pf_tar}" -C "$HOME/.local/bin" pagefind
+          rm -f "${pf_tar}"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Générer le site statique et l'index Pagefind
+        if: steps.export.outputs.changed == 'true' || inputs.force_deploy == true
+        run: |
+          ./target/release/observatory --log-format json build --output site/content
+          zola --root site build
+          pagefind --site site/public
+
+      - name: Configurer GitHub Pages
+        if: steps.export.outputs.changed == 'true' || inputs.force_deploy == true
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Empaqueter l'artefact GitHub Pages
+        if: steps.export.outputs.changed == 'true' || inputs.force_deploy == true
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/public
+
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        if: steps.export.outputs.changed == 'true' || inputs.force_deploy == true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Signaler l'échec si toutes les sources ont échoué
+        if: steps.crawl.outputs.exit_code == '3'
+        run: |
+          echo "Toutes les sources interrogées ont échoué (code 3)." >&2
+          exit 3

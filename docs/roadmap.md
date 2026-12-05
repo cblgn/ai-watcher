@@ -200,4 +200,18 @@ export idempotent.
 **Limites restantes**
 - Pas encore de workflow de publication automatisé (M4) ni de sections éditoriales / briefings (M5–M6).
 
+### M4 — Automatisation (2026-12-04)
+
+**Livré**
+- Workflow `.github/workflows/pipeline.yml` : planification quotidienne (`17 5 * * *`) + déclenchement manuel (`workflow_dispatch` avec option `force_deploy`), concurrence stricte à 1 (`group: observatory`, `cancel-in-progress: false`), actions épinglées par SHA, binaires Zola 0.23.6 et Pagefind 1.6.0 vérifiés par SHA-256.
+- Persistance sur branche dédiée `data` (initialisation orpheline automatique si absente), commit + push conditionnel (retry rebase ×3) uniquement en cas de diff JSONL, déploiement GitHub Pages conditionnel uniquement si les données ont changé (ou `force_deploy`).
+- Résumé détaillé du run dans `$GITHUB_STEP_SUMMARY`.
+- Documentation d'exploitation complète (`docs/operations.md`) : exécution locale, restauration depuis `data`, ajout de source, réactivation du cron après 60 jours, quotas et projection (< 2 % des plafonds gratuits).
+- Test de restauration bout en bout (`restore_from_export_produces_byte_identical_site` dans `tests/site.rs`) : export → base neuve → import → build → site identique octet pour octet, et export idempotent sans diff.
+
+**Limites restantes**
+- La validation sur 14 jours consécutifs de runs automatiques ne peut être constatée qu'après fusion sur `main` et activation de GitHub Pages sur le dépôt.
+- Le briefing hebdomadaire (`digest weekly`) sera branché dans `pipeline.yml` dès M5.
+
+
 
