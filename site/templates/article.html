@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} — {{ config.title }}{% endblock title %}
+
+{% block content %}
+<article data-pagefind-body>
+  <span hidden data-pagefind-filter="confiance">{{ page.extra.trust_level }}</span>
+  <span hidden data-pagefind-filter="mois">{{ page.extra.month }}</span>
+  {% for src in page.taxonomies.sources %}
+    <span hidden data-pagefind-filter="source">{{ src }}</span>
+  {% endfor %}
+  {% for topic in page.taxonomies.topics %}
+    <span hidden data-pagefind-filter="thème">{{ topic }}</span>
+  {% endfor %}
+  {% for tool in page.taxonomies.tools %}
+    <span hidden data-pagefind-filter="outil">{{ tool }}</span>
+  {% endfor %}
+
+  <h1>{{ page.title }}</h1>
+
+  {% if page.extra.is_community %}
+    <div class="notice notice-community" role="note">
+      <strong>Signal communautaire</strong> — Cette entrée provient d'une source communautaire et ne constitue pas un fait vérifié.
+    </div>
+  {% endif %}
+
+  <div class="card-meta">
+    <span class="badge badge-score" title="{{ page.extra.score_details }}">Score {{ page.extra.score }}/100</span>
+    {% if page.extra.trust_level == "primary" %}
+      <span class="badge badge-primary">Source primaire</span>
+    {% elif page.extra.trust_level == "secondary" %}
+      <span class="badge badge-secondary">Source secondaire</span>
+    {% else %}
+      <span class="badge badge-community">Signal communautaire</span>
+    {% endif %}
+    <span>Source principale : <strong>{{ page.extra.primary_source_name }}</strong></span>
+    <span>Nature : {{ page.extra.content_kind }}</span>
+  </div>
+
+  <dl class="notice">
+    <dt><strong>URL d'origine</strong></dt>
+    <dd><a href="{{ page.extra.original_url }}" rel="noopener noreferrer">{{ page.extra.original_url }}</a></dd>
+    <dt><strong>Date de publication</strong></dt>
+    <dd>{{ page.extra.published_at | default(value="Inconnue") }}</dd>
+    <dt><strong>Collecte</strong></dt>
+    <dd>Première vue : {{ page.extra.first_seen_at }} · Dernière vue : {{ page.extra.last_seen_at }}</dd>
+    <dt><strong>Détail du score</strong></dt>
+    <dd><code>{{ page.extra.score_details }}</code></dd>
+  </dl>
+
+  {% if page.extra.possible_duplicate_of %}
+    <p class="notice">
+      Doublon potentiel détecté (titre très proche, non fusionné) :
+      <code>{{ page.extra.possible_duplicate_of }}</code>.
+    </p>
+  {% endif %}
+
+  {% if page.extra.excerpt %}
+    <h2>Extrait (source originale)</h2>
+    <p class="excerpt">{{ page.extra.excerpt }}</p>
+  {% endif %}
+
+  <p><a href="{{ page.extra.original_url }}" rel="noopener noreferrer">Lire l'article complet sur la source originale ↗</a></p>
+
+  {% if page.extra.topic_labels %}
+    <h2>Thèmes</h2>
+    <div class="topic-list">
+      {% for t in page.extra.topic_labels %}
+        <a class="topic-pill" href="{{ get_taxonomy_url(kind='topics', name=t.id) }}">{{ t.label_fr }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if page.extra.sightings %}
+    <h2>Provenance ({{ page.extra.sightings | length }} source(s))</h2>
+    <ul>
+      {% for s in page.extra.sightings %}
+        <li>
+          <strong>{{ s.source_name }}</strong> (vu le {{ s.first_seen_at }}) —
+          <a href="{{ s.item_url }}" rel="noopener noreferrer">{{ s.item_url }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</article>
+{% endblock content %}
