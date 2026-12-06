@@ -9,17 +9,22 @@
   {% endif %}
 </p>
 
-{% set articles_section = get_section(path="articles/_index.md") %}
-{% if articles_section.pages %}
+<div class="sort-tabs" role="navigation" aria-label="Tri des articles">
+  <a class="sort-tab is-active" href="{{ get_url(path='top/') }}">Par score</a>
+  <a class="sort-tab" href="{{ get_url(path='articles/') }}">Par date</a>
+</div>
+
+{% set top_section = get_section(path="top/_index.md") %}
+{% if top_section.extra.items %}
   <ul class="card-list">
-    {% for page in articles_section.pages %}
+    {% for item in top_section.extra.items %}
       {% if loop.index0 < 25 %}
-        {% include "article_card.html" %}
+        {% include "top_card.html" %}
       {% endif %}
     {% endfor %}
   </ul>
-  {% if articles_section.pages | length > 25 %}
-    <p><a href="{{ get_url(path='articles/') }}">Voir tout le flux →</a></p>
+  {% if top_section.extra.items | length > 25 %}
+    <p><a href="{{ get_url(path='top/') }}">Voir tout le classement par score →</a> · <a href="{{ get_url(path='articles/') }}">Flux chronologique →</a></p>
   {% endif %}
 {% else %}
   <p class="notice">Aucun article collecté pour le moment.</p>
