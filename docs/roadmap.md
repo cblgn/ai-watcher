@@ -241,23 +241,12 @@ export idempotent.
 
 ---
 
-## Améliorations post-M6 (backlog)
+## Améliorations post-M6 (livrées)
 
-- **Filtrer les pré-versions sur `github_releases` (prioritaire)** : ajouter une option `include_prereleases` (défaut `false` ou configurable par source, notamment pour `github-codex-releases`) afin d'ignorer les pré-versions (`prerelease = true` et tags `-alpha.*`, `-beta.*`, `-rc.*`, ex. `codex 0.175.0-alpha.27`) et ne collecter que les releases stables.
-- **Séparer les articles (blogs / news) des releases d'outils (prioritaire)** : ne plus mélanger les billets d'ingénierie / news (`post`, `discussion`) avec les releases et changelogs d'outils (`release`, `release_patch`, `changelog_entry`) dans le flux principal ; créer une vue/section dédiée aux releases & changelogs (`/releases/`) et garder l'accueil / `/articles/` centré sur les articles.
-- **Tri par score (prioritaire)** : proposer un tri par score décroissant (ex. top articles récents sur l'accueil + onglet statique `Par score` / `Par date` sur `/articles/`) pour coller à l'objectif « 10 min par jour » (`docs/architecture.md`, C14).
-- **Élargir la veille aux fournisseurs européens et chinois (prioritaire)** : ajouter un lot de sources vérifiées (`robots.txt`, flux ou releases) dans `config/sources.toml` et enrichir `config/topics.toml` — Europe (Mistral AI / Mistral Vibe, Hugging Face) et Chine (Qwen / Qwen Code, DeepSeek, Moonshot / Kimi, Zhipu / GLM).
-- **Plateformes communautaires & praticiens de référence** :
-  - Activer **Hacker News** (`hn_algolia`, déjà implémenté) et ajouter **Lobste.rs** (`feed` sur tag `ai`).
-  - Ajouter **Dev.to** (`community`, ciblé par tags `mcp`/`claudecode`/`aiagents` avec filtre top hebdo pour limiter le bruit).
-  - Explorer **Reddit** (`r/ClaudeAI`, `r/LocalLLaMA`, `r/codex`…) via OAuth + `top/week` si les conditions d'API le permettent.
-  - Ajouter **Matt Pocock** (`aihero.dev` / blog / dépôts GitHub agents & skills) et autres praticiens de référence (ex. Latent Space, Pragmatic Engineer).
-- **Veille de projets GitHub actifs / en vogue (prioritaire)** :
-  - Stratégie `github_search` via l'API REST officielle (`api.github.com/search/repositories`) configurable en TOML (`query` sur les thèmes agents/skills/MCP, `min_stars`, `pushed_within_days`, `max_results`, étiqueté `community` / catégorie `project`).
-  - Suivi de dépôts curatés (ex. `floorplan`, `superpowers`, `helderberto/agent-skills` et autres dépôts d'agents/skills) avec une vue dédiée (`/projets/`).
-- **Refonte visuelle du site (non prioritaire)** : faire évoluer le design minimaliste actuel (`site/static/style.css`) vers une identité éditoriale plus marquée tout en restant sans framework JS lourd.
-
-
-
-
-
+- [x] **Filtrer les pré-versions sur `github_releases`** (PR #17) : option `include_prereleases` (défaut `false`) filtrant `prerelease = true` et les tags `alpha`/`beta`/`rc`/`preview`/`nightly`.
+- [x] **Séparer les articles des releases d'outils** (PR #18) : routage de `release` / `release_patch` / `changelog_entry` dans `/releases/`, flux `/articles/` centré sur les billets et discussions.
+- [x] **Tri par score** (PR #19) : section statique `/top/` (top 60 par score décroissant), accueil trié par score par défaut avec onglets statiques `Par score` / `Par date`.
+- [x] **Fournisseurs européens et chinois** (PR #20) : ajout de 4 thèmes (`mistral`, `qwen`, `deepseek`, `huggingface`) et 5 sources vérifiées (Hugging Face Blog filtré, Qwen Blog, releases Mistral Vibe, Qwen Code et smolagents).
+- [x] **Plateformes communautaires & praticiens de référence** (PR #21) : activation de Hacker News (`hn-coding-agents`), ajout de Dev.to (`#mcp`, `#claudecode`), Matt Pocock (`ai-hero-matt-pocock`), Latent Space et The Pragmatic Engineer (filtré). Documentation YouTube Atom, Reddit OAuth2 et restriction `robots.txt` de Lobste.rs dans `docs/operations.md`.
+- [x] **Veille de projets GitHub actifs / en vogue** (PR #22) : stratégie `github_search` (`api.github.com/search/repositories`), `ContentKind::Project`, vue dédiée `/projets/`, sources trending (`agent-skills`, `mcp-server`) et dépôts curatés (`helderberto/agent-skills`, `obra/superpowers`).
+- [x] **Refonte visuelle inspirée de dev.to (épurée)** (PR #23) : mise en page 2 colonnes (barre latérale légère + cartes blanches sur fond gris doux), mode sombre contrasté WCAG AA, tags `#thème`, zéro JS lourd et CSP inchangée.

@@ -1,10 +1,12 @@
 <li class="article-card{% if item.is_community %} is-community{% endif %}">
-  <div class="card-header">
-    <h2 class="card-title"><a href="{{ get_url(path=item.path) }}">{{ item.title }}</a></h2>
-    <span class="badge badge-score" title="{{ item.score_details }}">Score {{ item.score }}/100</span>
-  </div>
-  <div class="card-meta">
-    <span>{{ item.primary_source_name }}</span>
+  <div class="card-source-row">
+    <span class="source-avatar" aria-hidden="true">{{ item.primary_source_name | truncate(length=1, end="") }}</span>
+    <span class="source-name">{{ item.primary_source_name }}</span>
+    {% if item.published_at %}
+      <span>· {{ item.published_at | truncate(length=10, end="") }}</span>
+    {% else %}
+      <span>· {{ item.first_seen_at | truncate(length=10, end="") }}</span>
+    {% endif %}
     {% if item.trust_level == "primary" %}
       <span class="badge badge-primary">Source primaire</span>
     {% elif item.trust_level == "secondary" %}
@@ -12,20 +14,20 @@
     {% else %}
       <span class="badge badge-community">Signal communautaire</span>
     {% endif %}
-    {% if item.published_at %}
-      <span>Publié : {{ item.published_at | truncate(length=10, end="") }}</span>
-    {% endif %}
-    <span>Collecté : {{ item.first_seen_at | truncate(length=10, end="") }}</span>
-    <a href="{{ item.original_url }}" rel="noopener noreferrer">Article original ↗</a>
   </div>
+  <h2 class="card-title"><a href="{{ get_url(path=item.path) }}">{{ item.title }}</a></h2>
   {% if item.excerpt %}
     <p class="excerpt">{{ item.excerpt }}</p>
   {% endif %}
   {% if item.topic_labels %}
     <div class="topic-list">
       {% for t in item.topic_labels %}
-        <a class="topic-pill" href="{{ get_taxonomy_url(kind='topics', name=t.id) }}">{{ t.label_fr }}</a>
+        <a class="topic-pill" href="{{ get_taxonomy_url(kind='topics', name=t.id) }}">#{{ t.label_fr }}</a>
       {% endfor %}
     </div>
   {% endif %}
+  <div class="card-footer">
+    <span class="badge badge-score" title="{{ item.score_details }}">Score {{ item.score }}/100</span>
+    <a href="{{ item.original_url }}" rel="noopener noreferrer">Source originale ↗</a>
+  </div>
 </li>

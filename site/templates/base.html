@@ -14,25 +14,44 @@
   <a class="skip-link" href="#contenu">Aller au contenu principal</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="{{ get_url(path='/') }}">{{ config.title }}</a>
-      <nav class="main-nav" aria-label="Navigation principale">
+      <a class="brand" href="{{ get_url(path='/') }}" aria-label="{{ config.title }}">
+        <span class="brand-mark" aria-hidden="true">AEO</span>
+        <span class="brand-title">{{ config.title }}</span>
+      </a>
+      <div class="header-actions">
+        <a class="search-shortcut" href="{{ get_url(path='recherche/') }}">Rechercher…</a>
+        <a class="rss-link" href="{{ get_url(path='atom.xml') }}">Atom</a>
+      </div>
+    </div>
+  </header>
+  <div class="page-shell">
+    <nav class="side-nav" aria-label="Navigation principale">
+      <div class="nav-group">
+        <span class="nav-group-label">Veille</span>
+        <a href="{{ get_url(path='/') }}">À la une</a>
         <a href="{{ get_url(path='articles/') }}">Articles</a>
         <a href="{{ get_url(path='releases/') }}">Releases</a>
         <a href="{{ get_url(path='projets/') }}">Projets</a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-group-label">Analyse</span>
         <a href="{{ get_url(path='briefings/') }}">Briefings</a>
         <a href="{{ get_url(path='observations/') }}">Observations</a>
         <a href="{{ get_url(path='tendances/') }}">Tendances</a>
         <a href="{{ get_url(path='comparatifs/') }}">Comparatifs</a>
         <a href="{{ get_url(path='dossiers/') }}">Dossiers</a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-group-label">Explorer</span>
         <a href="{{ get_url(path='topics/') }}">Thèmes</a>
         <a href="{{ get_url(path='etat-sources/') }}">Sources</a>
         <a href="{{ get_url(path='recherche/') }}">Recherche</a>
-      </nav>
-    </div>
-  </header>
-  <main id="contenu">
-    {% block content %}{% endblock content %}
-  </main>
+      </div>
+    </nav>
+    <main id="contenu">
+      {% block content %}{% endblock content %}
+    </main>
+  </div>
   <footer class="site-footer">
     <p>
       Observatoire personnel de veille sur l'ingénierie logicielle agentique.
