@@ -29,7 +29,13 @@ pub fn extract(source: &SourceConfig, page: &FetchedPage) -> Result<Vec<RawItem>
         CollectionStrategy::GithubReleases {
             repo,
             group_patch_releases,
-        } => github::extract(&page.body, repo, *group_patch_releases),
+            include_prereleases,
+        } => github::extract(
+            &page.body,
+            repo,
+            *group_patch_releases,
+            *include_prereleases,
+        ),
         CollectionStrategy::HtmlList {
             item,
             title,

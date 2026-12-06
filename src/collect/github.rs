@@ -28,10 +28,13 @@ struct Release {
 
 /// `repo` : `propriétaire/dépôt`. Avec `group_patch_releases`, correctifs et pré-versions
 /// sont marqués `release_patch` (score faible, regroupés à l'affichage).
+/// Si `include_prereleases` vaut `false`, les pré-versions (`prerelease: true` ou tag
+/// alpha/beta/rc/preview/canary/nightly) sont ignorées.
 pub fn extract(
     body: &[u8],
     repo: &str,
     group_patch_releases: bool,
+    include_prereleases: bool,
 ) -> Result<Vec<RawItem>, ExtractError> {
     let releases: Vec<Release> =
         serde_json::from_slice(body).map_err(|e| ExtractError::Parse(e.to_string()))?;
@@ -39,6 +42,7 @@ pub fn extract(
     Ok(releases
         .into_iter()
         .filter(|r| !r.draft)
+        .filter(|r| include_prereleases || !(r.prerelease || is_prerelease_tag(&r.tag_name)))
         .map(|r| {
             let name = r
                 .name
@@ -52,7 +56,8 @@ pub fn extract(
             } else {
                 format!("{repo_name} {name}")
             };
-            let minor = r.prerelease || is_patch(&r.tag_name);
+            let is_pre = r.prerelease || is_prerelease_tag(&r.tag_name);
+            let minor = is_pre || is_patch(&r.tag_name);
             RawItem {
                 url: r.html_url,
                 external_id: Some(r.id.to_string()),
@@ -69,6 +74,39 @@ pub fn extract(
             }
         })
         .collect())
+}
+
+/// Détecte les tags de pré-version (`-alpha.27`, `-beta.1`, `-rc1`, `-preview`, `-canary`, `nightly`).
+fn is_prerelease_tag(tag: &str) -> bool {
+    let lower = tag.to_ascii_lowercase();
+    let without_build = lower.split('+').next().unwrap_or(&lower);
+    if without_build == "nightly" {
+        return true;
+    }
+    let after_version = match without_build.find(|c: char| c.is_ascii_digit()) {
+        Some(pos) => &without_build[pos..],
+        None => without_build,
+    };
+    let Some((_, suffix)) = after_version.split_once('-') else {
+        return false;
+    };
+    suffix.split(['-', '.', '_']).any(|part| {
+        matches!(
+            part,
+            "alpha"
+                | "beta"
+                | "rc"
+                | "pre"
+                | "prerelease"
+                | "preview"
+                | "canary"
+                | "dev"
+                | "nightly"
+        ) || ["alpha", "beta", "rc", "pre"].iter().any(|prefix| {
+            part.strip_prefix(prefix)
+                .is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()))
+        })
+    })
 }
 
 /// `v2.1.3`, `rust-v0.174.1` → correctif ; `v2.1.0`, `rust-v0.174.0` → version mineure.
@@ -105,5 +143,17 @@ mod tests {
         assert!(!is_patch("v3.0.0-beta.1"));
         assert!(!is_patch("nightly"));
         assert!(!is_patch("v2.1"));
+    }
+
+    #[test]
+    fn prerelease_tag_detection() {
+        assert!(is_prerelease_tag("rust-v0.175.0-alpha.27"));
+        assert!(is_prerelease_tag("v1.0.0-beta.1"));
+        assert!(is_prerelease_tag("v1.0.0-rc1"));
+        assert!(is_prerelease_tag("v2.0.0-preview.3"));
+        assert!(is_prerelease_tag("nightly"));
+        assert!(!is_prerelease_tag("rust-v0.174.0"));
+        assert!(!is_prerelease_tag("v2.1.336"));
+        assert!(!is_prerelease_tag("claude-code-v2.1.0"));
     }
 }

@@ -71,11 +71,12 @@ priority = 2
 enabled = true
 topics = ["codex"]
 update_frequency = "1d"
-limits = "Releases fréquentes, y compris des pré-versions ; les correctifs sont regroupés et faiblement notés. github.com/robots.txt interdit les flux .atom : API REST (60 requêtes/h sans jeton)."
+limits = "Releases fréquentes ; les pré-versions (alpha/beta/rc) sont filtrées (include_prereleases = false) et les correctifs sont regroupés. API REST (60 requêtes/h sans jeton)."
 [sources.collection]
 strategy = "github_releases"
 repo = "openai/codex"
 group_patch_releases = true
+include_prereleases = false
 
 [[sources]]
 id = "anthropic-engineering"
