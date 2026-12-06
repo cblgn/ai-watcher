@@ -8,7 +8,7 @@
 # update_frequency : nombre + unité m | h | d | w (ex. "6h", "1d")
 # topics      : thèmes attribués à tous les articles de la source ; liste vide pour une
 #               source généraliste (seules les règles de topics.toml s'appliquent)
-# [sources.collection] strategy : feed | github_releases | sitemap | html_list
+# [sources.collection] strategy : feed | github_releases | sitemap | html_list | hn_algolia
 
 [[sources]]
 id = "simon-willison"
@@ -204,3 +204,103 @@ strategy = "github_releases"
 repo = "huggingface/smolagents"
 group_patch_releases = true
 include_prereleases = false
+
+[[sources]]
+id = "hn-coding-agents"
+name = "Hacker News — agents de développement"
+url = "https://news.ycombinator.com/"
+type = "community"
+category = "community"
+trust_level = "community"
+priority = 2
+enabled = true
+topics = []
+update_frequency = "12h"
+limits = "Signal communautaire filtré via l'API publique Algolia HN (>= 80 points, 20 résultats max) ; jamais considéré comme un fait établi sans confirmation primaire."
+[sources.collection]
+strategy = "hn_algolia"
+query = "coding agent"
+min_points = 80
+max_hits = 20
+
+[[sources]]
+id = "devto-mcp"
+name = "Dev.to — #mcp"
+url = "https://dev.to/t/mcp"
+type = "community"
+category = "community"
+trust_level = "community"
+priority = 3
+enabled = true
+topics = ["mcp"]
+update_frequency = "1d"
+limits = "Articles communautaires Dev.to sur le tag #mcp ; qualité hétérogène, priorité basse et trust_level community."
+[sources.collection]
+strategy = "feed"
+url = "https://dev.to/feed/tag/mcp"
+
+[[sources]]
+id = "devto-claudecode"
+name = "Dev.to — #claudecode"
+url = "https://dev.to/t/claudecode"
+type = "community"
+category = "community"
+trust_level = "community"
+priority = 3
+enabled = true
+topics = ["claude-code"]
+update_frequency = "1d"
+limits = "Articles communautaires Dev.to sur le tag #claudecode ; qualité hétérogène, priorité basse et trust_level community."
+[sources.collection]
+strategy = "feed"
+url = "https://dev.to/feed/tag/claudecode"
+
+[[sources]]
+id = "ai-hero-matt-pocock"
+name = "AI Hero (Matt Pocock)"
+url = "https://www.aihero.dev/"
+type = "blog"
+category = "practitioner"
+trust_level = "secondary"
+priority = 1
+enabled = true
+topics = ["coding-agents"]
+update_frequency = "1d"
+limits = "Guides et retours pratiques de Matt Pocock sur l'ingénierie agentique, Claude Code, MCP et TypeScript."
+[sources.collection]
+strategy = "feed"
+url = "https://www.aihero.dev/rss.xml"
+
+[[sources]]
+id = "latent-space"
+name = "Latent Space"
+url = "https://www.latent.space/"
+type = "blog"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = []
+update_frequency = "1d"
+limits = "Newsletter et podcast d'ingénierie IA ; aucun thème par défaut, seuls les articles reconnus par topics.toml sont thématisés."
+[sources.collection]
+strategy = "feed"
+url = "https://www.latent.space/feed"
+
+[[sources]]
+id = "pragmatic-engineer"
+name = "The Pragmatic Engineer"
+url = "https://newsletter.pragmaticengineer.com/"
+type = "blog"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = []
+update_frequency = "1d"
+limits = "Newsletter d'ingénierie logicielle généraliste filtrée par mots-clés agentiques/IA ; une partie des billets est réservée aux abonnés (seul l'extrait public RSS est indexé)."
+[sources.collection]
+strategy = "feed"
+url = "https://newsletter.pragmaticengineer.com/feed"
+keywords = ["agent", "claude", "codex", "cursor", "copilot", "mcp", "ai coding", "llm"]
+

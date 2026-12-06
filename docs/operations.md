@@ -80,6 +80,26 @@ aucune modification du code Rust n'est nécessaire (ADR-0005) :
    ```
 4. Ouvrir une PR sur `main`. La source sera synchronisée automatiquement au prochain run.
 
+### Sources particulières : YouTube et Reddit
+
+- **YouTube (chaînes de praticiens)** : chaque chaîne YouTube expose un flux Atom officiel
+  sans clé API ni scraping :
+  `https://www.youtube.com/feeds/videos.xml?channel_id=<CHANNEL_ID>`.
+  Il s'ajoute directement avec `strategy = "feed"` et `trust_level = "secondary"`
+  (ou `"community"`).
+- **Reddit (`r/ClaudeAI`, `r/LocalLLaMA`, `r/codex`…)** : Reddit restreint les accès
+  automatisés non authentifiés (`429`/`403` sur les flux `.rss` / `.json` depuis les IP
+  d'hébergeurs cloud comme GitHub Actions). Pour intégrer un subreddit de manière conforme
+  aux conditions d'utilisation, il faut créer une application Reddit **script / web**
+  (OAuth2 client credentials) et stocker les identifiants dans les secrets GitHub Actions
+  (`REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`), puis utiliser l'endpoint authentifié
+  `https://oauth.reddit.com/r/<subreddit>/top.json` avec un `User-Agent` dédié. En l'absence
+  de ces secrets, aucune collecte Reddit n'est activée par défaut afin d'éviter tout
+  contournement et toute source en erreur permanente.
+- **Lobste.rs** : `lobste.rs/robots.txt` interdit l'exploration des flux par tag (`/t/*.rss`).
+  Conformément à la politique de respect strict de `robots.txt` (ADR-0006), aucune source
+  Lobste.rs n'est activée tant que cette restriction reste en place.
+
 ---
 
 ## 4. Réactiver un workflow planifié désactivé (règle des 60 jours)
