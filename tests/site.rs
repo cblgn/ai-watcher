@@ -311,3 +311,43 @@ fn front_matter_escapes_delimiters_and_handles_invalid_dates() {
     assert_eq!(sources_md.matches("\n+++\n").count(), 1);
     assert!(tmp.path().join("articles/0000/00").is_dir());
 }
+
+#[test]
+fn restore_from_export_produces_byte_identical_site() {
+    let (conn, _) = seeded_db();
+    let tmp = tempfile::tempdir().unwrap();
+    let data_dir = tmp.path().join("data");
+    let site_before = tmp.path().join("site-before");
+    let site_after = tmp.path().join("site-after");
+
+    site::build(&conn, &site_before).unwrap();
+    let exp1 = store::export(&conn, &data_dir).unwrap();
+    assert!(exp1.files_written > 0);
+    // Un second export sans changement n'écrit aucun fichier (aucun commit / déploiement).
+    let exp2 = store::export(&conn, &data_dir).unwrap();
+    assert_eq!(exp2.files_written, 0);
+    assert_eq!(exp2.files_removed, 0);
+
+    // Base neuve reconstruite depuis l'export JSONL.
+    let mut restored = store::open_in_memory().unwrap();
+    store::import(&mut restored, &data_dir).unwrap();
+    site::build(&restored, &site_after).unwrap();
+
+    let before_files = collect_relative_files(&site_before, &site_before);
+    let after_files = collect_relative_files(&site_after, &site_after);
+    assert_eq!(before_files, after_files);
+}
+
+fn collect_relative_files(root: &Path, dir: &Path) -> std::collections::BTreeMap<String, Vec<u8>> {
+    let mut map = std::collections::BTreeMap::new();
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let p = entry.unwrap().path();
+        if p.is_dir() {
+            map.extend(collect_relative_files(root, &p));
+        } else {
+            let rel = p.strip_prefix(root).unwrap().to_string_lossy().into_owned();
+            map.insert(rel, std::fs::read(&p).unwrap());
+        }
+    }
+    map
+}
