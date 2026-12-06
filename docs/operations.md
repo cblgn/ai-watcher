@@ -65,7 +65,7 @@ de revert sur `data`, réactiver le workflow puis lancer `pipeline.yml` via
 
 ## 3. Ajouter une source
 
-Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`, `hn_algolia`),
+Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`, `hn_algolia`, `github_search`),
 aucune modification du code Rust n'est nécessaire (ADR-0005) :
 
 1. Ajouter un bloc `[[sources]]` dans `config/sources.toml` en documentant impérativement

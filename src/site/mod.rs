@@ -120,6 +120,7 @@ struct SectionFrontMatter<E: Serialize> {
 struct HomeExtra {
     article_count: usize,
     release_count: usize,
+    project_count: usize,
     source_count: usize,
     last_run_at: Option<String>,
     last_run_status: Option<String>,
@@ -163,6 +164,11 @@ fn is_release_kind(content_kind: &str) -> bool {
     )
 }
 
+/// Indique si une nature de contenu relève d'un projet / dépôt GitHub.
+fn is_project_kind(content_kind: &str) -> bool {
+    content_kind == "project"
+}
+
 /// Génère tout le contenu Zola dans `output_dir` (ex. `site/content`), en incluant
 /// les contenus éditoriaux éventuels depuis `editorial/`.
 pub fn build(conn: &Connection, output_dir: &Path) -> Result<BuildReport, SiteError> {
@@ -177,7 +183,8 @@ pub fn build_with_editorial(
 ) -> Result<BuildReport, SiteError> {
     let articles_dir = output_dir.join("articles");
     let releases_dir = output_dir.join("releases");
-    for dir in [&articles_dir, &releases_dir] {
+    let projects_dir = output_dir.join("projets");
+    for dir in [&articles_dir, &releases_dir, &projects_dir] {
         if dir.exists() {
             fs::remove_dir_all(dir).map_err(|source| SiteError::Io {
                 path: dir.clone(),
@@ -196,10 +203,14 @@ pub fn build_with_editorial(
     let mut transparent_dirs = BTreeSet::new();
     let mut post_count = 0usize;
     let mut release_count = 0usize;
+    let mut project_count = 0usize;
     for article in &articles {
         let base_section = if is_release_kind(&article.extra.content_kind) {
             release_count += 1;
             &releases_dir
+        } else if is_project_kind(&article.extra.content_kind) {
+            project_count += 1;
+            &projects_dir
         } else {
             post_count += 1;
             &articles_dir
@@ -241,6 +252,7 @@ pub fn build_with_editorial(
         extra: HomeExtra {
             article_count: post_count,
             release_count,
+            project_count,
             source_count: sources.iter().filter(|s| s.enabled).count(),
             last_run_at: last_run_at.clone(),
             last_run_status: last_run_status.clone(),
@@ -276,6 +288,21 @@ pub fn build_with_editorial(
     write_file(
         &releases_dir.join("_index.md"),
         &render_front_matter(&releases_index)?,
+    )?;
+    report.files_written += 1;
+
+    // Section projets GitHub actifs / en vogue (séparée du flux articles)
+    let projects_index = SectionFrontMatter {
+        title: "Projets GitHub actifs".into(),
+        sort_by: Some("date"),
+        paginate_by: Some(30),
+        template: Some("projects.html"),
+        page_template: Some("article.html"),
+        extra: EmptyExtra {},
+    };
+    write_file(
+        &projects_dir.join("_index.md"),
+        &render_front_matter(&projects_index)?,
     )?;
     report.files_written += 1;
 
@@ -1016,7 +1043,9 @@ fn build_top_by_score(
 
     let mut ranked: Vec<&ArticleFrontMatter> = articles
         .iter()
-        .filter(|a| !is_release_kind(&a.extra.content_kind))
+        .filter(|a| {
+            !is_release_kind(&a.extra.content_kind) && !is_project_kind(&a.extra.content_kind)
+        })
         .collect();
     ranked.sort_by(|a, b| {
         b.extra

@@ -198,6 +198,14 @@ pub enum CollectionStrategy {
         #[serde(default = "default_hn_max_hits")]
         max_hits: u32,
     },
+    /// Dépôts GitHub actifs / en vogue via l'API REST `search/repositories`.
+    GithubSearch {
+        query: String,
+        #[serde(default = "default_github_min_stars")]
+        min_stars: u32,
+        #[serde(default = "default_github_max_results")]
+        max_results: u32,
+    },
 }
 
 fn default_max_new_per_run() -> u32 {
@@ -212,6 +220,14 @@ fn default_hn_max_hits() -> u32 {
     25
 }
 
+fn default_github_min_stars() -> u32 {
+    50
+}
+
+fn default_github_max_results() -> u32 {
+    20
+}
+
 impl CollectionStrategy {
     pub fn name(&self) -> &'static str {
         match self {
@@ -220,6 +236,7 @@ impl CollectionStrategy {
             Self::Sitemap { .. } => "sitemap",
             Self::HtmlList { .. } => "html_list",
             Self::HnAlgolia { .. } => "hn_algolia",
+            Self::GithubSearch { .. } => "github_search",
         }
     }
 
@@ -238,6 +255,11 @@ impl CollectionStrategy {
                 min_points,
                 max_hits,
             } => crate::collect::hn::build_query_url(query, *min_points, *max_hits),
+            Self::GithubSearch {
+                query,
+                min_stars,
+                max_results,
+            } => crate::collect::github_search::build_query_url(query, *min_stars, *max_results),
         }
     }
 }
@@ -566,6 +588,19 @@ fn validate_strategy(strategy: &CollectionStrategy, loc: &str, issues: &mut Issu
             }
             if *max_hits == 0 {
                 issues.error(format!("{loc}.max_hits"), "doit être supérieur à 0");
+            }
+        }
+        CollectionStrategy::GithubSearch {
+            query, max_results, ..
+        } => {
+            if query.trim().is_empty() {
+                issues.error(format!("{loc}.query"), "requête GitHub Search vide");
+            }
+            if *max_results == 0 || *max_results > 100 {
+                issues.error(
+                    format!("{loc}.max_results"),
+                    "doit être compris entre 1 et 100",
+                );
             }
         }
     }
