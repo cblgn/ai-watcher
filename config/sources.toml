@@ -133,7 +133,7 @@ limits = "Flux généraliste filtré par mots-clés agentiques et modèles open-
 [sources.collection]
 strategy = "feed"
 url = "https://huggingface.co/blog/feed.xml"
-keywords = ["agent", "agents", "mcp", "coding", "code", "mistral", "qwen", "deepseek", "smolagents", "open-weight"]
+keywords = ["agent", "mcp", "coding", "mistral", "qwen", "deepseek", "open-weight"]
 
 [[sources]]
 id = "qwen-blog"
@@ -160,7 +160,7 @@ category = "official"
 trust_level = "primary"
 priority = 2
 enabled = true
-topics = ["mistral", "coding-agents"]
+topics = ["mistral"]
 update_frequency = "1d"
 limits = "Agent CLI officiel de Mistral AI. Les pré-versions sont filtrées et les correctifs regroupés. API REST (60 requêtes/h sans jeton)."
 [sources.collection]
@@ -178,7 +178,7 @@ category = "official"
 trust_level = "primary"
 priority = 2
 enabled = true
-topics = ["qwen", "coding-agents"]
+topics = ["qwen"]
 update_frequency = "1d"
 limits = "Agent CLI officiel Qwen Code. Les pré-versions sont filtrées et les correctifs regroupés. API REST (60 requêtes/h sans jeton)."
 [sources.collection]
@@ -196,7 +196,7 @@ category = "official"
 trust_level = "primary"
 priority = 2
 enabled = true
-topics = ["huggingface", "coding-agents"]
+topics = ["huggingface"]
 update_frequency = "1d"
 limits = "Bibliothèque d'agents de code de Hugging Face. Les pré-versions sont filtrées et les correctifs regroupés. API REST (60 requêtes/h sans jeton)."
 [sources.collection]
