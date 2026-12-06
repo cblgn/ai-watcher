@@ -169,6 +169,9 @@ pub enum CollectionStrategy {
         repo: String,
         #[serde(default)]
         group_patch_releases: bool,
+        /// Si `false` (défaut), ignore les pré-versions (`prerelease: true` et tags alpha/beta/rc/preview/nightly).
+        #[serde(default)]
+        include_prereleases: bool,
     },
     /// Nouvelles URL d'un sitemap, puis métadonnées de chaque page.
     Sitemap {

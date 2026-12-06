@@ -76,6 +76,7 @@ fn github_releases_of_claude_code_are_patches() {
         &fixture("github-claude.releases.json"),
         "anthropics/claude-code",
         true,
+        false,
     )
     .unwrap();
     assert_eq!(items.len(), 5);
@@ -94,10 +95,31 @@ fn github_releases_of_claude_code_are_patches() {
 }
 
 #[test]
-fn github_prereleases_are_minor_and_minor_versions_are_releases() {
-    let items =
-        github::extract(&fixture("github-codex.releases.json"), "openai/codex", true).unwrap();
-    let kinds: Vec<ContentKind> = items.iter().map(|i| i.kind).collect();
+fn github_prereleases_are_filtered_by_default_and_kept_when_enabled() {
+    // Par défaut (include_prereleases = false) : seules les releases stables sont conservées.
+    let stable_only = github::extract(
+        &fixture("github-codex.releases.json"),
+        "openai/codex",
+        true,
+        false,
+    )
+    .unwrap();
+    assert_eq!(
+        stable_only.len(),
+        1,
+        "les 4 pré-versions alpha sont filtrées"
+    );
+    assert_eq!(stable_only[0].kind, ContentKind::Release);
+
+    // Avec include_prereleases = true : les pré-versions sont conservées en ReleasePatch.
+    let with_pre = github::extract(
+        &fixture("github-codex.releases.json"),
+        "openai/codex",
+        true,
+        true,
+    )
+    .unwrap();
+    let kinds: Vec<ContentKind> = with_pre.iter().map(|i| i.kind).collect();
     assert_eq!(kinds[0], ContentKind::Release, "rust-v0.174.0");
     assert!(
         kinds[1..].iter().all(|k| *k == ContentKind::ReleasePatch),
@@ -108,6 +130,7 @@ fn github_prereleases_are_minor_and_minor_versions_are_releases() {
         &fixture("github-codex.releases.json"),
         "openai/codex",
         false,
+        true,
     )
     .unwrap();
     assert!(ungrouped.iter().all(|i| i.kind == ContentKind::Release));
@@ -120,7 +143,7 @@ fn malformed_payloads_are_parse_errors() {
         Err(ExtractError::Parse(_))
     ));
     assert!(matches!(
-        github::extract(b"{\"message\":\"Not Found\"}", "a/b", true),
+        github::extract(b"{\"message\":\"Not Found\"}", "a/b", true, false),
         Err(ExtractError::Parse(_))
     ));
 }
