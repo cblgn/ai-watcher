@@ -226,6 +226,20 @@ export idempotent.
 - Le coût mensuel réel dépendra du fournisseur et du modèle choisis lors de l'activation (par défaut `provider = "none"`, coût 0 €).
 - Comparatifs, dossiers thématiques, graphiques SVG et HN Algolia restent pour M6.
 
+### M6 — Enrichissement (2026-12-04)
+
+**Livré**
+- Stratégie `hn_algolia` (`src/collect/hn.rs`) : collecte de discussions Hacker News via l'API publique Algolia, filtrées par requête et score minimal (`min_points`, `max_hits`), validée par `sources validate`.
+- Tendances historiques (`src/site/charts.rs`, `/tendances/`) : graphiques SVG générés à la compilation (volume mensuel et top 15 des thèmes), zéro JavaScript.
+- Comparatifs outils (`editorial/comparisons/*.md`, `/comparatifs/`) avec affichage « Vérifié le » et sources, et dossiers thématiques (`editorial/dossiers/*.md`, `/dossiers/`) intégrés à `observatory build` et Zola.
+- Politique de rétention (`src/store/gc.rs`, `observatory gc [--dry-run]`) : purge des `source_runs` au-delà de `source_runs_days` et des `llm_analyses` obsolètes de plus d'un an.
+- Suite de tests `tests/m6.rs` + validation `zola build` (0 avertissement) et `pagefind`.
+
+**Limites restantes**
+- Reddit reste volontairement écarté tant que les conditions d'API ne sont pas adaptées (ADR-0005).
+- L'ajout progressif de nouvelles sources par lots de 5 se fait par configuration TOML (`config/sources.toml`) au fil de l'exploitation.
+
+
 
 
 

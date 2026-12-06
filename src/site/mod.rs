@@ -4,6 +4,8 @@
 //! sérialisé par `toml` (échappement garanti). Aucun texte intégral n'est jamais publié :
 //! l'extrait est systématiquement borné à [`EXCERPT_MAX_CHARS`] caractères (ADR-0007).
 
+pub mod charts;
+
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -152,8 +154,18 @@ struct SourceStatusMeta {
     article_count: i64,
 }
 
-/// Génère tout le contenu Zola dans `output_dir` (ex. `site/content`).
+/// Génère tout le contenu Zola dans `output_dir` (ex. `site/content`), en incluant
+/// les contenus éditoriaux éventuels depuis `editorial/`.
 pub fn build(conn: &Connection, output_dir: &Path) -> Result<BuildReport, SiteError> {
+    build_with_editorial(conn, output_dir, Path::new("editorial"))
+}
+
+/// Génère le contenu Zola dans `output_dir` avec un répertoire éditorial explicite.
+pub fn build_with_editorial(
+    conn: &Connection,
+    output_dir: &Path,
+    editorial_dir: &Path,
+) -> Result<BuildReport, SiteError> {
     let articles_dir = output_dir.join("articles");
     if articles_dir.exists() {
         fs::remove_dir_all(&articles_dir).map_err(|source| SiteError::Io {
@@ -279,6 +291,21 @@ pub fn build(conn: &Connection, output_dir: &Path) -> Result<BuildReport, SiteEr
 
     // Observations éditoriales (Tendances)
     report.files_written += build_observations(conn, output_dir)?;
+
+    // Graphiques SVG historiques (volume par mois et par thème, sans JS)
+    report.files_written += build_trends(conn, output_dir)?;
+
+    // Comparatifs outils et dossiers thématiques (`editorial/comparisons`, `editorial/dossiers`)
+    report.files_written += build_editorial_section(
+        &editorial_dir.join("comparisons"),
+        &output_dir.join("comparatifs"),
+        "Comparatifs outils",
+    )?;
+    report.files_written += build_editorial_section(
+        &editorial_dir.join("dossiers"),
+        &output_dir.join("dossiers"),
+        "Dossiers thématiques",
+    )?;
 
     Ok(report)
 }
@@ -823,6 +850,94 @@ fn build_observations(conn: &Connection, output_dir: &Path) -> Result<usize, Sit
             },
         };
         write_file(&dir.join(format!("{id}.md")), &render_front_matter(&fm)?)?;
+        files += 1;
+    }
+    Ok(files)
+}
+
+#[derive(Debug, Serialize)]
+struct TrendsExtra {
+    monthly_svg: String,
+    topics_svg: String,
+    has_data: bool,
+}
+
+fn build_trends(conn: &Connection, output_dir: &Path) -> Result<usize, SiteError> {
+    let dir = output_dir.join("tendances");
+    fs::create_dir_all(&dir).map_err(|source| SiteError::Io {
+        path: dir.clone(),
+        source,
+    })?;
+    let data = charts::build_trends_svg(conn)?;
+    let has_data = !data.monthly_svg.is_empty() || !data.topics_svg.is_empty();
+    let fm = SectionFrontMatter {
+        title: "Tendances historiques".into(),
+        sort_by: None,
+        paginate_by: None,
+        template: Some("trends.html"),
+        page_template: None,
+        extra: TrendsExtra {
+            monthly_svg: data.monthly_svg,
+            topics_svg: data.topics_svg,
+            has_data,
+        },
+    };
+    write_file(&dir.join("_index.md"), &render_front_matter(&fm)?)?;
+    Ok(1)
+}
+
+fn build_editorial_section(
+    src_dir: &Path,
+    dst_dir: &Path,
+    title: &str,
+) -> Result<usize, SiteError> {
+    if dst_dir.exists() {
+        fs::remove_dir_all(dst_dir).map_err(|source| SiteError::Io {
+            path: dst_dir.to_owned(),
+            source,
+        })?;
+    }
+    fs::create_dir_all(dst_dir).map_err(|source| SiteError::Io {
+        path: dst_dir.to_owned(),
+        source,
+    })?;
+
+    let index = SectionFrontMatter {
+        title: title.to_owned(),
+        sort_by: Some("date"),
+        paginate_by: None,
+        template: Some("editorial_list.html"),
+        page_template: Some("editorial_page.html"),
+        extra: EmptyExtra {},
+    };
+    write_file(&dst_dir.join("_index.md"), &render_front_matter(&index)?)?;
+    let mut files = 1;
+
+    if !src_dir.is_dir() {
+        return Ok(files);
+    }
+    let mut paths: Vec<PathBuf> = fs::read_dir(src_dir)
+        .map_err(|source| SiteError::Io {
+            path: src_dir.to_owned(),
+            source,
+        })?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.is_file() && p.extension().is_some_and(|ext| ext == "md"))
+        .collect();
+    paths.sort();
+
+    for path in paths {
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if name.starts_with('_') || name.eq_ignore_ascii_case("readme.md") {
+            continue;
+        }
+        let content = fs::read_to_string(&path).map_err(|source| SiteError::Io {
+            path: path.clone(),
+            source,
+        })?;
+        write_file(&dst_dir.join(name), &content)?;
         files += 1;
     }
     Ok(files)

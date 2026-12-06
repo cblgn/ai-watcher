@@ -187,10 +187,26 @@ pub enum CollectionStrategy {
         #[serde(default)]
         date_format: Option<String>,
     },
+    /// Discussions Hacker News via l'API publique Algolia, filtrées par mots-clés et score.
+    HnAlgolia {
+        query: String,
+        #[serde(default = "default_hn_min_points")]
+        min_points: u32,
+        #[serde(default = "default_hn_max_hits")]
+        max_hits: u32,
+    },
 }
 
 fn default_max_new_per_run() -> u32 {
     10
+}
+
+fn default_hn_min_points() -> u32 {
+    50
+}
+
+fn default_hn_max_hits() -> u32 {
+    25
 }
 
 impl CollectionStrategy {
@@ -200,6 +216,7 @@ impl CollectionStrategy {
             Self::GithubReleases { .. } => "github_releases",
             Self::Sitemap { .. } => "sitemap",
             Self::HtmlList { .. } => "html_list",
+            Self::HnAlgolia { .. } => "hn_algolia",
         }
     }
 
@@ -213,6 +230,11 @@ impl CollectionStrategy {
             }
             Self::Sitemap { sitemap_url, .. } => sitemap_url.clone(),
             Self::HtmlList { .. } => source_url.to_owned(),
+            Self::HnAlgolia {
+                query,
+                min_points,
+                max_hits,
+            } => crate::collect::hn::build_query_url(query, *min_points, *max_hits),
         }
     }
 }
@@ -531,6 +553,16 @@ fn validate_strategy(strategy: &CollectionStrategy, loc: &str, issues: &mut Issu
                     issues.warning(format!("{loc}.date_format"), "ignoré sans sélecteur `date`");
                 }
                 _ => {}
+            }
+        }
+        CollectionStrategy::HnAlgolia {
+            query, max_hits, ..
+        } => {
+            if query.trim().is_empty() {
+                issues.error(format!("{loc}.query"), "requête HN Algolia vide");
+            }
+            if *max_hits == 0 {
+                issues.error(format!("{loc}.max_hits"), "doit être supérieur à 0");
             }
         }
     }

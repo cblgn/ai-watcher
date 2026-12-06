@@ -2,6 +2,7 @@
 
 pub mod feed;
 pub mod github;
+pub mod hn;
 pub mod html;
 pub mod http;
 pub mod robots;
@@ -49,6 +50,7 @@ pub fn extract(source: &SourceConfig, page: &FetchedPage) -> Result<Vec<RawItem>
         CollectionStrategy::Sitemap { .. } => Err(ExtractError::Parse(
             "la stratégie `sitemap` requiert la collecte des pages découvertes".into(),
         )),
+        CollectionStrategy::HnAlgolia { min_points, .. } => hn::extract(&page.body, *min_points),
     }
 }
 
