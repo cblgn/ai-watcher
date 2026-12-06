@@ -76,22 +76,36 @@ pub fn extract(
         .collect())
 }
 
-/// Détecte les tags de pré-version (`-alpha.27`, `-beta.1`, `-rc.1`, `-preview`, `-canary`, `nightly`).
+/// Détecte les tags de pré-version (`-alpha.27`, `-beta.1`, `-rc1`, `-preview`, `-canary`, `nightly`).
 fn is_prerelease_tag(tag: &str) -> bool {
     let lower = tag.to_ascii_lowercase();
-    if lower == "nightly" || lower.ends_with("-nightly") || lower.contains("-nightly.") {
+    let without_build = lower.split('+').next().unwrap_or(&lower);
+    if without_build == "nightly" {
         return true;
     }
-    let Some((_, suffix)) = lower.split_once('-') else {
+    let after_version = match without_build.find(|c: char| c.is_ascii_digit()) {
+        Some(pos) => &without_build[pos..],
+        None => without_build,
+    };
+    let Some((_, suffix)) = after_version.split_once('-') else {
         return false;
     };
     suffix.split(['-', '.', '_']).any(|part| {
         matches!(
             part,
-            "alpha" | "beta" | "rc" | "pre" | "prerelease" | "preview" | "canary" | "dev"
-        ) || part
-            .strip_prefix("rc")
-            .is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()))
+            "alpha"
+                | "beta"
+                | "rc"
+                | "pre"
+                | "prerelease"
+                | "preview"
+                | "canary"
+                | "dev"
+                | "nightly"
+        ) || ["alpha", "beta", "rc", "pre"].iter().any(|prefix| {
+            part.strip_prefix(prefix)
+                .is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()))
+        })
     })
 }
 
