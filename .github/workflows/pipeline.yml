@@ -38,6 +38,8 @@ jobs:
     steps:
       - name: Checkout code (main)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Checkout branche data (ou initialisation orpheline)
         id: data_checkout
@@ -48,7 +50,7 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
           set +e
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
-            ls-remote --exit-code --heads "$repo_url" data >/dev/null 2>&1
+            ls-remote --exit-code --heads "$repo_url" data >/dev/null
           rc=$?
           set -e
           if [ "$rc" -eq 0 ]; then
