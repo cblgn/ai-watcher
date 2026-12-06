@@ -1,0 +1,377 @@
+{"article_id":"a_0307ec1244417a61","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_0307ec1244417a61","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_0307ec1244417a61","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_0307ec1244417a61","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_0307ec1244417a61","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_0307ec1244417a61","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_0307ec1244417a61","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_0307ec1244417a61","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_0307ec1244417a61","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_0307ec1244417a61","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_0817f4ca347754c5","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_0817f4ca347754c5","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_082c570b5b6059f2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_087ba172494097ea","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_087ba172494097ea","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_09a3a5c60e314f2c","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_0c0cc3fbc6d8b474","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_0c0cc3fbc6d8b474","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_0e305e80dbd12959","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_11a9e9aebb65d4c7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_11a9e9aebb65d4c7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_11a9e9aebb65d4c7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_11a9e9aebb65d4c7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_11a9e9aebb65d4c7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_11a9e9aebb65d4c7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_11a9e9aebb65d4c7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktrees","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_11a9e9aebb65d4c7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_11a9e9aebb65d4c7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_11bfb616c2334a07","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_11bfb616c2334a07","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_11bfb616c2334a07","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_11bfb616c2334a07","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vscode","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_11bfb616c2334a07","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_11bfb616c2334a07","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_11bfb616c2334a07","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_12b54ccec592b443","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_12b54ccec592b443","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:evals","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_1337e6b788766846","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_1423c176d4b3c928","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:agentic coding","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_1423c176d4b3c928","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:evals","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_14bb066b9eb34b79","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_1590e3f6387642d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_1590e3f6387642d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_1590e3f6387642d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_1590e3f6387642d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_1590e3f6387642d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_1590e3f6387642d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_1590e3f6387642d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:background agents","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_1590e3f6387642d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_1590e3f6387642d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_17759763bbac68e4","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_191d25f83854ebf7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_1c78338c13a370f1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_1e14fddfb140df8f","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_1e6137be1a4ff622","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_1f4559e41bf13b35","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_1f4559e41bf13b35","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:token usage","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_1f4559e41bf13b35","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_1f4559e41bf13b35","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vscode","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_1f4559e41bf13b35","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_1f4559e41bf13b35","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_1f4559e41bf13b35","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_1f4559e41bf13b35","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_27de98054af953bc","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_3007f82c38138e35","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_33105d07a8c1f57a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_347ef4c2eee56771","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_3e4b0c3f648ed76f","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_3e4b0c3f648ed76f","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDEs","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_3f3b346fad3922f7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_4044c23321c899e4","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_4044c23321c899e4","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxing","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_40767f2242060206","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_41b4e719102ec9d4","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_455a87cc7b21516c","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_4a0e0cde48f1cda8","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_4b122b71c4ee2b92","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_4b32dda7fc61f8ff","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_4b32dda7fc61f8ff","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_4b5ef2719693bc53","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_4b5ef2719693bc53","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:agentic coding","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_4d94be3261a3723a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_4db93dedb5b78162","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_4dc6722a16c79973","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_4e2b4f1543d14800","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_4e2b4f1543d14800","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_4e2b4f1543d14800","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:agent loop","method":"rule","topic_id":"harness-engineering"}
+{"article_id":"a_4e2b4f1543d14800","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_4e2b4f1543d14800","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_4e2b4f1543d14800","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_4e2b4f1543d14800","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_4e2b4f1543d14800","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_4e2b4f1543d14800","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_4e2b4f1543d14800","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_4fb8ef7a2b51ab30","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:token usage","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:multi-agent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_5132cc384b2d0cfb","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_5132cc384b2d0cfb","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_5213879e2d5681e7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_5274ab4afda8e842","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_5435bc3830c5b0b3","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_5435bc3830c5b0b3","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_56d181441129aabe","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_56d181441129aabe","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_56d181441129aabe","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:usage limits","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_56d181441129aabe","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_56d181441129aabe","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_56d181441129aabe","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_56d181441129aabe","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_56d181441129aabe","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_56d181441129aabe","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_56d181441129aabe","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_586c4134752a72fb","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_60861626b32e4dda","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_637ddeb38167e8ce","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_637ddeb38167e8ce","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_637ddeb38167e8ce","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_637ddeb38167e8ce","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vscode","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_637ddeb38167e8ce","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_637ddeb38167e8ce","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_637ddeb38167e8ce","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_637ddeb38167e8ce","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_637ddeb38167e8ce","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_637ddeb38167e8ce","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_638751a4bc9cb018","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_638751a4bc9cb018","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_638751a4bc9cb018","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_638751a4bc9cb018","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_638751a4bc9cb018","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_638751a4bc9cb018","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_638751a4bc9cb018","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_638751a4bc9cb018","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_64278920265713dc","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_648ca35a1e4887c6","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_678054878ca13d53","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_69fbec9981f84b43","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_6c6fa5edd91d2fcd","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_6d7ad609a0608e58","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_6d7ad609a0608e58","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:context engineering","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_6e9247b666d37266","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_70281d03124edee5","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_797aba84ba3e9103","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_797aba84ba3e9103","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_797aba84ba3e9103","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hook","method":"rule","topic_id":"hooks"}
+{"article_id":"a_797aba84ba3e9103","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_797aba84ba3e9103","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_797aba84ba3e9103","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_797aba84ba3e9103","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:slash commands","method":"rule","topic_id":"skills"}
+{"article_id":"a_797aba84ba3e9103","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_7cf21137c37e547b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_7cf21137c37e547b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_7cf21137c37e547b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_7cf21137c37e547b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vscode","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_7cf21137c37e547b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_7cf21137c37e547b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_7cf21137c37e547b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_7cf21137c37e547b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_7cf21137c37e547b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_7eafeb0b80fa9991","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_81c25f6ab51a4a33","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_8427d4fee9a7d1b9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_8427d4fee9a7d1b9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_8427d4fee9a7d1b9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_8427d4fee9a7d1b9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_8427d4fee9a7d1b9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_8427d4fee9a7d1b9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_8427d4fee9a7d1b9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_8427d4fee9a7d1b9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_8427d4fee9a7d1b9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_8427d4fee9a7d1b9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_8941c2dd086edbdd","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_8ad569ca8367cf2b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_8c26d6e66b85345a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_8c26d6e66b85345a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_8f7a055a1b360233","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_8f7a055a1b360233","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_8f7a055a1b360233","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:rate limits","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_8f7a055a1b360233","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_8f7a055a1b360233","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_8f7a055a1b360233","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_8f7a055a1b360233","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_8f7a055a1b360233","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_8f7a055a1b360233","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_8f7a055a1b360233","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_93af44a64968d818","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_93af44a64968d818","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_93af44a64968d818","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_93af44a64968d818","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_93af44a64968d818","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_93af44a64968d818","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_93af44a64968d818","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_93af44a64968d818","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_93af44a64968d818","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_93af44a64968d818","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_9674175d11a5e150","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_97174fffe966ea45","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_97174fffe966ea45","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_97174fffe966ea45","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_97174fffe966ea45","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_97174fffe966ea45","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_97174fffe966ea45","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_97174fffe966ea45","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_97174fffe966ea45","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_97174fffe966ea45","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:usage limits","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:agent harness","method":"rule","topic_id":"harness-engineering"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_97276f5c115fb4da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_97c5df49eed3f0cf","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_97c5df49eed3f0cf","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_97c5df49eed3f0cf","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_97c5df49eed3f0cf","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vscode","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_97c5df49eed3f0cf","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_97c5df49eed3f0cf","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:pricing","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_9a218bb1562c9590","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_9a3b6bba1e6dfd0d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_9a3b6bba1e6dfd0d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_9a3b6bba1e6dfd0d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_9b15778f8aea146b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_9b15778f8aea146b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_9c9e3e4c1e13dc63","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_9de9666d511a8697","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_9e4ae7f8dcf438b2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hook","method":"rule","topic_id":"hooks"}
+{"article_id":"a_a257e43fbfb74737","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_a76463269fe24214","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_a90417cce20b8928","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_a91bd7565f32b559","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_a9972b90c90a6092","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_a9972b90c90a6092","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_a9972b90c90a6092","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_a9972b90c90a6092","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_a9972b90c90a6092","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_a9972b90c90a6092","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_a9972b90c90a6092","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_a9972b90c90a6092","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_ace31f3b0bb1b6f0","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_ace31f3b0bb1b6f0","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_ace31f3b0bb1b6f0","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_ace31f3b0bb1b6f0","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_ace31f3b0bb1b6f0","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_ace31f3b0bb1b6f0","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_ace31f3b0bb1b6f0","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_ad4678c00166dbf4","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_aeba4a5ac745f0d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_aeba4a5ac745f0d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_b5445ed720b1d92d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_b624a9cbfe8c4465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_b624a9cbfe8c4465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_b624a9cbfe8c4465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_b633eb15d9a505b7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_b633eb15d9a505b7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_b633eb15d9a505b7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_b8397818825a87be","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_b87a722e47ef7b16","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_c81bbcb144a3719c","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_caad3cc6d53939d2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_caad3cc6d53939d2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_ce82e507ccf34cb1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_cee4bb7f93fa6961","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_cee4bb7f93fa6961","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_d1a8a8c302ae6a4a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_d1a8a8c302ae6a4a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_d1a8a8c302ae6a4a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hook","method":"rule","topic_id":"hooks"}
+{"article_id":"a_d1a8a8c302ae6a4a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_d1a8a8c302ae6a4a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_d1a8a8c302ae6a4a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_d1a8a8c302ae6a4a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_d1a8a8c302ae6a4a","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_d32ecb362fefd8a5","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_d381a8eac6795488","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_d87c2752850002db","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_dbc58eacee5d52ba","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_dc8a856f8c6596f8","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_dc8a856f8c6596f8","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_dc8a856f8c6596f8","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:rate limits","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_dc8a856f8c6596f8","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_dc8a856f8c6596f8","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_dc8a856f8c6596f8","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_dc8a856f8c6596f8","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_dc8a856f8c6596f8","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_dc8a856f8c6596f8","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_dd91bbeb33a53508","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_ddf42b69c8e05c7b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_ddf42b69c8e05c7b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_ddf42b69c8e05c7b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hook","method":"rule","topic_id":"hooks"}
+{"article_id":"a_ddf42b69c8e05c7b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vscode","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_ddf42b69c8e05c7b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_ddf42b69c8e05c7b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_ddf42b69c8e05c7b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:background agents","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_ddf42b69c8e05c7b","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_de02c29beeb748f9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_e01d130d12fb68fb","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_e01d130d12fb68fb","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_e079ec726cf17149","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_e079ec726cf17149","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_e0ea616df0248ffd","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:openai-developers-codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_e4bdeb479512926e","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_e58a3ce1f17ad846","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_e58a3ce1f17ad846","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_e58a3ce1f17ad846","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_e58a3ce1f17ad846","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_e58a3ce1f17ad846","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_e58a3ce1f17ad846","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_e58a3ce1f17ad846","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_e58a3ce1f17ad846","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_e58a3ce1f17ad846","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_e8398a7c35575597","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_e88694bff2340767","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_e94aa6b2f316d7d9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_e9d4642a1f7c3555","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_e9d4642a1f7c3555","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_eac335140f082583","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_eb588ba26bd8b5da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_eb588ba26bd8b5da","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:github actions","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_ebacfc6d29aafec0","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_ef1ad3d30b0845f3","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_f0247d2be6d23fda","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_f75af48c0b28da90","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_f75af48c0b28da90","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_f9c7232b1b78fccd","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_f9c7232b1b78fccd","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_f9c7232b1b78fccd","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:context engineering","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_f9c7232b1b78fccd","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_f9cdeb4b462f8044","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_f9f5078678e64a12","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_fbfedaa618aab83d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_fbfedaa618aab83d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_fbfedaa618aab83d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_fbfedaa618aab83d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_fbfedaa618aab83d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_fbfedaa618aab83d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_fbfedaa618aab83d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_fbfedaa618aab83d","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_fc22244c3d3c6182","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_ff44501d216cdf26","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}

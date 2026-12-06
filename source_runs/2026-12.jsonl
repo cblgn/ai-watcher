@@ -1,0 +1,6 @@
+{"duplicates":0,"duration_ms":1144,"error":null,"http_status":200,"items_new":20,"items_seen":20,"items_updated":0,"run_id":"r_20261206T205009Z","source_id":"anthropic-changelog","status":"ok"}
+{"duplicates":0,"duration_ms":1094,"error":null,"http_status":200,"items_new":24,"items_seen":24,"items_updated":0,"run_id":"r_20261206T205009Z","source_id":"anthropic-engineering","status":"ok"}
+{"duplicates":0,"duration_ms":1508,"error":null,"http_status":200,"items_new":30,"items_seen":30,"items_updated":0,"run_id":"r_20261206T205009Z","source_id":"github-claude-code-releases","status":"ok"}
+{"duplicates":0,"duration_ms":3961,"error":null,"http_status":200,"items_new":30,"items_seen":30,"items_updated":0,"run_id":"r_20261206T205009Z","source_id":"github-codex-releases","status":"ok"}
+{"duplicates":0,"duration_ms":1306,"error":null,"http_status":200,"items_new":15,"items_seen":15,"items_updated":0,"run_id":"r_20261206T205009Z","source_id":"openai-developers-codex","status":"ok"}
+{"duplicates":0,"duration_ms":1033,"error":null,"http_status":200,"items_new":30,"items_seen":30,"items_updated":0,"run_id":"r_20261206T205009Z","source_id":"simon-willison","status":"ok"}
