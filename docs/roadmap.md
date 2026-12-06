@@ -254,7 +254,7 @@ export idempotent.
   - Ajouter **Matt Pocock** (`aihero.dev` / blog / dépôts GitHub agents & skills) et autres praticiens de référence (ex. Latent Space, Pragmatic Engineer).
 - **Veille de projets GitHub actifs / en vogue (prioritaire)** :
   - Stratégie `github_search` via l'API REST officielle (`api.github.com/search/repositories`) configurable en TOML (`query` sur les thèmes agents/skills/MCP, `min_stars`, `pushed_within_days`, `max_results`, étiqueté `community` / catégorie `project`).
-  - Suivi de dépôts curatés (ex. `floorplan`, `superpowers` et autres dépôts d'agents/skills) avec une vue dédiée (`/projets/`).
+  - Suivi de dépôts curatés (ex. `floorplan`, `superpowers`, `helderberto/agent-skills` et autres dépôts d'agents/skills) avec une vue dédiée (`/projets/`).
 - **Refonte visuelle du site (non prioritaire)** : faire évoluer le design minimaliste actuel (`site/static/style.css`) vers une identité éditoriale plus marquée tout en restant sans framework JS lourd.
 
 
