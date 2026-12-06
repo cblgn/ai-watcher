@@ -65,7 +65,7 @@ de revert sur `data`, réactiver le workflow puis lancer `pipeline.yml` via
 
 ## 3. Ajouter une source
 
-Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`),
+Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`, `hn_algolia`),
 aucune modification du code Rust n'est nécessaire (ADR-0005) :
 
 1. Ajouter un bloc `[[sources]]` dans `config/sources.toml` en documentant impérativement
@@ -79,6 +79,27 @@ aucune modification du code Rust n'est nécessaire (ADR-0005) :
    cargo run --locked -- crawl --source <id> --dry-run
    ```
 4. Ouvrir une PR sur `main`. La source sera synchronisée automatiquement au prochain run.
+
+### Sources particulières : YouTube, Reddit et Lobste.rs
+
+- **YouTube (chaînes de praticiens)** : chaque chaîne YouTube expose un flux Atom officiel
+  sans clé API ni scraping :
+  `https://www.youtube.com/feeds/videos.xml?channel_id=<CHANNEL_ID>`.
+  Il s'ajoute directement avec `strategy = "feed"` et `trust_level = "secondary"`
+  (ou `"community"`).
+- **Reddit (`r/ClaudeAI`, `r/LocalLLaMA`, `r/codex`…)** : Reddit restreint les accès
+  automatisés non authentifiés (`429`/`403` sur les flux `.rss` / `.json` depuis les IP
+  d'hébergeurs cloud comme GitHub Actions). Pour intégrer un subreddit de manière conforme
+  aux conditions d'utilisation, il faut créer une application Reddit **script / web**
+  (OAuth2 client credentials), stocker les identifiants dans les secrets GitHub Actions
+  (`REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`), et implémenter une stratégie dédiée en Rust
+  interrogeant l'endpoint authentifié `https://oauth.reddit.com/r/<subreddit>/top.json`
+  avec un `User-Agent` dédié (ADR-0005). En l'absence de ces secrets et de cette stratégie,
+  aucune collecte Reddit n'est activée par défaut afin d'éviter tout contournement et toute
+  source en erreur permanente.
+- **Lobste.rs** : `lobste.rs/robots.txt` interdit l'exploration des flux par tag (`/t/*.rss`).
+  Conformément à la politique de respect strict de `robots.txt` (ADR-0005), aucune source
+  Lobste.rs n'est activée tant que cette restriction reste en place.
 
 ---
 
