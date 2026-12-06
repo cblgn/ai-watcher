@@ -244,6 +244,10 @@ export idempotent.
 ## Améliorations post-M6 (backlog)
 
 - **Filtrer les pré-versions sur `github_releases` (prioritaire)** : ajouter une option `include_prereleases` (défaut `false` ou configurable par source, notamment pour `github-codex-releases`) afin d'ignorer les pré-versions (`prerelease = true` et tags `-alpha.*`, `-beta.*`, `-rc.*`, ex. `codex 0.175.0-alpha.27`) et ne collecter que les releases stables.
+- **Séparer les articles (blogs / news) des releases d'outils (prioritaire)** : ne plus mélanger les billets d'ingénierie / news (`post`, `discussion`) avec les releases et changelogs d'outils (`release`, `release_patch`, `changelog_entry`) dans le flux principal ; créer une vue/section dédiée aux releases & changelogs (`/releases/`) et garder l'accueil / `/articles/` centré sur les articles.
+- **Veille de projets GitHub actifs / en vogue (prioritaire)** :
+  - Stratégie `github_search` via l'API REST officielle (`api.github.com/search/repositories`) configurable en TOML (`query` sur les thèmes agents/skills/MCP, `min_stars`, `pushed_within_days`, `max_results`, étiqueté `community` / catégorie `project`).
+  - Suivi de dépôts curatés (ex. `floorplan`, `superpowers` et autres dépôts d'agents/skills) avec une vue dédiée (`/projets/`).
 - **Refonte visuelle du site (non prioritaire)** : faire évoluer le design minimaliste actuel (`site/static/style.css`) vers une identité éditoriale plus marquée tout en restant sans framework JS lourd.
 
 
