@@ -5,14 +5,18 @@
 {"core":1,"id":"context-engineering","kind":"practice","label_fr":"Context engineering","parent_id":null,"retired_at":null}
 {"core":1,"id":"cost-optimization","kind":"practice","label_fr":"Coûts, tokens et contexte","parent_id":null,"retired_at":null}
 {"core":1,"id":"cursor","kind":"tool","label_fr":"Cursor","parent_id":"coding-agents","retired_at":null}
+{"core":1,"id":"deepseek","kind":"tool","label_fr":"DeepSeek","parent_id":"coding-agents","retired_at":null}
 {"core":1,"id":"harness-engineering","kind":"practice","label_fr":"Harness engineering","parent_id":null,"retired_at":null}
 {"core":1,"id":"hooks","kind":"practice","label_fr":"Hooks","parent_id":null,"retired_at":null}
+{"core":1,"id":"huggingface","kind":"domain","label_fr":"Hugging Face / smolagents","parent_id":null,"retired_at":null}
 {"core":1,"id":"ide-cli","kind":"domain","label_fr":"IDE, CLI et automatisation","parent_id":null,"retired_at":null}
 {"core":1,"id":"local-models","kind":"domain","label_fr":"Modèles locaux et inférence","parent_id":null,"retired_at":null}
 {"core":1,"id":"mcp","kind":"domain","label_fr":"Model Context Protocol","parent_id":null,"retired_at":null}
+{"core":1,"id":"mistral","kind":"tool","label_fr":"Mistral AI / Mistral Vibe","parent_id":"coding-agents","retired_at":null}
 {"core":1,"id":"multi-agent","kind":"practice","label_fr":"Multi-agents et subagents","parent_id":null,"retired_at":null}
 {"core":1,"id":"opencode","kind":"tool","label_fr":"OpenCode","parent_id":"coding-agents","retired_at":null}
 {"core":1,"id":"orchestration","kind":"practice","label_fr":"Orchestration et parallélisation","parent_id":null,"retired_at":null}
+{"core":1,"id":"qwen","kind":"tool","label_fr":"Qwen / Qwen Code","parent_id":"coding-agents","retired_at":null}
 {"core":1,"id":"sdd","kind":"practice","label_fr":"Spec-Driven Development","parent_id":null,"retired_at":null}
 {"core":1,"id":"skills","kind":"practice","label_fr":"Skills, rules et instructions","parent_id":null,"retired_at":null}
 {"core":1,"id":"software-architecture","kind":"domain","label_fr":"Architecture des systèmes agentiques","parent_id":null,"retired_at":null}
