@@ -52,6 +52,37 @@ parent = "coding-agents"
 keywords = ["opencode"]
 
 [[topics]]
+id = "mistral"
+label_fr = "Mistral AI / Mistral Vibe"
+kind = "tool"
+parent = "coding-agents"
+keywords = ["mistral", "mistral vibe", "devstral", "codestral"]
+url_patterns = ["github.com/mistralai", "mistral.ai"]
+
+[[topics]]
+id = "qwen"
+label_fr = "Qwen / Qwen Code"
+kind = "tool"
+parent = "coding-agents"
+keywords = ["qwen", "qwen code", "qwen-code", "qwen3-coder", "qwen2.5-coder"]
+url_patterns = ["github.com/QwenLM", "qwenlm.github.io"]
+
+[[topics]]
+id = "deepseek"
+label_fr = "DeepSeek"
+kind = "tool"
+parent = "coding-agents"
+keywords = ["deepseek", "deepseek-r1", "deepseek-v3", "deepseek-coder"]
+url_patterns = ["github.com/deepseek-ai"]
+
+[[topics]]
+id = "huggingface"
+label_fr = "Hugging Face / smolagents"
+kind = "domain"
+keywords = ["hugging face", "huggingface", "smolagents", "open-r1"]
+url_patterns = ["huggingface.co/blog", "github.com/huggingface"]
+
+[[topics]]
 id = "harness-engineering"
 label_fr = "Harness engineering"
 kind = "practice"
