@@ -213,6 +213,28 @@ table.status-table th, table.status-table td {
   margin: 1.5rem 0;
 }
 
+.sort-tabs {
+  display: inline-flex;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.sort-tab {
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-muted);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.sort-tab.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 footer.site-footer {
   border-top: 1px solid var(--border);
   margin-top: 2rem;

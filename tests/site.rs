@@ -385,3 +385,24 @@ fn releases_and_changelogs_are_separated_from_articles_feed() {
             .exists()
     );
 }
+
+#[test]
+fn top_section_sorts_articles_by_descending_score() {
+    let (conn, _) = seeded_db();
+    let tmp = tempfile::tempdir().unwrap();
+    site::build(&conn, tmp.path()).unwrap();
+
+    // Dans seeded_db(), l'article primaire (2026-12-01) a un score beaucoup plus élevé que
+    // l'article communautaire (2026-12-02), bien qu'il soit plus ancien.
+    let top_md = std::fs::read_to_string(tmp.path().join("top/_index.md")).unwrap();
+    let pos_primary = top_md
+        .find("Building effective agents with MCP")
+        .expect("article primaire présent");
+    let pos_community = top_md
+        .find("Show HN: Agentic workflow runner")
+        .expect("article communautaire présent");
+    assert!(
+        pos_primary < pos_community,
+        "l'article le mieux scoré doit apparaître avant l'article plus récent moins scoré"
+    );
+}

@@ -279,6 +279,9 @@ pub fn build_with_editorial(
     )?;
     report.files_written += 1;
 
+    // Vue statique des articles triés par score décroissant (`/top/`, utilisée aussi par l'accueil)
+    report.files_written += build_top_by_score(&articles, output_dir)?;
+
     // Page « État des sources » (distincte de la taxonomie `/sources/`)
     let sources_dir = output_dir.join("etat-sources");
     fs::create_dir_all(&sources_dir).map_err(|source| SiteError::Io {
@@ -978,4 +981,90 @@ fn build_editorial_section(
         files += 1;
     }
     Ok(files)
+}
+
+#[derive(Debug, Serialize)]
+struct TopExtra {
+    items: Vec<TopArticleMeta>,
+}
+
+#[derive(Debug, Serialize)]
+struct TopArticleMeta {
+    title: String,
+    path: String,
+    score: i64,
+    score_details: String,
+    primary_source_name: String,
+    trust_level: String,
+    is_community: bool,
+    published_at: Option<String>,
+    first_seen_at: String,
+    original_url: String,
+    excerpt: String,
+    topic_labels: Vec<TopicBadge>,
+}
+
+fn build_top_by_score(
+    articles: &[ArticleFrontMatter],
+    output_dir: &Path,
+) -> Result<usize, SiteError> {
+    let dir = output_dir.join("top");
+    fs::create_dir_all(&dir).map_err(|source| SiteError::Io {
+        path: dir.clone(),
+        source,
+    })?;
+
+    let mut ranked: Vec<&ArticleFrontMatter> = articles
+        .iter()
+        .filter(|a| !is_release_kind(&a.extra.content_kind))
+        .collect();
+    ranked.sort_by(|a, b| {
+        b.extra
+            .score
+            .cmp(&a.extra.score)
+            .then_with(|| b.date.cmp(&a.date))
+            .then_with(|| a.slug.cmp(&b.slug))
+    });
+
+    let items: Vec<TopArticleMeta> = ranked
+        .into_iter()
+        .take(60)
+        .map(|a| {
+            let (year, month) = year_month(&a.date);
+            TopArticleMeta {
+                title: a.title.clone(),
+                path: format!("articles/{year}/{month}/{}/", a.slug),
+                score: a.extra.score,
+                score_details: a.extra.score_details.clone(),
+                primary_source_name: a.extra.primary_source_name.clone(),
+                trust_level: a.extra.trust_level.clone(),
+                is_community: a.extra.is_community,
+                published_at: a.extra.published_at.clone(),
+                first_seen_at: a.extra.first_seen_at.clone(),
+                original_url: a.extra.original_url.clone(),
+                excerpt: a.extra.excerpt.clone(),
+                topic_labels: a
+                    .extra
+                    .topic_labels
+                    .iter()
+                    .map(|t| TopicBadge {
+                        id: t.id.clone(),
+                        label_fr: t.label_fr.clone(),
+                        kind: t.kind.clone(),
+                    })
+                    .collect(),
+            }
+        })
+        .collect();
+
+    let fm = SectionFrontMatter {
+        title: "Articles triés par score".into(),
+        sort_by: None,
+        paginate_by: None,
+        template: Some("top.html"),
+        page_template: None,
+        extra: TopExtra { items },
+    };
+    write_file(&dir.join("_index.md"), &render_front_matter(&fm)?)?;
+    Ok(1)
 }
