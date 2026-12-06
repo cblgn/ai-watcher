@@ -302,5 +302,4 @@ limits = "Newsletter d'ingénierie logicielle généraliste filtrée par mots-cl
 [sources.collection]
 strategy = "feed"
 url = "https://newsletter.pragmaticengineer.com/feed"
-keywords = ["agent", "claude", "codex", "cursor", "copilot", "mcp", "ai coding", "llm"]
-
+keywords = ["coding agent", "ai agent", "claude", "codex", "cursor ide", "copilot", "model context protocol", "ai coding", "agentic"]
