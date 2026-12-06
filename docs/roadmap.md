@@ -239,6 +239,13 @@ export idempotent.
 - Reddit reste volontairement écarté tant que les conditions d'API ne sont pas adaptées (ADR-0005).
 - L'ajout progressif de nouvelles sources par lots de 5 se fait par configuration TOML (`config/sources.toml`) au fil de l'exploitation.
 
+---
+
+## Améliorations post-M6 (backlog)
+
+- **Filtrer les pré-versions sur `github_releases` (prioritaire)** : ajouter une option `include_prereleases` (défaut `false` ou configurable par source, notamment pour `github-codex-releases`) afin d'ignorer les pré-versions (`prerelease = true` et tags `-alpha.*`, `-beta.*`, `-rc.*`, ex. `codex 0.175.0-alpha.27`) et ne collecter que les releases stables.
+- **Refonte visuelle du site (non prioritaire)** : faire évoluer le design minimaliste actuel (`site/static/style.css`) vers une identité éditoriale plus marquée tout en restant sans framework JS lourd.
+
 
 
 
