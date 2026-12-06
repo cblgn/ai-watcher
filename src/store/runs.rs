@@ -17,6 +17,7 @@ pub struct SourceState {
     pub last_success_at: Option<String>,
     pub consecutive_failures: i64,
     pub status: String,
+    pub last_error: Option<String>,
 }
 
 /// Effet d'une tentative de collecte sur l'état de la source.
@@ -26,6 +27,10 @@ pub enum StateOutcome {
     /// `Some` les remplace (une valeur absente efface l'ancienne).
     Success {
         validators: Option<(Option<String>, Option<String>)>,
+    },
+    /// Réponse HTTP valide mais anomalie détectée (ex. 0 entrée alors que la source en renvoyait).
+    Degraded {
+        error: String,
     },
     Failure {
         error: String,
@@ -51,7 +56,8 @@ pub struct SourceRunRow<'a> {
 
 pub fn source_states(conn: &Connection) -> Result<HashMap<String, SourceState>, StoreError> {
     let mut stmt = conn.prepare(
-        "SELECT source_id, etag, last_modified, last_attempt_at, last_success_at, consecutive_failures, status
+        "SELECT source_id, etag, last_modified, last_attempt_at, last_success_at,
+                consecutive_failures, status, last_error
          FROM source_state",
     )?;
     let rows = stmt.query_map([], |row| {
@@ -64,10 +70,23 @@ pub fn source_states(conn: &Connection) -> Result<HashMap<String, SourceState>, 
                 last_success_at: row.get(4)?,
                 consecutive_failures: row.get(5)?,
                 status: row.get(6)?,
+                last_error: row.get(7)?,
             },
         ))
     })?;
     Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// Indique si la source a déjà renvoyé au moins une entrée lors d'une collecte réussie.
+pub fn had_items_previously(conn: &Connection, source_id: &str) -> Result<bool, StoreError> {
+    let found = conn
+        .query_row(
+            "SELECT 1 FROM source_runs WHERE source_id = ?1 AND status = 'ok' AND items_seen > 0 LIMIT 1",
+            [source_id],
+            |_| Ok(()),
+        )
+        .optional()?;
+    Ok(found.is_some())
 }
 
 /// Crée l'exécution (statut `running`) et renvoie son identifiant, unique même si deux
@@ -170,6 +189,12 @@ pub fn update_source_state(
                     params![source_id, etag, last_modified],
                 )?;
             }
+        }
+        StateOutcome::Degraded { error } => {
+            conn.execute(
+                "UPDATE source_state SET status = 'degraded', last_error = ?2 WHERE source_id = ?1",
+                params![source_id, error],
+            )?;
         }
         StateOutcome::Failure { error } => {
             conn.execute(

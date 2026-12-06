@@ -143,3 +143,55 @@ fn plain_text_titles_keep_angle_brackets_and_alternate_link_is_preferred() {
     assert_eq!(items[0].url, "https://example.com/post");
     assert_eq!(items[0].text, "Hello world");
 }
+
+#[test]
+fn html_list_of_anthropic_engineering_uses_repository_selectors() {
+    let config = observatory::config::Config::load(std::path::Path::new(&format!(
+        "{}/config",
+        env!("CARGO_MANIFEST_DIR")
+    )))
+    .unwrap();
+    let source = config.source("anthropic-engineering").unwrap();
+    let page = observatory::collect::http::FetchedPage {
+        status: 200,
+        final_url: url::Url::parse(&source.url).unwrap(),
+        content_type: Some("text/html".into()),
+        body: fixture("anthropic-engineering.html"),
+        validators: Default::default(),
+    };
+    let items = observatory::collect::extract(source, &page).unwrap();
+    assert_eq!(items.len(), 5);
+    assert_eq!(items[0].title, "Building effective agents");
+    assert_eq!(items[0].url, "/engineering/building-effective-agents");
+    assert_eq!(
+        items[0].published_at.as_deref(),
+        Some("2026-12-01T00:00:00Z")
+    );
+    assert_eq!(items[0].kind, ContentKind::Post);
+}
+
+#[test]
+fn html_list_of_anthropic_changelog_uses_repository_selectors() {
+    let config = observatory::config::Config::load(std::path::Path::new(&format!(
+        "{}/config",
+        env!("CARGO_MANIFEST_DIR")
+    )))
+    .unwrap();
+    let source = config.source("anthropic-changelog").unwrap();
+    let page = observatory::collect::http::FetchedPage {
+        status: 200,
+        final_url: url::Url::parse(&source.url).unwrap(),
+        content_type: Some("text/html".into()),
+        body: fixture("anthropic-changelog.html"),
+        validators: Default::default(),
+    };
+    let items = observatory::collect::extract(source, &page).unwrap();
+    assert_eq!(items.len(), 5);
+    assert_eq!(items[0].title, "Claude Code lifecycle hooks improvements");
+    assert_eq!(items[0].url, "/changelog/claude-code-hooks-v2");
+    assert_eq!(
+        items[0].published_at.as_deref(),
+        Some("2026-12-03T00:00:00Z")
+    );
+    assert_eq!(items[0].kind, ContentKind::ChangelogEntry);
+}

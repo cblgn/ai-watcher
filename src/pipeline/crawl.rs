@@ -6,7 +6,7 @@
 //!
 //! Une source en erreur n'empêche jamais le traitement des autres.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -19,8 +19,8 @@ use tracing::{debug, info, warn};
 use url::Url;
 
 use crate::collect::http::{FetchError, FetchOutcome, HttpClient, Validators};
-use crate::collect::{self, ExtractError};
-use crate::config::{Config, SourceConfig};
+use crate::collect::{self, ExtractError, sitemap};
+use crate::config::{CollectionStrategy, Config, SourceConfig};
 use crate::domain::{RawItem, UpdateFrequency};
 use crate::pipeline::classify::Classifier;
 use crate::pipeline::{normalize, score};
@@ -150,6 +150,8 @@ pub enum CrawlError {
 pub struct PlannedSource {
     pub source: SourceConfig,
     pub validators: Validators,
+    /// URLs déjà vues par cette source (rempli pour `sitemap` afin d'éviter les re-téléchargements).
+    pub known_urls: HashSet<String>,
 }
 
 #[derive(Debug)]
@@ -174,9 +176,17 @@ pub fn plan(
             })
             .unwrap_or_default()
     };
-    let planned = |s: &SourceConfig| PlannedSource {
-        source: s.clone(),
-        validators: validators(&s.id),
+    let make_planned = |s: &SourceConfig| -> Result<PlannedSource, CrawlError> {
+        let known_urls = if matches!(s.collection, CollectionStrategy::Sitemap { .. }) {
+            articles::known_urls_for_source(conn, &s.id)?
+        } else {
+            HashSet::new()
+        };
+        Ok(PlannedSource {
+            source: s.clone(),
+            validators: validators(&s.id),
+            known_urls,
+        })
     };
 
     let mut plan = Plan {
@@ -191,15 +201,17 @@ pub fn plan(
             if !source.enabled {
                 warn!(source = %id, "source désactivée, collectée sur demande explicite");
             }
-            plan.sources.push(planned(source));
+            plan.sources.push(make_planned(source)?);
         }
-        Selection::All => plan
-            .sources
-            .extend(config.sources.iter().filter(|s| s.enabled).map(planned)),
+        Selection::All => {
+            for source in config.sources.iter().filter(|s| s.enabled) {
+                plan.sources.push(make_planned(source)?);
+            }
+        }
         Selection::Due => {
             for source in config.sources.iter().filter(|s| s.enabled) {
                 if is_due(source, states.get(&source.id), now) {
-                    plan.sources.push(planned(source));
+                    plan.sources.push(make_planned(source)?);
                 } else {
                     plan.not_due.push(source.id.clone());
                 }
@@ -226,9 +238,19 @@ fn is_due(source: &SourceConfig, state: Option<&SourceState>, now: Timestamp) ->
     elapsed >= jiff::SignedDuration::try_from(frequency.as_duration() - margin).unwrap_or_default()
 }
 
+/// Résultat spécifique à la stratégie `sitemap` : entrées totales du sitemap + items extraits des nouvelles pages.
+pub struct SitemapFetched {
+    pub entries_total: usize,
+    pub items: Vec<RawItem>,
+    /// Vrai si `max_new_per_run` a interrompu le téléchargement ou si une sous-page a échoué :
+    /// les validateurs du sitemap ne doivent pas être figés.
+    pub incomplete: bool,
+}
+
 pub struct Fetched {
     pub planned: PlannedSource,
     pub result: Result<FetchOutcome, FetchError>,
+    pub sitemap: Option<Result<SitemapFetched, ExtractError>>,
     pub duration: Duration,
 }
 
@@ -248,11 +270,33 @@ pub async fn fetch_all(
             let started = Instant::now();
             let url = planned.source.collection.fetch_url(&planned.source.url);
             let result = client.fetch(&url, &planned.validators).await;
+            let sitemap = match (&planned.source.collection, &result) {
+                (
+                    CollectionStrategy::Sitemap {
+                        url_prefix,
+                        max_new_per_run,
+                        ..
+                    },
+                    Ok(FetchOutcome::Fetched(page)),
+                ) => Some(
+                    fetch_sitemap_pages(
+                        &client,
+                        &planned.source,
+                        &page.body,
+                        url_prefix,
+                        *max_new_per_run as usize,
+                        &planned.known_urls,
+                    )
+                    .await,
+                ),
+                _ => None,
+            };
             (
                 index,
                 Fetched {
                     planned,
                     result,
+                    sitemap,
                     duration: started.elapsed(),
                 },
             )
@@ -267,6 +311,70 @@ pub async fn fetch_all(
     }
     results.sort_by_key(|(index, _)| *index);
     results.into_iter().map(|(_, f)| f).collect()
+}
+
+async fn fetch_sitemap_pages(
+    client: &HttpClient,
+    source: &SourceConfig,
+    body: &[u8],
+    url_prefix: &str,
+    max_new_per_run: usize,
+    known_urls: &HashSet<String>,
+) -> Result<SitemapFetched, ExtractError> {
+    let entries = sitemap::parse_urls(body, url_prefix)?;
+    let entries_total = entries.len();
+    let kind = collect::content_kind_for_source(source);
+    let mut items = Vec::new();
+    let mut fetched_count = 0;
+    let mut incomplete = false;
+    let mut seen_in_run = HashSet::new();
+
+    for entry in entries {
+        if !seen_in_run.insert(entry.url.clone()) {
+            continue;
+        }
+        let canonical = Url::parse(&entry.url)
+            .ok()
+            .and_then(|u| normalize::canonical_url(&u));
+        if known_urls.contains(&entry.url)
+            || canonical.as_deref().is_some_and(|c| known_urls.contains(c))
+        {
+            continue;
+        }
+        if fetched_count >= max_new_per_run {
+            incomplete = true;
+            break;
+        }
+        fetched_count += 1;
+        match client.fetch(&entry.url, &Validators::default()).await {
+            Ok(FetchOutcome::Fetched(subpage)) => {
+                if let Some(item) = sitemap::extract_page(
+                    &subpage.body,
+                    subpage.final_url.as_str(),
+                    Some(&entry.url),
+                    entry.lastmod.as_deref(),
+                    kind,
+                ) {
+                    items.push(item);
+                }
+            }
+            Ok(FetchOutcome::NotModified) => {}
+            Err(error) => {
+                incomplete = true;
+                warn!(
+                    source = %source.id,
+                    url = %entry.url,
+                    %error,
+                    "échec de récupération d'une page du sitemap"
+                );
+            }
+        }
+    }
+    Ok(SitemapFetched {
+        entries_total,
+        items,
+        incomplete,
+    })
 }
 
 pub struct ProcessOptions<'a> {
@@ -408,36 +516,58 @@ fn evaluate(
         }
         Ok(FetchOutcome::Fetched(page)) => {
             report.http_status = Some(page.status);
-            match collect::extract(source, page) {
-                Ok(raw_items) => {
-                    report.items_seen = raw_items.len();
-                    store_items(
-                        conn,
-                        source,
-                        &raw_items,
-                        &page.final_url,
-                        now,
-                        classifier,
-                        &mut report,
-                    )?;
-                    // Mémorisés seulement maintenant : les articles sont écrits dans la même transaction.
-                    let v = &page.validators;
-                    StateOutcome::Success {
-                        validators: Some((v.etag.clone(), v.last_modified.clone())),
+            let extracted = match &item.sitemap {
+                Some(Ok(sm)) => Ok((sm.entries_total, sm.items.clone(), !sm.incomplete)),
+                Some(Err(err)) => Err(err.to_string()),
+                None => match collect::extract(source, page) {
+                    Ok(raw_items) => Ok((raw_items.len(), raw_items, true)),
+                    Err(error @ ExtractError::NotImplemented(_)) => {
+                        report.status = SourceStatus::Skipped;
+                        report.error = Some(error.to_string());
+                        return Ok((report, StateOutcome::Skipped));
                     }
-                }
-                // Les validateurs ne sont pas mémorisés : la page devra être relue.
-                Err(error @ ExtractError::NotImplemented(_)) => {
-                    report.status = SourceStatus::Skipped;
-                    report.error = Some(error.to_string());
-                    StateOutcome::Skipped
+                    Err(error) => Err(error.to_string()),
+                },
+            };
+            match extracted {
+                Ok((items_seen, raw_items, cache_validators)) => {
+                    report.items_seen = items_seen;
+                    if items_seen == 0
+                        && matches!(
+                            source.collection,
+                            CollectionStrategy::HtmlList { .. }
+                                | CollectionStrategy::Sitemap { .. }
+                        )
+                        && runs::had_items_previously(conn, &source.id)?
+                    {
+                        let alert = "alerte : 0 entrée extraite alors que la source en renvoyait précédemment".to_owned();
+                        warn!(source = %source.id, "{alert}");
+                        report.error = Some(alert.clone());
+                        StateOutcome::Degraded { error: alert }
+                    } else {
+                        store_items(
+                            conn,
+                            source,
+                            &raw_items,
+                            &page.final_url,
+                            now,
+                            classifier,
+                            &mut report,
+                        )?;
+                        // Mémorisés seulement maintenant : les articles sont écrits dans la même transaction.
+                        let validators = if cache_validators {
+                            let v = &page.validators;
+                            Some((v.etag.clone(), v.last_modified.clone()))
+                        } else {
+                            None
+                        };
+                        StateOutcome::Success { validators }
+                    }
                 }
                 Err(error) => {
                     report.status = SourceStatus::Error;
-                    report.error = Some(error.to_string());
-                    StateOutcome::Failure {
-                        error: error.to_string(),
-                    }
+                    report.error = Some(error.clone());
+                    StateOutcome::Failure { error }
                 }
             }
         }

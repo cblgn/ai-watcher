@@ -172,3 +172,18 @@ export idempotent.
 - `sources list` n'affiche pas encore l'état de collecte (dernière réussite, erreurs),
   qui n'existe qu'à partir de M2.
 - Pas encore de branche `data` : à créer en M4.
+
+### M2 — Collecte (2026-12-04)
+
+**Livré**
+- Client HTTP asynchrone (`src/collect/http.rs`, `src/collect/robots.rs`) : concurrence bornée, délai minimal par hôte, backoff exponentiel avec jitter, respect de `Retry-After`, requêtes conditionnelles `If-None-Match` / `If-Modified-Since` (304), lecture et respect de `robots.txt`, détection des sources bloquées (`blocked`), plafond de taille de réponse.
+- Stratégies de collecte : `feed` (RSS/Atom/JSON Feed via `feed-rs`, filtrage par préfixe d'URL et mots-clés), `github_releases` (API REST avec regroupement des patchs et pré-versions), `html_list` (sélecteurs CSS validés dès `sources validate`, parsing de dates flexible), `sitemap` (parsing `<urlset>`, filtrage par préfixe, pagination `max_new_per_run`, extraction des métadonnées HTML).
+- Normalisation, déduplication multi-niveaux (identifiant externe, URL canonique, empreinte de contenu, signalement des titres très proches sans fusion), versionnage sur changement d'empreinte, classification par règles avec preuves (`classify --explain`), score v1 versionné et `rescore`.
+- Commande `crawl` (`--source`, `--all`, `--dry-run`, `--report`), isolation transactionnelle par source, statut de run (`ok` / `partial` / `failed`), alerte et passage en `degraded` quand une source `html_list` ou `sitemap` tombe à 0 entrée alors qu'elle en renvoyait précédemment.
+- Affichage de l'état de collecte dans `sources list`.
+- Fixtures enregistrées pour les 6 sources (Simon Willison, OpenAI Developers Codex, GitHub releases Claude Code et Codex, Anthropic Engineering, Claude Changelog) et suite de tests wiremock + intégration.
+
+**Limites restantes**
+- Les fixtures HTML d'Anthropic Engineering et Claude Changelog valident les sélecteurs configurés hors-ligne ; une revue manuelle sur une semaine de collecte réelle reste à faire une fois le pipeline planifié actif en M4.
+- Pas encore de génération de site statique (M3).
+
