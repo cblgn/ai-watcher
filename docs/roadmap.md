@@ -247,6 +247,11 @@ export idempotent.
 - **Séparer les articles (blogs / news) des releases d'outils (prioritaire)** : ne plus mélanger les billets d'ingénierie / news (`post`, `discussion`) avec les releases et changelogs d'outils (`release`, `release_patch`, `changelog_entry`) dans le flux principal ; créer une vue/section dédiée aux releases & changelogs (`/releases/`) et garder l'accueil / `/articles/` centré sur les articles.
 - **Tri par score (prioritaire)** : proposer un tri par score décroissant (ex. top articles récents sur l'accueil + onglet statique `Par score` / `Par date` sur `/articles/`) pour coller à l'objectif « 10 min par jour » (`docs/architecture.md`, C14).
 - **Élargir la veille aux fournisseurs européens et chinois (prioritaire)** : ajouter un lot de sources vérifiées (`robots.txt`, flux ou releases) dans `config/sources.toml` et enrichir `config/topics.toml` — Europe (Mistral AI / Mistral Vibe, Hugging Face) et Chine (Qwen / Qwen Code, DeepSeek, Moonshot / Kimi, Zhipu / GLM).
+- **Plateformes communautaires & praticiens de référence** :
+  - Activer **Hacker News** (`hn_algolia`, déjà implémenté) et ajouter **Lobste.rs** (`feed` sur tag `ai`).
+  - Ajouter **Dev.to** (`community`, ciblé par tags `mcp`/`claudecode`/`aiagents` avec filtre top hebdo pour limiter le bruit).
+  - Explorer **Reddit** (`r/ClaudeAI`, `r/LocalLLaMA`, `r/codex`…) via OAuth + `top/week` si les conditions d'API le permettent.
+  - Ajouter **Matt Pocock** (`aihero.dev` / blog / dépôts GitHub agents & skills) et autres praticiens de référence (ex. Latent Space, Pragmatic Engineer).
 - **Veille de projets GitHub actifs / en vogue (prioritaire)** :
   - Stratégie `github_search` via l'API REST officielle (`api.github.com/search/repositories`) configurable en TOML (`query` sur les thèmes agents/skills/MCP, `min_stars`, `pushed_within_days`, `max_results`, étiqueté `community` / catégorie `project`).
   - Suivi de dépôts curatés (ex. `floorplan`, `superpowers` et autres dépôts d'agents/skills) avec une vue dédiée (`/projets/`).
