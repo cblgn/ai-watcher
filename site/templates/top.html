@@ -4,10 +4,11 @@
 
 {% block content %}
 <h1>{{ section.title }}</h1>
-<div class="sort-tabs" role="navigation" aria-label="Tri des articles">
-  <a class="sort-tab is-active" href="{{ get_url(path='top/') }}">Par score</a>
+<p class="page-intro">Top 60 des articles classés par score décroissant (hors releases et projets GitHub).</p>
+<nav class="sort-tabs" aria-label="Tri des articles">
+  <a class="sort-tab is-active" aria-current="page" href="{{ get_url(path='top/') }}">Par score</a>
   <a class="sort-tab" href="{{ get_url(path='articles/') }}">Par date</a>
-</div>
+</nav>
 {% if section.extra.items %}
   <ul class="card-list">
     {% for item in section.extra.items %}

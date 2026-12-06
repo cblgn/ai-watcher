@@ -1,10 +1,12 @@
 <li class="article-card{% if page.extra.is_community %} is-community{% endif %}">
-  <div class="card-header">
-    <h2 class="card-title"><a href="{{ page.permalink }}">{{ page.title }}</a></h2>
-    <span class="badge badge-score" title="{{ page.extra.score_details }}">Score {{ page.extra.score }}/100</span>
-  </div>
-  <div class="card-meta">
-    <span>{{ page.extra.primary_source_name }}</span>
+  <div class="card-source-row">
+    <span class="source-avatar" aria-hidden="true">{{ page.extra.primary_source_name | truncate(length=1, end="") }}</span>
+    <span class="source-name">{{ page.extra.primary_source_name }}</span>
+    {% if page.extra.published_at %}
+      <span>· {{ page.extra.published_at | truncate(length=10, end="") }}</span>
+    {% else %}
+      <span>· {{ page.extra.first_seen_at | truncate(length=10, end="") }}</span>
+    {% endif %}
     {% if page.extra.trust_level == "primary" %}
       <span class="badge badge-primary">Source primaire</span>
     {% elif page.extra.trust_level == "secondary" %}
@@ -12,20 +14,20 @@
     {% else %}
       <span class="badge badge-community">Signal communautaire</span>
     {% endif %}
-    {% if page.extra.published_at %}
-      <span>Publié : {{ page.extra.published_at | truncate(length=10, end="") }}</span>
-    {% endif %}
-    <span>Collecté : {{ page.extra.first_seen_at | truncate(length=10, end="") }}</span>
-    <a href="{{ page.extra.original_url }}" rel="noopener noreferrer">Article original ↗</a>
   </div>
+  <h2 class="card-title"><a href="{{ page.permalink }}">{{ page.title }}</a></h2>
   {% if page.extra.excerpt %}
     <p class="excerpt">{{ page.extra.excerpt }}</p>
   {% endif %}
   {% if page.extra.topic_labels %}
     <div class="topic-list">
       {% for t in page.extra.topic_labels %}
-        <a class="topic-pill" href="{{ get_taxonomy_url(kind='topics', name=t.id) }}">{{ t.label_fr }}</a>
+        <a class="topic-pill" href="{{ get_taxonomy_url(kind='topics', name=t.id) }}">#{{ t.label_fr }}</a>
       {% endfor %}
     </div>
   {% endif %}
+  <div class="card-footer">
+    <span class="badge badge-score" title="{{ page.extra.score_details }}">Score {{ page.extra.score }}/100</span>
+    <a href="{{ page.extra.original_url }}" rel="noopener noreferrer">Source originale ↗</a>
+  </div>
 </li>

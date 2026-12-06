@@ -9,10 +9,10 @@
   {% endif %}
 </p>
 
-<div class="sort-tabs" role="navigation" aria-label="Tri des articles">
-  <a class="sort-tab is-active" href="{{ get_url(path='top/') }}">Par score</a>
+<nav class="sort-tabs" aria-label="Tri des articles">
+  <a class="sort-tab is-active" aria-current="page" href="{{ get_url(path='top/') }}">Par score</a>
   <a class="sort-tab" href="{{ get_url(path='articles/') }}">Par date</a>
-</div>
+</nav>
 
 {% set top_section = get_section(path="top/_index.md") %}
 {% if top_section.extra.items %}

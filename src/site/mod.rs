@@ -87,7 +87,7 @@ struct LlmQualificationMeta {
     suggested_topics: Vec<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 struct TopicBadge {
     id: String,
     label_fr: String,
@@ -1072,16 +1072,7 @@ fn build_top_by_score(
                 first_seen_at: a.extra.first_seen_at.clone(),
                 original_url: a.extra.original_url.clone(),
                 excerpt: a.extra.excerpt.clone(),
-                topic_labels: a
-                    .extra
-                    .topic_labels
-                    .iter()
-                    .map(|t| TopicBadge {
-                        id: t.id.clone(),
-                        label_fr: t.label_fr.clone(),
-                        kind: t.kind.clone(),
-                    })
-                    .collect(),
+                topic_labels: a.extra.topic_labels.clone(),
             }
         })
         .collect();
