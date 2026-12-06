@@ -9,6 +9,7 @@
   --accent: #3b49df;
   --accent-hover: #2f3ab2;
   --accent-solid: #3b49df;
+  --accent-solid-hover: #2f3ab2;
   --accent-bg: rgba(59, 73, 223, 0.09);
   --ok: #157347;
   --ok-bg: #e7f6ed;
@@ -35,6 +36,7 @@
     --accent: #8b98ff;
     --accent-hover: #a5b0ff;
     --accent-solid: #3b49df;
+    --accent-solid-hover: #2f3ab2;
     --accent-bg: rgba(139, 152, 255, 0.14);
     --ok: #4ade80;
     --ok-bg: #122d1e;
@@ -70,7 +72,7 @@ a:hover, a:focus { color: var(--accent-hover); text-decoration: underline; }
   color: #fff;
   border-radius: var(--radius);
 }
-.skip-link:focus { left: 0.75rem; top: 0.75rem; z-index: 100; }
+.skip-link:focus { left: 0.75rem; top: 0.75rem; z-index: 100; color: #ffffff; text-decoration: none; }
 
 /* Barre supérieure sticky inspirée de dev.to (épurée) */
 header.site-header {
@@ -246,7 +248,7 @@ nav.sort-tabs {
   font-weight: 700;
 }
 .sort-tab.is-active:hover, .sort-tab.is-active:focus {
-  background: var(--accent-hover);
+  background: var(--accent-solid-hover);
   color: #ffffff;
 }
 
@@ -506,6 +508,7 @@ footer.site-footer {
 
 @media (max-width: 640px) {
   .brand-title { display: none; }
+  table.status-table { border: none; background: transparent; }
   table.status-table, table.status-table thead, table.status-table tbody,
   table.status-table tr, table.status-table td { display: block; }
   table.status-table thead { display: none; }

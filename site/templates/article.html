@@ -84,7 +84,7 @@
     <h2>Thèmes</h2>
     <div class="topic-list">
       {% for t in page.extra.topic_labels %}
-        <a class="topic-pill" href="{{ get_taxonomy_url(kind='topics', name=t.id) }}">{{ t.label_fr }}</a>
+        <a class="topic-pill" href="{{ get_taxonomy_url(kind='topics', name=t.id) }}">#{{ t.label_fr }}</a>
       {% endfor %}
     </div>
   {% endif %}
