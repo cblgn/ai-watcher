@@ -3,7 +3,7 @@
 {% block content %}
 <h1>{{ section.title }}</h1>
 <p class="muted">
-  {{ section.extra.article_count }} article(s) suivis · {{ section.extra.source_count }} source(s) actives
+  {{ section.extra.article_count }} article(s) · <a href="{{ get_url(path='releases/') }}">{{ section.extra.release_count }} release(s) d'outils</a> · {{ section.extra.source_count }} source(s) actives
   {% if section.extra.last_run_at %}
     · Dernière collecte : {{ section.extra.last_run_at }} ({{ section.extra.last_run_status }})
   {% endif %}

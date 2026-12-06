@@ -119,6 +119,7 @@ struct SectionFrontMatter<E: Serialize> {
 #[derive(Debug, Serialize)]
 struct HomeExtra {
     article_count: usize,
+    release_count: usize,
     source_count: usize,
     last_run_at: Option<String>,
     last_run_status: Option<String>,
@@ -154,6 +155,14 @@ struct SourceStatusMeta {
     article_count: i64,
 }
 
+/// Indique si une nature de contenu relève des releases / changelogs d'outils.
+fn is_release_kind(content_kind: &str) -> bool {
+    matches!(
+        content_kind,
+        "release" | "release_patch" | "changelog_entry"
+    )
+}
+
 /// Génère tout le contenu Zola dans `output_dir` (ex. `site/content`), en incluant
 /// les contenus éditoriaux éventuels depuis `editorial/`.
 pub fn build(conn: &Connection, output_dir: &Path) -> Result<BuildReport, SiteError> {
@@ -167,24 +176,36 @@ pub fn build_with_editorial(
     editorial_dir: &Path,
 ) -> Result<BuildReport, SiteError> {
     let articles_dir = output_dir.join("articles");
-    if articles_dir.exists() {
-        fs::remove_dir_all(&articles_dir).map_err(|source| SiteError::Io {
-            path: articles_dir.clone(),
+    let releases_dir = output_dir.join("releases");
+    for dir in [&articles_dir, &releases_dir] {
+        if dir.exists() {
+            fs::remove_dir_all(dir).map_err(|source| SiteError::Io {
+                path: dir.clone(),
+                source,
+            })?;
+        }
+        fs::create_dir_all(dir).map_err(|source| SiteError::Io {
+            path: dir.clone(),
             source,
         })?;
     }
-    fs::create_dir_all(&articles_dir).map_err(|source| SiteError::Io {
-        path: articles_dir.clone(),
-        source,
-    })?;
 
     let mut report = BuildReport::default();
 
     let articles = load_articles(conn)?;
     let mut transparent_dirs = BTreeSet::new();
+    let mut post_count = 0usize;
+    let mut release_count = 0usize;
     for article in &articles {
+        let base_section = if is_release_kind(&article.extra.content_kind) {
+            release_count += 1;
+            &releases_dir
+        } else {
+            post_count += 1;
+            &articles_dir
+        };
         let (year, month) = year_month(&article.date);
-        let year_dir = articles_dir.join(year);
+        let year_dir = base_section.join(year);
         let dir = year_dir.join(month);
         fs::create_dir_all(&dir).map_err(|source| SiteError::Io {
             path: dir.clone(),
@@ -218,7 +239,8 @@ pub fn build_with_editorial(
         template: Some("index.html"),
         page_template: None,
         extra: HomeExtra {
-            article_count: report.articles,
+            article_count: post_count,
+            release_count,
             source_count: sources.iter().filter(|s| s.enabled).count(),
             last_run_at: last_run_at.clone(),
             last_run_status: last_run_status.clone(),
@@ -227,9 +249,9 @@ pub fn build_with_editorial(
     write_file(&output_dir.join("_index.md"), &render_front_matter(&home)?)?;
     report.files_written += 1;
 
-    // Section articles
+    // Section articles (blogs, news, discussions)
     let articles_index = SectionFrontMatter {
-        title: "Flux de veille".into(),
+        title: "Articles et veille".into(),
         sort_by: Some("date"),
         paginate_by: Some(30),
         template: Some("articles.html"),
@@ -239,6 +261,21 @@ pub fn build_with_editorial(
     write_file(
         &articles_dir.join("_index.md"),
         &render_front_matter(&articles_index)?,
+    )?;
+    report.files_written += 1;
+
+    // Section releases & changelogs d'outils (séparée du flux articles)
+    let releases_index = SectionFrontMatter {
+        title: "Releases et changelogs d'outils".into(),
+        sort_by: Some("date"),
+        paginate_by: Some(30),
+        template: Some("releases.html"),
+        page_template: Some("article.html"),
+        extra: EmptyExtra {},
+    };
+    write_file(
+        &releases_dir.join("_index.md"),
+        &render_front_matter(&releases_index)?,
     )?;
     report.files_written += 1;
 

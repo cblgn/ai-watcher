@@ -351,3 +351,37 @@ fn collect_relative_files(root: &Path, dir: &Path) -> std::collections::BTreeMap
     }
     map
 }
+
+#[test]
+fn releases_and_changelogs_are_separated_from_articles_feed() {
+    let (conn, _) = seeded_db();
+    let base = Url::parse("https://github.com/").unwrap();
+    let rel = RawItem {
+        url: "https://github.com/openai/codex/releases/tag/v1.0.0".into(),
+        external_id: Some("rel-100".into()),
+        title: "codex v1.0.0".into(),
+        kind: ContentKind::Release,
+        published_at: Some("2026-12-03T10:00:00Z".into()),
+        updated_at: None,
+        text: "Stable release.".into(),
+        author: None,
+    };
+    let item = normalize::normalize_item(&rel, &base).unwrap();
+    let w = articles::upsert_item(&conn, "github-codex-releases", &item, NOW).unwrap();
+    score::rescore_article(&conn, &w.article_id).unwrap();
+
+    let tmp = tempfile::tempdir().unwrap();
+    site::build(&conn, tmp.path()).unwrap();
+
+    let rel_id = w.article_id;
+    assert!(
+        tmp.path()
+            .join(format!("releases/2026/12/{rel_id}.md"))
+            .is_file()
+    );
+    assert!(
+        !tmp.path()
+            .join(format!("articles/2026/12/{rel_id}.md"))
+            .exists()
+    );
+}
