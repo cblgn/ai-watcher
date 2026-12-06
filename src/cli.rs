@@ -68,6 +68,12 @@ pub enum Command {
     },
     /// Recalcule tous les scores (après un changement de pondération).
     Rescore,
+    /// Génère le contenu Zola dans `site/content/`.
+    Build {
+        /// Répertoire cible du contenu généré.
+        #[arg(long, default_value = "site/content")]
+        output: PathBuf,
+    },
     /// Indicateurs de la base.
     Stats,
 }
@@ -218,6 +224,20 @@ pub fn run(cli: Cli) -> Result<ExitCode> {
             println!(
                 "{count} score(s) recalculé(s) (barème v{}).",
                 score::SCORING_VERSION
+            );
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Build { output } => {
+            let config = load_valid_config(&cli.config_dir)?;
+            let conn = open_synced(&db_path(&cli.db, &config), &config)?;
+            let report = observatory::site::build(&conn, &output)
+                .with_context(|| format!("génération dans {}", output.display()))?;
+            println!(
+                "Contenu généré dans {} : {} article(s), {} source(s), {} fichier(s).",
+                output.display(),
+                report.articles,
+                report.sources,
+                report.files_written
             );
             Ok(ExitCode::SUCCESS)
         }

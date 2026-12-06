@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ config.title }}{% endblock title %}
+
+{% block content %}
+<h1>{{ section.title }}</h1>
+<p class="muted">
+  {% if section.extra.last_run_at %}
+    Dernière collecte globale : {{ section.extra.last_run_at }} ({{ section.extra.last_run_status }})
+  {% else %}
+    Aucune collecte enregistrée.
+  {% endif %}
+</p>
+
+<table class="status-table">
+  <thead>
+    <tr>
+      <th>Source</th>
+      <th>Confiance</th>
+      <th>Stratégie</th>
+      <th>État</th>
+      <th>Dernière réussite</th>
+      <th>Articles</th>
+      <th>Erreurs / Limites</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in section.extra.sources %}
+      <tr>
+        <td>
+          <a href="{{ s.url }}" rel="noopener noreferrer"><strong>{{ s.name }}</strong></a><br>
+          <span class="muted"><code>{{ s.id }}</code> · {{ s.update_frequency }}</span>
+        </td>
+        <td>
+          {% if s.trust_level == "primary" %}
+            <span class="badge badge-primary">Primaire</span>
+          {% elif s.trust_level == "secondary" %}
+            <span class="badge badge-secondary">Secondaire</span>
+          {% else %}
+            <span class="badge badge-community">Signal communautaire</span>
+          {% endif %}
+        </td>
+        <td><code>{{ s.strategy }}</code></td>
+        <td>
+          <span class="badge badge-{{ s.status }}">{{ s.status }}</span>
+          {% if s.consecutive_failures > 0 %}
+            <br><span class="muted">{{ s.consecutive_failures }} échec(s)</span>
+          {% endif %}
+        </td>
+        <td>{{ s.last_success_at | default(value="—") }}</td>
+        <td>{{ s.article_count }}</td>
+        <td>
+          {% if s.last_error %}
+            <div><strong>Erreur :</strong> {{ s.last_error }}</div>
+          {% endif %}
+          {% if s.limits %}
+            <div class="muted">{{ s.limits }}</div>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock content %}

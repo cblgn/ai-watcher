@@ -5,10 +5,12 @@
 //! - [`config`] : chargement et validation des fichiers TOML ;
 //! - [`collect`] : client HTTP, robots.txt, extraction par stratégie ;
 //! - [`pipeline`] : enchaînement des traitements (collecte…) ;
+//! - [`site`] : génération du contenu Zola ;
 //! - [`store`] : SQLite (migrations, synchronisation de la config, export/import JSONL).
 
 pub mod collect;
 pub mod config;
 pub mod domain;
 pub mod pipeline;
+pub mod site;
 pub mod store;
