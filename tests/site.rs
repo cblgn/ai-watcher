@@ -82,12 +82,12 @@ fn seeded_db() -> (Connection, Config) {
 
 #[test]
 fn build_generates_deterministic_front_matter_snapshot_and_bounded_excerpts() {
-    let (conn, _) = seeded_db();
+    let (conn, config) = seeded_db();
     let tmp = tempfile::tempdir().unwrap();
     let report = site::build(&conn, tmp.path()).unwrap();
 
     assert_eq!(report.articles, 2);
-    assert_eq!(report.sources, 7);
+    assert_eq!(report.sources, config.sources.len());
 
     let primary_id =
         normalize::article_id("https://www.anthropic.com/engineering/building-effective-agents");

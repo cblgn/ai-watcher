@@ -75,10 +75,12 @@ fn migrate_export_import_and_stats() {
     let stats = observatory(&["--db", restored, "stats"]);
     assert!(stats.status.success());
     let text = stdout(&stats);
-    assert!(
-        text.contains("Sources : 6 active(s), 0 retirée(s)"),
-        "{text}"
-    );
+    let config =
+        observatory::config::Config::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("config"))
+            .expect("configuration du dépôt");
+    let expected_active = config.sources.iter().filter(|s| s.enabled).count();
+    let expected_line = format!("Sources : {expected_active} active(s), 0 retirée(s)");
+    assert!(text.contains(&expected_line), "{text}");
     assert!(text.contains("Dernière collecte : aucune"), "{text}");
 }
 

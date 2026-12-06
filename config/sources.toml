@@ -117,3 +117,90 @@ title = "h2"
 link = "h2 a[href]"
 date = "span[class*='postDate']"
 date_format = "%b %d, %Y"
+
+[[sources]]
+id = "huggingface-blog"
+name = "Hugging Face Blog"
+url = "https://huggingface.co/blog"
+type = "blog"
+category = "engineering_blog"
+trust_level = "primary"
+priority = 1
+enabled = true
+topics = ["huggingface"]
+update_frequency = "1d"
+limits = "Flux généraliste filtré par mots-clés agentiques et modèles open-weight pour rester centré sur l'ingénierie agentique."
+[sources.collection]
+strategy = "feed"
+url = "https://huggingface.co/blog/feed.xml"
+keywords = ["agent", "mcp", "coding", "mistral", "qwen", "deepseek", "open-weight"]
+
+[[sources]]
+id = "qwen-blog"
+name = "Qwen Blog"
+url = "https://qwenlm.github.io/blog/"
+type = "blog"
+category = "official"
+trust_level = "primary"
+priority = 1
+enabled = true
+topics = ["qwen"]
+update_frequency = "1d"
+limits = "Flux officiel de l'équipe Qwen (Alibaba Cloud) couvrant les modèles et outils Qwen / Qwen Code."
+[sources.collection]
+strategy = "feed"
+url = "https://qwenlm.github.io/blog/index.xml"
+
+[[sources]]
+id = "github-mistral-vibe-releases"
+name = "Mistral Vibe — releases GitHub"
+url = "https://github.com/mistralai/mistral-vibe/releases"
+type = "github_releases"
+category = "official"
+trust_level = "primary"
+priority = 2
+enabled = true
+topics = ["mistral"]
+update_frequency = "1d"
+limits = "Agent CLI officiel de Mistral AI. Les pré-versions sont filtrées et les correctifs regroupés. API REST (60 requêtes/h sans jeton)."
+[sources.collection]
+strategy = "github_releases"
+repo = "mistralai/mistral-vibe"
+group_patch_releases = true
+include_prereleases = false
+
+[[sources]]
+id = "github-qwen-code-releases"
+name = "Qwen Code — releases GitHub"
+url = "https://github.com/QwenLM/qwen-code/releases"
+type = "github_releases"
+category = "official"
+trust_level = "primary"
+priority = 2
+enabled = true
+topics = ["qwen"]
+update_frequency = "1d"
+limits = "Agent CLI officiel Qwen Code. Les pré-versions sont filtrées et les correctifs regroupés. API REST (60 requêtes/h sans jeton)."
+[sources.collection]
+strategy = "github_releases"
+repo = "QwenLM/qwen-code"
+group_patch_releases = true
+include_prereleases = false
+
+[[sources]]
+id = "github-smolagents-releases"
+name = "Hugging Face smolagents — releases GitHub"
+url = "https://github.com/huggingface/smolagents/releases"
+type = "github_releases"
+category = "official"
+trust_level = "primary"
+priority = 2
+enabled = true
+topics = ["huggingface"]
+update_frequency = "1d"
+limits = "Bibliothèque d'agents de code de Hugging Face. Les pré-versions sont filtrées et les correctifs regroupés. API REST (60 requêtes/h sans jeton)."
+[sources.collection]
+strategy = "github_releases"
+repo = "huggingface/smolagents"
+group_patch_releases = true
+include_prereleases = false
