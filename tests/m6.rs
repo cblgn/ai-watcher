@@ -176,3 +176,37 @@ fn hn_algolia_extract_works_through_collect_dispatch() {
     assert_eq!(items[0].kind, ContentKind::Discussion);
     assert_eq!(items[0].external_id.as_deref(), Some("99"));
 }
+
+#[test]
+fn github_search_extract_works_through_collect_dispatch() {
+    let source = SourceConfig {
+        id: "github-skills".into(),
+        name: "GitHub Skills".into(),
+        url: "https://github.com/topics/agent-skills".into(),
+        kind: SourceKind::GithubSearch,
+        category: SourceCategory::Project,
+        trust_level: TrustLevel::Community,
+        priority: 2,
+        enabled: true,
+        topics: vec!["skills".into()],
+        update_frequency: "1d".into(),
+        limits: Some("API GitHub Search Repositories.".into()),
+        collection: CollectionStrategy::GithubSearch {
+            query: "topic:agent-skills".into(),
+            min_stars: 50,
+            max_results: 10,
+        },
+    };
+    let page = FetchedPage {
+        status: 200,
+        final_url: Url::parse("https://api.github.com/search/repositories").unwrap(),
+        content_type: Some("application/json".into()),
+        body: br#"{"items":[{"id":777,"full_name":"helderberto/agent-skills","html_url":"https://github.com/helderberto/agent-skills","description":"Battle-tested skills","stargazers_count":120,"language":"Markdown","topics":["agent-skills"],"pushed_at":"2026-12-05T09:00:00Z","archived":false,"owner":{"login":"helderberto"}}]}"#.to_vec(),
+        validators: Default::default(),
+    };
+    let items = observatory::collect::extract(&source, &page).unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0].kind, ContentKind::Project);
+    assert_eq!(items[0].title, "helderberto/agent-skills");
+    assert_eq!(items[0].external_id.as_deref(), Some("777"));
+}

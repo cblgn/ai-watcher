@@ -406,3 +406,39 @@ fn top_section_sorts_articles_by_descending_score() {
         "l'article le mieux scoré doit apparaître avant l'article plus récent moins scoré"
     );
 }
+
+#[test]
+fn projects_are_routed_to_projets_and_excluded_from_articles_and_top() {
+    let (conn, _) = seeded_db();
+    let base = Url::parse("https://github.com/").unwrap();
+    let proj = RawItem {
+        url: "https://github.com/helderberto/agent-skills".into(),
+        external_id: Some("repo-777".into()),
+        title: "helderberto/agent-skills".into(),
+        kind: ContentKind::Project,
+        published_at: Some("2026-12-03T10:00:00Z".into()),
+        updated_at: None,
+        text: "Battle-tested skills (120 ★ · Markdown)".into(),
+        author: Some("helderberto".into()),
+    };
+    let item = normalize::normalize_item(&proj, &base).unwrap();
+    let w = articles::upsert_item(&conn, "github-trending-agent-skills", &item, NOW).unwrap();
+    score::rescore_article(&conn, &w.article_id).unwrap();
+
+    let tmp = tempfile::tempdir().unwrap();
+    site::build(&conn, tmp.path()).unwrap();
+
+    let proj_id = w.article_id;
+    assert!(
+        tmp.path()
+            .join(format!("projets/2026/12/{proj_id}.md"))
+            .is_file()
+    );
+    assert!(
+        !tmp.path()
+            .join(format!("articles/2026/12/{proj_id}.md"))
+            .exists()
+    );
+    let top_md = std::fs::read_to_string(tmp.path().join("top/_index.md")).unwrap();
+    assert!(!top_md.contains("helderberto/agent-skills"));
+}

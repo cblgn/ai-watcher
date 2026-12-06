@@ -43,6 +43,7 @@ str_enum! {
         RssAtom => "rss_atom",
         GithubReleases => "github_releases",
         GithubChangelog => "github_changelog",
+        GithubSearch => "github_search",
         Blog => "blog",
         ChangelogHtml => "changelog_html",
         SpecializedSite => "specialized_site",
@@ -79,6 +80,7 @@ str_enum! {
         ChangelogEntry => "changelog_entry",
         Discussion => "discussion",
         Doc => "doc",
+        Project => "project",
     }
 }
 

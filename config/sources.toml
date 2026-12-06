@@ -1,14 +1,14 @@
 # Sources de veille. Ajouter une source utilisant une stratégie existante ne demande
 # aucune modification du code (ADR-0005). Vérifier avec `observatory sources validate`.
 #
-# type        : rss_atom | github_releases | github_changelog | blog | changelog_html | specialized_site | community
+# type        : rss_atom | github_releases | github_changelog | github_search | blog | changelog_html | specialized_site | community
 # category    : official | engineering_blog | practitioner | media | community | project
 # trust_level : primary (officiel / auteur direct) | secondary (analyse, média) | community (signal, jamais un fait)
 # priority    : 1 (haute) à 3 (basse)
 # update_frequency : nombre + unité m | h | d | w (ex. "6h", "1d")
 # topics      : thèmes attribués à tous les articles de la source ; liste vide pour une
 #               source généraliste (seules les règles de topics.toml s'appliquent)
-# [sources.collection] strategy : feed | github_releases | sitemap | html_list | hn_algolia
+# [sources.collection] strategy : feed | github_releases | sitemap | html_list | hn_algolia | github_search
 
 [[sources]]
 id = "simon-willison"
@@ -303,3 +303,75 @@ limits = "Newsletter d'ingénierie logicielle généraliste filtrée par mots-cl
 strategy = "feed"
 url = "https://newsletter.pragmaticengineer.com/feed"
 keywords = ["coding agent", "ai agent", "claude", "codex", "cursor ide", "copilot", "model context protocol", "ai coding", "agentic"]
+
+[[sources]]
+id = "github-trending-agent-skills"
+name = "GitHub — dépôts actifs agent-skills"
+url = "https://github.com/topics/agent-skills"
+type = "github_search"
+category = "project"
+trust_level = "community"
+priority = 2
+enabled = true
+topics = ["skills"]
+update_frequency = "1d"
+limits = "Recherche GitHub API REST sur le topic agent-skills (>= 50 étoiles, trié par activité récente). Quota : 30 req/min authentifié, 10 req/min anonyme."
+[sources.collection]
+strategy = "github_search"
+query = "topic:agent-skills"
+min_stars = 50
+max_results = 20
+
+[[sources]]
+id = "github-trending-mcp-servers"
+name = "GitHub — dépôts actifs mcp-server"
+url = "https://github.com/topics/mcp-server"
+type = "github_search"
+category = "project"
+trust_level = "community"
+priority = 2
+enabled = true
+topics = ["mcp"]
+update_frequency = "1d"
+limits = "Recherche GitHub API REST sur le topic mcp-server (>= 100 étoiles, trié par activité récente). Quota : 30 req/min authentifié, 10 req/min anonyme."
+[sources.collection]
+strategy = "github_search"
+query = "topic:mcp-server"
+min_stars = 100
+max_results = 20
+
+[[sources]]
+id = "github-helderberto-agent-skills"
+name = "helderberto/agent-skills — releases GitHub"
+url = "https://github.com/helderberto/agent-skills/releases"
+type = "github_releases"
+category = "project"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = ["skills"]
+update_frequency = "1d"
+limits = "Catalogue curaté de skills d'ingénierie logicielle pour agents de code. Pré-versions filtrées, correctifs regroupés."
+[sources.collection]
+strategy = "github_releases"
+repo = "helderberto/agent-skills"
+group_patch_releases = true
+include_prereleases = false
+
+[[sources]]
+id = "github-obra-superpowers"
+name = "obra/superpowers — releases GitHub"
+url = "https://github.com/obra/superpowers/releases"
+type = "github_releases"
+category = "project"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = ["skills"]
+update_frequency = "1d"
+limits = "Framework de skills et méthodologie agentique (obra/superpowers). Pré-versions filtrées, correctifs regroupés."
+[sources.collection]
+strategy = "github_releases"
+repo = "obra/superpowers"
+group_patch_releases = true
+include_prereleases = false

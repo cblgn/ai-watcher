@@ -5,7 +5,7 @@
 //! | Confiance de la source principale | primary 30, secondary 20, community 8 |
 //! | Priorité de la source (1 à 3) | 15, 10, 5 |
 //! | Thèmes cœur attribués | 10 par thème, plafonné à 30 |
-//! | Nature du contenu | post 15, release 12, changelog 10, doc 8, discussion 5, correctif 3 |
+//! | Nature du contenu | post 15, release 12, changelog 10, project 10, doc 8, discussion 5, correctif 3 |
 //! | Confirmation par d'autres sources | 5 par source supplémentaire, plafonné à 10 |
 //!
 //! Popularité et réactions sont exclues. La récence sert au tri, pas au score.
@@ -68,7 +68,7 @@ pub fn compute(inputs: &ScoreInputs<'_>) -> ScoreDetails {
         kind: match inputs.content_kind {
             "post" => 15,
             "release" => 12,
-            "changelog_entry" => 10,
+            "changelog_entry" | "project" => 10,
             "doc" => 8,
             "discussion" => 5,
             _ => 3,
