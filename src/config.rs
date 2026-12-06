@@ -39,6 +39,53 @@ pub struct Settings {
     pub http: HttpSettings,
     pub storage: StorageSettings,
     pub retention: RetentionSettings,
+    #[serde(default)]
+    pub llm: LlmSettings,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LlmSettings {
+    #[serde(default = "default_llm_provider")]
+    pub provider: String,
+    #[serde(default)]
+    pub model: String,
+    #[serde(default)]
+    pub base_url: Option<String>,
+    #[serde(default)]
+    pub api_key_env: Option<String>,
+    #[serde(default = "default_max_articles_per_run")]
+    pub max_articles_per_run: usize,
+    #[serde(default = "default_max_tokens_per_run")]
+    pub max_tokens_per_run: u64,
+    #[serde(default)]
+    pub enable_score_v2: bool,
+}
+
+impl Default for LlmSettings {
+    fn default() -> Self {
+        Self {
+            provider: default_llm_provider(),
+            model: String::new(),
+            base_url: None,
+            api_key_env: None,
+            max_articles_per_run: default_max_articles_per_run(),
+            max_tokens_per_run: default_max_tokens_per_run(),
+            enable_score_v2: false,
+        }
+    }
+}
+
+fn default_llm_provider() -> String {
+    "none".to_owned()
+}
+
+fn default_max_articles_per_run() -> usize {
+    10
+}
+
+fn default_max_tokens_per_run() -> u64 {
+    20_000
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -316,6 +363,28 @@ fn validate_settings(settings: &Settings, issues: &mut Issues) {
             "settings.retention.source_runs_days",
             "doit être supérieur à 0",
         );
+    }
+    let llm = &settings.llm;
+    if !matches!(
+        llm.provider.as_str(),
+        "none" | "openai_compatible" | "anthropic"
+    ) {
+        issues.error(
+            "settings.llm.provider",
+            format!(
+                "fournisseur inconnu « {} » (attendu : none, openai_compatible, anthropic)",
+                llm.provider
+            ),
+        );
+    }
+    if llm.provider != "none" && llm.model.trim().is_empty() {
+        issues.error(
+            "settings.llm.model",
+            "doit être renseigné quand provider != none",
+        );
+    }
+    if let Some(url) = &llm.base_url {
+        check_http_url(url, "settings.llm.base_url", issues);
     }
 }
 

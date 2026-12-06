@@ -55,6 +55,24 @@
     </p>
   {% endif %}
 
+  {% if page.extra.llm_qualification %}
+    <section class="notice" aria-label="Interprétation automatique">
+      <h2>Résumé et qualification</h2>
+      <p class="muted">
+        <strong>Interprétation automatique</strong> — modèle <code>{{ page.extra.llm_qualification.model }}</code> ({{ page.extra.llm_qualification.provider }}), le {{ page.extra.llm_qualification.created_at }}.
+      </p>
+      <p>{{ page.extra.llm_qualification.summary_fr }}</p>
+      <p class="muted">Nature détectée : <code>{{ page.extra.llm_qualification.content_nature }}</code></p>
+      {% if page.extra.llm_qualification.key_claims %}
+        <ul>
+          {% for claim in page.extra.llm_qualification.key_claims %}
+            <li>{{ claim }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+  {% endif %}
+
   {% if page.extra.excerpt %}
     <h2>Extrait (source originale)</h2>
     <p class="excerpt">{{ page.extra.excerpt }}</p>
