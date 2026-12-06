@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ config.title }}{% endblock title %}
+
+{% block content %}
+<h1>{{ section.title }}</h1>
+{% if paginator and paginator.pages %}
+  <ul class="card-list">
+    {% for page in paginator.pages %}
+      <li class="article-card">
+        <h2 class="card-title"><a href="{{ page.permalink }}">{{ page.title }}</a></h2>
+        <div class="card-meta">
+          <span>Période : {{ page.extra.period_start | truncate(length=10, end="") }} → {{ page.extra.period_end | truncate(length=10, end="") }}</span>
+          <span class="badge">{{ page.extra.generator }}</span>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+  <nav class="pagination" aria-label="Pagination">
+    <span>{% if paginator.previous %}<a href="{{ paginator.previous }}">← Plus récents</a>{% endif %}</span>
+    <span class="muted">Page {{ paginator.current_index }} / {{ paginator.number_pagers }}</span>
+    <span>{% if paginator.next %}<a href="{{ paginator.next }}">Plus anciens →</a>{% endif %}</span>
+  </nav>
+{% else %}
+  <p class="notice">Aucun briefing hebdomadaire généré pour le moment.</p>
+{% endif %}
+{% endblock content %}
