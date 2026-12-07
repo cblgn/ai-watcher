@@ -375,3 +375,39 @@ strategy = "github_releases"
 repo = "obra/superpowers"
 group_patch_releases = true
 include_prereleases = false
+
+[[sources]]
+id = "tinyfish-blog"
+name = "TinyFish Blog"
+url = "https://www.tinyfish.ai/blog"
+type = "blog"
+category = "official"
+trust_level = "primary"
+priority = 2
+enabled = true
+topics = ["coding-agents"]
+update_frequency = "1d"
+limits = "Pas de flux RSS (404). Extraction HTML de la page de liste (Next.js, classes Tailwind) : fragile en cas de refonte. Pas de balise time ni de date uniforme (formats différents pour l'article mis en avant), donc pas de date de publication extraite."
+[sources.collection]
+strategy = "html_list"
+item = "a.group[href^='/blog/']"
+title = "h2, h3"
+link = "a[href]"
+
+[[sources]]
+id = "github-treg-releases"
+name = "treg — releases GitHub"
+url = "https://github.com/superdesigndev/treg/releases"
+type = "github_releases"
+category = "project"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = ["mcp"]
+update_frequency = "1d"
+limits = "Registre d'outils et passerelle d'identifiants pour agents de code (superdesigndev/treg). Dépôt non vérifié depuis cet environnement : confirmer qu'il publie des releases. Pré-versions filtrées, correctifs regroupés."
+[sources.collection]
+strategy = "github_releases"
+repo = "superdesigndev/treg"
+group_patch_releases = true
+include_prereleases = false
