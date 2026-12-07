@@ -7,8 +7,10 @@ outils (Claude Code, Codex, Antigravity, Cursor, OpenCode…) et surtout pratiqu
 Monolithe Rust, données SQLite reconstruites depuis un export JSONL versionné, site
 statique Zola + Pagefind publié sur GitHub Pages. Aucun backend, aucun LLM obligatoire.
 
-> État : **M2 en cours** (collecte). Le site (M3) n'est pas encore implémenté.
-> Voir [docs/roadmap.md](docs/roadmap.md).
+> **Site publié :** [https://cblgn.github.io/ai-watcher/](https://cblgn.github.io/ai-watcher/)
+> ([Par score](https://cblgn.github.io/ai-watcher/top/) · [Articles](https://cblgn.github.io/ai-watcher/articles/) · [Releases](https://cblgn.github.io/ai-watcher/releases/) · [Projets GitHub](https://cblgn.github.io/ai-watcher/projets/) · [Tendances](https://cblgn.github.io/ai-watcher/tendances/) · [État des sources](https://cblgn.github.io/ai-watcher/etat-sources/))
+>
+> Voir [docs/roadmap.md](docs/roadmap.md) et [docs/operations.md](docs/operations.md).
 
 ## Prérequis
 
@@ -52,7 +54,7 @@ Une source en erreur n'empêche jamais les autres d'être traitées.
 | Fichier | Contenu |
 |---------|---------|
 | `config/settings.toml` | HTTP (user-agent, timeouts, débit), chemins, rétention |
-| `config/sources.toml` | Sources et stratégie de collecte (`feed`, `github_releases`, `sitemap`, `html_list`) |
+| `config/sources.toml` | Sources et stratégie de collecte (`feed`, `github_releases`, `sitemap`, `html_list`, `hn_algolia`, `github_search`) |
 | `config/topics.toml` | Taxonomie contrôlée et mots-clés de classification |
 
 Ajouter une source utilisant une stratégie existante ne demande que du TOML, puis
