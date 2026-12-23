@@ -75,6 +75,12 @@
 {"article_id":"a_03ca4b746f60414a","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_03ca4b746f60414a","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
 {"article_id":"a_03ca4b746f60414a","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_042e6c192d9aba8c","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Antigravity","method":"rule","topic_id":"antigravity"}
+{"article_id":"a_042e6c192d9aba8c","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_042e6c192d9aba8c","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_042e6c192d9aba8c","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_042e6c192d9aba8c","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
+{"article_id":"a_042e6c192d9aba8c","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:opencode","method":"rule","topic_id":"opencode"}
 {"article_id":"a_04508e12cf086aa1","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_04508e12cf086aa1","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_04508e12cf086aa1","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
@@ -82,6 +88,8 @@
 {"article_id":"a_04508e12cf086aa1","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_04508e12cf086aa1","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_04508e12cf086aa1","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_04e289e2cd48a883","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_04e289e2cd48a883","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_04f60de92c20a47b","assigned_at":"2026-12-14T22:55:14Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
 {"article_id":"a_04f60de92c20a47b","assigned_at":"2026-12-14T22:55:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_04f60de92c20a47b","assigned_at":"2026-12-14T22:55:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
@@ -138,6 +146,17 @@
 {"article_id":"a_096ba98353654ef8","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:qwenlm.github.io","method":"rule","topic_id":"qwen"}
 {"article_id":"a_09a3a5c60e314f2c","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_09a458e8368940dd","assigned_at":"2026-12-12T20:52:45Z","confidence":null,"evidence":"source:devto-mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:token usage","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:deepseek","method":"rule","topic_id":"deepseek"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:hugging face","method":"rule","topic_id":"huggingface"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:local models","method":"rule","topic_id":"local-models"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mistral","method":"rule","topic_id":"mistral"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:opencode","method":"rule","topic_id":"opencode"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:qwen","method":"rule","topic_id":"qwen"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_09b27102f9e3d31b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:evals","method":"rule","topic_id":"testing-evals"}
 {"article_id":"a_09d1d26fa19dd694","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:huggingface.co/blog","method":"rule","topic_id":"huggingface"}
 {"article_id":"a_0a47a8499f4a4b0c","assigned_at":"2026-12-18T11:27:42Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_0abac64134be7307","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
@@ -147,6 +166,9 @@
 {"article_id":"a_0abac64134be7307","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_0abac64134be7307","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_0abac64134be7307","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_0acf196572ceb07e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_0acf196572ceb07e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_0ad41c8edc904b8b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_0b3cf8c6f837197d","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:Antigravity","method":"rule","topic_id":"antigravity"}
 {"article_id":"a_0b3cf8c6f837197d","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_0b3cf8c6f837197d","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
@@ -306,7 +328,20 @@
 {"article_id":"a_1377778b5e86d7b9","assigned_at":"2026-12-16T01:21:51Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_1377778b5e86d7b9","assigned_at":"2026-12-16T01:21:51Z","confidence":null,"evidence":"keyword:spec-driven","method":"rule","topic_id":"sdd"}
 {"article_id":"a_13b890dda705f62b","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"source:ai-hero-matt-pocock","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:gemini cli","method":"rule","topic_id":"antigravity"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:opencode","method":"rule","topic_id":"opencode"}
+{"article_id":"a_13f4ecb748694d2e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_1404220851c1429b","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:huggingface.co/blog","method":"rule","topic_id":"huggingface"}
+{"article_id":"a_1405f64c027f9618","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_1405f64c027f9618","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:multi-agent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_1423c176d4b3c928","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:agentic coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_1423c176d4b3c928","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:evals","method":"rule","topic_id":"testing-evals"}
 {"article_id":"a_14a73f2895870e39","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
@@ -470,6 +505,9 @@
 {"article_id":"a_1a557d9fc6053df6","assigned_at":"2026-12-18T11:27:42Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_1a557d9fc6053df6","assigned_at":"2026-12-18T11:27:42Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_1a60e6f8f4816156","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:huggingface.co/blog","method":"rule","topic_id":"huggingface"}
+{"article_id":"a_1a9e769f0818dfe8","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"source:devto-claudecode","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_1a9e769f0818dfe8","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_1a9e769f0818dfe8","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_1af6972ba816b921","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_1b23ea14c5ef4f0e","assigned_at":"2026-12-22T12:49:19Z","confidence":null,"evidence":"keyword:rate limits","method":"rule","topic_id":"cost-optimization"}
 {"article_id":"a_1b23ea14c5ef4f0e","assigned_at":"2026-12-22T12:49:19Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
@@ -689,6 +727,12 @@
 {"article_id":"a_25f275ba2e6c3477","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_25f275ba2e6c3477","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
 {"article_id":"a_25ffbd8fe56db8dd","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_261ddbf149b536c3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_261ddbf149b536c3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_261ddbf149b536c3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_261ddbf149b536c3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_261ddbf149b536c3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_261ddbf149b536c3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_261e674bd0077213","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:multi agent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_261e674bd0077213","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_261e674bd0077213","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:sandboxing","method":"rule","topic_id":"software-architecture"}
@@ -702,6 +746,10 @@
 {"article_id":"a_2691b73eacc52c82","assigned_at":"2026-12-14T22:55:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_2698afec7985458b","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_269b3d0f87d9ed73","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"source:ai-hero-matt-pocock","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_26a0cab2813ea3b9","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_26a0cab2813ea3b9","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_26a0cab2813ea3b9","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"url:github.com/mistralai","method":"rule","topic_id":"mistral"}
+{"article_id":"a_26a0cab2813ea3b9","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_26de699d3e5c651e","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_26de699d3e5c651e","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_26de699d3e5c651e","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
@@ -985,6 +1033,15 @@
 {"article_id":"a_35305e9da47c1dc3","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:pricing","method":"rule","topic_id":"cost-optimization"}
 {"article_id":"a_35305e9da47c1dc3","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_353217afc4f706b5","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:huggingface.co/blog","method":"rule","topic_id":"huggingface"}
+{"article_id":"a_357cc771ee351ff2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_357cc771ee351ff2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_357cc771ee351ff2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_357cc771ee351ff2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:agents.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_357cc771ee351ff2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_357cc771ee351ff2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_357cc771ee351ff2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_357cc771ee351ff2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:opencode","method":"rule","topic_id":"opencode"}
+{"article_id":"a_357cc771ee351ff2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_3589537387e62fc4","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:github.com/huggingface","method":"rule","topic_id":"huggingface"}
 {"article_id":"a_3589537387e62fc4","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:github actions","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_3589537387e62fc4","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:sandboxing","method":"rule","topic_id":"software-architecture"}
@@ -1140,6 +1197,12 @@
 {"article_id":"a_3dd42d834093af50","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_3dfe0b7223c1f141","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_3dfe0b7223c1f141","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_3e338fd70a892f1e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_3e338fd70a892f1e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_3e338fd70a892f1e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_3e338fd70a892f1e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_3e338fd70a892f1e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_3e338fd70a892f1e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_3e4b0c3f648ed76f","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_3e4b0c3f648ed76f","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:IDEs","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_3f3b346fad3922f7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
@@ -1518,6 +1581,8 @@
 {"article_id":"a_5031b46351f9404b","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:github.com/huggingface","method":"rule","topic_id":"huggingface"}
 {"article_id":"a_5031b46351f9404b","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_5031b46351f9404b","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_50662d9a698aaf14","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_50662d9a698aaf14","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
 {"article_id":"a_50a7e58e42437096","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:token usage","method":"rule","topic_id":"cost-optimization"}
@@ -1531,6 +1596,10 @@
 {"article_id":"a_50d3f87459f94105","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_50d3f87459f94105","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:github.com/mistralai","method":"rule","topic_id":"mistral"}
 {"article_id":"a_50d3f87459f94105","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:slash commands","method":"rule","topic_id":"skills"}
+{"article_id":"a_5123f4cca34c23ed","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_5123f4cca34c23ed","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_5123f4cca34c23ed","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_5123f4cca34c23ed","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:multi-agent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_5132cc384b2d0cfb","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"source:anthropic-engineering","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_5132cc384b2d0cfb","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_51686469a15d35b5","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
@@ -1547,6 +1616,8 @@
 {"article_id":"a_51e2c4b63fd430b4","assigned_at":"2026-12-17T11:47:07Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_520c900bd3879f71","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_5213879e2d5681e7","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_521b7c3410a36b94","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_521b7c3410a36b94","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:sandboxing","method":"rule","topic_id":"software-architecture"}
 {"article_id":"a_522954af0ee34ae2","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:hugging face","method":"rule","topic_id":"huggingface"}
 {"article_id":"a_522954af0ee34ae2","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:qwenlm.github.io","method":"rule","topic_id":"qwen"}
 {"article_id":"a_52586a3c1da9dd72","assigned_at":"2026-12-12T20:52:45Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
@@ -1803,6 +1874,7 @@
 {"article_id":"a_5d5ff6edc7457fad","assigned_at":"2026-12-20T10:55:46Z","confidence":null,"evidence":"keyword:hook","method":"rule","topic_id":"hooks"}
 {"article_id":"a_5d932221e114f9f0","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_5d932221e114f9f0","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_5dbf80efab1a0738","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_5dcd2e471ff99d9e","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_5dcd2e471ff99d9e","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_5dcd2e471ff99d9e","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
@@ -1866,6 +1938,7 @@
 {"article_id":"a_603302508d064f5e","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:hook","method":"rule","topic_id":"hooks"}
 {"article_id":"a_6039fa95eaedef7c","assigned_at":"2026-12-16T01:21:51Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_60861626b32e4dda","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_60b07811391cc050","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_60bdd1fe4e285681","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_6174c84558d72a46","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:vs code","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_6174c84558d72a46","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
@@ -2112,6 +2185,7 @@
 {"article_id":"a_6b33101047613aa6","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_6b33101047613aa6","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_6b341b48dc38bcfe","assigned_at":"2026-12-20T10:55:46Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_6b4c932c78f7b8d1","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_6b77c6aad974463f","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_6b77c6aad974463f","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
 {"article_id":"a_6bbdeed7cbd9b3d8","assigned_at":"2026-12-22T12:49:19Z","confidence":null,"evidence":"keyword:Antigravity","method":"rule","topic_id":"antigravity"}
@@ -2289,9 +2363,15 @@
 {"article_id":"a_749bcf8eae73e75e","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:multi-agent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_74a2d583b7489d1e","assigned_at":"2026-12-17T11:47:07Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_74d4fdbd6ff90763","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_74dfb01fcec61866","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_7522704535e87159","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_7522704535e87159","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:rate limits","method":"rule","topic_id":"cost-optimization"}
 {"article_id":"a_7522704535e87159","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_7585a4186a245741","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_7585a4186a245741","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_7585a4186a245741","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_7585a4186a245741","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_7585a4186a245741","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_75b90b8224bac171","assigned_at":"2026-12-20T10:55:46Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_75c3a89152d29d07","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"source:ai-hero-matt-pocock","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_75c9efb9b7a88731","assigned_at":"2026-12-10T21:00:25Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
@@ -2439,6 +2519,12 @@
 {"article_id":"a_7e19be384677a7eb","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"source:ai-hero-matt-pocock","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_7e2258c27f963b23","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_7e58121a24e27829","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_7e60241a8b0de5f7","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_7e60241a8b0de5f7","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_7e60241a8b0de5f7","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_7e60241a8b0de5f7","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:spec-driven","method":"rule","topic_id":"sdd"}
+{"article_id":"a_7e60241a8b0de5f7","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_7e60241a8b0de5f7","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:test-driven","method":"rule","topic_id":"testing-evals"}
 {"article_id":"a_7e66f6f126e06ba3","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:Antigravity","method":"rule","topic_id":"antigravity"}
 {"article_id":"a_7e66f6f126e06ba3","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_7e66f6f126e06ba3","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
@@ -2470,6 +2556,8 @@
 {"article_id":"a_7ef09c4eb01cd0d7","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:qwenlm.github.io","method":"rule","topic_id":"qwen"}
 {"article_id":"a_7ef09c4eb01cd0d7","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:benchmarks","method":"rule","topic_id":"testing-evals"}
 {"article_id":"a_7f189672c2b7112d","assigned_at":"2026-12-10T21:00:25Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_7f22cfc0aa28083a","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_7f22cfc0aa28083a","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_7f7c6401b1844fcc","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
 {"article_id":"a_7f824a717bdda5bf","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_7f8ba8577ecd8de7","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
@@ -2697,6 +2785,14 @@
 {"article_id":"a_8b396a22727901a1","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_8b3ab1cf59458ed8","assigned_at":"2026-12-18T11:27:42Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_8b5d561d7e007ebe","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_8b68d78a2e1131b3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_8b68d78a2e1131b3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_8b68d78a2e1131b3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:hook","method":"rule","topic_id":"hooks"}
+{"article_id":"a_8b68d78a2e1131b3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_8b68d78a2e1131b3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_8b68d78a2e1131b3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
+{"article_id":"a_8b68d78a2e1131b3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_8b68d78a2e1131b3","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_8b6d8ef1f0ed922e","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_8b6d8ef1f0ed922e","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
 {"article_id":"a_8bb28226c655cad4","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:github.com/huggingface","method":"rule","topic_id":"huggingface"}
@@ -2723,6 +2819,15 @@
 {"article_id":"a_8d0fc907d526eb35","assigned_at":"2026-12-14T22:55:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
 {"article_id":"a_8d0fc907d526eb35","assigned_at":"2026-12-14T22:55:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_8d0fc907d526eb35","assigned_at":"2026-12-14T22:55:14Z","confidence":null,"evidence":"keyword:sandboxed","method":"rule","topic_id":"software-architecture"}
+{"article_id":"a_8d2373883cf00ecb","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_8d2373883cf00ecb","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_8d2373883cf00ecb","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_8d2373883cf00ecb","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_8d2373883cf00ecb","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:pricing","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_8d2373883cf00ecb","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_8d2373883cf00ecb","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:harness engineering","method":"rule","topic_id":"harness-engineering"}
+{"article_id":"a_8d2373883cf00ecb","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_8d2373883cf00ecb","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_8d28afea3a34c35e","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_8d4b9c6377a12079","assigned_at":"2026-12-20T10:55:46Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_8d4b9c6377a12079","assigned_at":"2026-12-20T10:55:46Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
@@ -2854,6 +2959,7 @@
 {"article_id":"a_928666be1afdd2b2","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_92a0d401b475bbe1","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"source:ai-hero-matt-pocock","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_92a0d401b475bbe1","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:evals","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_92d20a949791bd52","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
 {"article_id":"a_92da92fc8fd5e49f","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_9383ff8e5d104f1e","assigned_at":"2026-12-11T22:07:13Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_9383ff8e5d104f1e","assigned_at":"2026-12-11T22:07:13Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
@@ -2955,6 +3061,8 @@
 {"article_id":"a_97ace375a02d2067","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_97bf85e2d17ce9ff","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:github.com/mistralai","method":"rule","topic_id":"mistral"}
 {"article_id":"a_97bf85e2d17ce9ff","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:worktrees","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_97c1503ec49a58b6","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_97c1503ec49a58b6","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_97c5df49eed3f0cf","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_97c5df49eed3f0cf","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:compaction","method":"rule","topic_id":"context-engineering"}
 {"article_id":"a_97c5df49eed3f0cf","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
@@ -3175,6 +3283,10 @@
 {"article_id":"a_a1c678311edcdd6f","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
 {"article_id":"a_a1c678311edcdd6f","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:multi agent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_a1d018f16fad79f9","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:huggingface.co/blog","method":"rule","topic_id":"huggingface"}
+{"article_id":"a_a1d15a300f2eb96e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:gemini cli","method":"rule","topic_id":"antigravity"}
+{"article_id":"a_a1d15a300f2eb96e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_a1d15a300f2eb96e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_a1d15a300f2eb96e","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_a1e774bd9fee4b3c","assigned_at":"2026-12-17T11:47:07Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_a1e774bd9fee4b3c","assigned_at":"2026-12-17T11:47:07Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
 {"article_id":"a_a1e774bd9fee4b3c","assigned_at":"2026-12-17T11:47:07Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
@@ -3191,6 +3303,8 @@
 {"article_id":"a_a220af2434a3805d","assigned_at":"2026-12-16T01:21:51Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
 {"article_id":"a_a220af2434a3805d","assigned_at":"2026-12-16T01:21:51Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
 {"article_id":"a_a220af2434a3805d","assigned_at":"2026-12-16T01:21:51Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_a24456a92aa3b665","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_a24456a92aa3b665","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_a257e43fbfb74737","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_a2b9d55ae6d09a14","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:agents.md","method":"rule","topic_id":"context-engineering"}
 {"article_id":"a_a2b9d55ae6d09a14","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
@@ -3369,6 +3483,15 @@
 {"article_id":"a_ac38b3019f378c02","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
 {"article_id":"a_ac38b3019f378c02","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_ac38b3019f378c02","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_ac6be8b84568d8ac","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_ac6be8b84568d8ac","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_ac6be8b84568d8ac","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_ac6be8b84568d8ac","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:agents.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_ac6be8b84568d8ac","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:rate limits","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_ac6be8b84568d8ac","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_ac6be8b84568d8ac","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_ac6be8b84568d8ac","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
+{"article_id":"a_ac6be8b84568d8ac","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:sandboxing","method":"rule","topic_id":"software-architecture"}
 {"article_id":"a_acabd34c726fd239","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_acabd34c726fd239","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_acabd34c726fd239","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
@@ -3399,6 +3522,9 @@
 {"article_id":"a_ae468f925a0ff0c9","assigned_at":"2026-12-12T20:52:45Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_ae49f09220927d74","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:hugging face","method":"rule","topic_id":"huggingface"}
 {"article_id":"a_ae49f09220927d74","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:qwenlm.github.io","method":"rule","topic_id":"qwen"}
+{"article_id":"a_ae6430efad81742b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_ae6430efad81742b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_ae6430efad81742b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_ae7464b524591861","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_aeb1b614027bf440","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_aeba4a5ac745f0d1","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
@@ -3406,6 +3532,7 @@
 {"article_id":"a_af368b281cfc76de","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_af4a5fb4d42b6a6c","assigned_at":"2026-12-10T21:00:25Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_af4a5fb4d42b6a6c","assigned_at":"2026-12-10T21:00:25Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_af7cca1cfc1c2e89","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_af7f77904dae3120","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_af7f77904dae3120","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_af7f77904dae3120","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
@@ -3454,6 +3581,18 @@
 {"article_id":"a_b1556e579d7d6f67","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_b1b1542da472edd2","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_b2022b9d62c8aa69","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"url:github.com/mistralai","method":"rule","topic_id":"mistral"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:gemini cli","method":"rule","topic_id":"antigravity"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:opencode","method":"rule","topic_id":"opencode"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:spec-kit","method":"rule","topic_id":"sdd"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_b2068a7d1e63c594","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:tdd","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_b24ee1d8705c7aa9","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_b28bf524d4702f9d","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
 {"article_id":"a_b28bf524d4702f9d","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:hook","method":"rule","topic_id":"hooks"}
 {"article_id":"a_b28bf524d4702f9d","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:github actions","method":"rule","topic_id":"ide-cli"}
@@ -3498,8 +3637,15 @@
 {"article_id":"a_b3e502a31c9027be","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_b3e502a31c9027be","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_b3e502a31c9027be","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"keyword:benchmarks","method":"rule","topic_id":"testing-evals"}
+{"article_id":"a_b3e7fed0ca38c0dd","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_b3e7fed0ca38c0dd","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_b3e7fed0ca38c0dd","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_b3e7fed0ca38c0dd","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_b3e7fed0ca38c0dd","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"url:github.com/mistralai","method":"rule","topic_id":"mistral"}
+{"article_id":"a_b3e7fed0ca38c0dd","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_b444ab4571dc009e","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_b475286441dd381f","assigned_at":"2026-12-21T13:13:05Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_b4e052b4f865dc09","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_b4e57f107ea1df72","assigned_at":"2026-12-18T11:27:42Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
 {"article_id":"a_b4f3e7c6551cf346","assigned_at":"2026-12-12T20:52:45Z","confidence":null,"evidence":"keyword:Antigravity","method":"rule","topic_id":"antigravity"}
 {"article_id":"a_b4f3e7c6551cf346","assigned_at":"2026-12-12T20:52:45Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
@@ -3603,6 +3749,8 @@
 {"article_id":"a_b878fcbffec2981d","assigned_at":"2026-12-12T20:52:45Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
 {"article_id":"a_b878fcbffec2981d","assigned_at":"2026-12-12T20:52:45Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_b87a722e47ef7b16","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_b87ca16c672a7fa2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_b87ca16c672a7fa2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_b88590c43555a909","assigned_at":"2026-12-21T13:13:05Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
 {"article_id":"a_b88590c43555a909","assigned_at":"2026-12-11T22:07:13Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_b889830baf54dda7","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:benchmarks","method":"rule","topic_id":"testing-evals"}
@@ -3665,6 +3813,7 @@
 {"article_id":"a_bb1c900d74f0ae30","assigned_at":"2026-12-16T01:21:51Z","confidence":null,"evidence":"keyword:deepseek","method":"rule","topic_id":"deepseek"}
 {"article_id":"a_bb1c900d74f0ae30","assigned_at":"2026-12-16T01:21:51Z","confidence":null,"evidence":"keyword:hugging face","method":"rule","topic_id":"huggingface"}
 {"article_id":"a_bb1c900d74f0ae30","assigned_at":"2026-12-16T01:21:51Z","confidence":null,"evidence":"keyword:github actions","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_bb45041cbcc5558b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_bb4bfeabe80fd1fb","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_bb4bfeabe80fd1fb","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_bb9a7497c136f753","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
@@ -3694,6 +3843,10 @@
 {"article_id":"a_bc8bc08d4bcb3c95","assigned_at":"2026-12-17T11:47:07Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_bc8bc08d4bcb3c95","assigned_at":"2026-12-17T11:47:07Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_bc8bc08d4bcb3c95","assigned_at":"2026-12-17T11:47:07Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_bca424befb40340f","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_bca424befb40340f","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:hooks","method":"rule","topic_id":"hooks"}
+{"article_id":"a_bca424befb40340f","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_bca424befb40340f","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_bca5bf63b0e2abb5","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_bcc9342407a11d9e","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_bd036b2924d3b3d2","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
@@ -3798,6 +3951,11 @@
 {"article_id":"a_c1c8106f876e173a","assigned_at":"2026-12-21T13:13:05Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_c1c8106f876e173a","assigned_at":"2026-12-21T13:13:05Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_c1faa42ca6b9c82a","assigned_at":"2026-12-21T13:13:05Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_c244afd66ccb046b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"source:devto-claudecode","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_c244afd66ccb046b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_c244afd66ccb046b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_c244afd66ccb046b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_c244afd66ccb046b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_c24853ede0f16bb5","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_c2542333d0475214","assigned_at":"2026-12-11T22:07:13Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_c2542333d0475214","assigned_at":"2026-12-11T22:07:13Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
@@ -3817,6 +3975,8 @@
 {"article_id":"a_c2bb7c311c56dbcf","assigned_at":"2026-12-14T22:55:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_c2bb7c311c56dbcf","assigned_at":"2026-12-14T22:55:14Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
 {"article_id":"a_c2bb7c311c56dbcf","assigned_at":"2026-12-14T22:55:14Z","confidence":null,"evidence":"keyword:opencode","method":"rule","topic_id":"opencode"}
+{"article_id":"a_c2c41bd30462e551","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:rate limits","method":"rule","topic_id":"cost-optimization"}
+{"article_id":"a_c2c41bd30462e551","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_c34632d9284bfdde","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_c34632d9284bfdde","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_c35a389f8ff18258","assigned_at":"2026-12-08T16:53:08Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
@@ -3874,6 +4034,11 @@
 {"article_id":"a_c60b77ce50fb8910","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
 {"article_id":"a_c6328cbd84c61fa4","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_c638c3b887ab186b","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_c65c384b2d03eeda","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_c65c384b2d03eeda","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_c65c384b2d03eeda","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:agents.md","method":"rule","topic_id":"context-engineering"}
+{"article_id":"a_c65c384b2d03eeda","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
+{"article_id":"a_c65c384b2d03eeda","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_c66d07345808ae41","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_c66d07345808ae41","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:github.com/mistralai","method":"rule","topic_id":"mistral"}
 {"article_id":"a_c66d07345808ae41","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:worktrees","method":"rule","topic_id":"orchestration"}
@@ -3966,6 +4131,7 @@
 {"article_id":"a_c9f938b65b018ef3","assigned_at":"2026-12-20T10:55:46Z","confidence":null,"evidence":"keyword:IDE","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_c9f938b65b018ef3","assigned_at":"2026-12-20T10:55:46Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_c9f938b65b018ef3","assigned_at":"2026-12-20T10:55:46Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_c9f9e13ad123f607","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_ca01e366ae58b5e2","assigned_at":"2026-12-13T20:03:11Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_ca01e366ae58b5e2","assigned_at":"2026-12-13T20:03:11Z","confidence":null,"evidence":"keyword:claude.md","method":"rule","topic_id":"context-engineering"}
 {"article_id":"a_ca01e366ae58b5e2","assigned_at":"2026-12-13T20:03:11Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
@@ -4301,6 +4467,10 @@
 {"article_id":"a_db58705eb2bd92b5","assigned_at":"2026-12-12T20:52:45Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_db58705eb2bd92b5","assigned_at":"2026-12-12T20:52:45Z","confidence":null,"evidence":"keyword:Cursor","method":"rule","topic_id":"cursor"}
 {"article_id":"a_db58705eb2bd92b5","assigned_at":"2026-12-12T20:52:45Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_db8f191319a7fa5b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_db8f191319a7fa5b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_db8f191319a7fa5b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
+{"article_id":"a_db8f191319a7fa5b","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_dbc58eacee5d52ba","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/anthropics/claude-code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_dbe1dcd65021a0cd","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:hook","method":"rule","topic_id":"hooks"}
 {"article_id":"a_dbe1dcd65021a0cd","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
@@ -4421,6 +4591,8 @@
 {"article_id":"a_e0f83112be4280c4","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:hugging face","method":"rule","topic_id":"huggingface"}
 {"article_id":"a_e0f83112be4280c4","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:qwenlm.github.io","method":"rule","topic_id":"qwen"}
 {"article_id":"a_e16ea5af309638e2","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_e1ebff42f2ea4dfc","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_e1ebff42f2ea4dfc","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_e2565eb2abe3a1e3","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:huggingface.co/blog","method":"rule","topic_id":"huggingface"}
 {"article_id":"a_e2d79a2f442ebfbe","assigned_at":"2026-12-22T12:49:19Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_e2dc7d6c2b6f2a82","assigned_at":"2026-12-11T22:07:13Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
@@ -4443,6 +4615,9 @@
 {"article_id":"a_e4189608d78906f8","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:huggingface.co/blog","method":"rule","topic_id":"huggingface"}
 {"article_id":"a_e435c0fed7478319","assigned_at":"2026-12-11T22:07:13Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_e4384290688ac47c","assigned_at":"2026-12-11T22:07:13Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_e449b1f9311258d2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"source:devto-claudecode","method":"rule","topic_id":"claude-code"}
+{"article_id":"a_e449b1f9311258d2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_e449b1f9311258d2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_e461011f16fd1857","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_e472e806ce2378d4","assigned_at":"2026-12-10T21:00:25Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_e4809e2474dc078d","assigned_at":"2026-12-09T19:06:54Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
@@ -4536,6 +4711,8 @@
 {"article_id":"a_e8a7d399fdede511","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:cli","method":"rule","topic_id":"ide-cli"}
 {"article_id":"a_e8a7d399fdede511","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_e8a7d399fdede511","assigned_at":"2026-12-07T17:14:29Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_e8b3ae319fd37026","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:deepseek","method":"rule","topic_id":"deepseek"}
+{"article_id":"a_e8b3ae319fd37026","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:agent skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_e93a09607ae0c488","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_e93a09607ae0c488","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
 {"article_id":"a_e94aa6b2f316d7d9","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"url:github.com/openai/codex","method":"rule","topic_id":"codex"}
@@ -4552,6 +4729,8 @@
 {"article_id":"a_e9ae2e114f93c366","assigned_at":"2026-12-13T20:03:11Z","confidence":null,"evidence":"keyword:code review","method":"rule","topic_id":"testing-evals"}
 {"article_id":"a_e9d4642a1f7c3555","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_e9d4642a1f7c3555","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_e9f625c92fb80c42","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:coding agents","method":"rule","topic_id":"coding-agents"}
+{"article_id":"a_e9f625c92fb80c42","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_ea2a316c52285f7e","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:github.com/huggingface","method":"rule","topic_id":"huggingface"}
 {"article_id":"a_ea2a316c52285f7e","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_ea682454e7d86f70","assigned_at":"2026-12-16T01:21:51Z","confidence":null,"evidence":"keyword:gemini cli","method":"rule","topic_id":"antigravity"}
@@ -4573,6 +4752,8 @@
 {"article_id":"a_ebb3325d562b3608","assigned_at":"2026-12-18T11:27:42Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
 {"article_id":"a_ebbc0a3ae7dedc43","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_ec0deb1b0a973be0","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"url:huggingface.co/blog","method":"rule","topic_id":"huggingface"}
+{"article_id":"a_ec37e25ff3f41fa2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
+{"article_id":"a_ec37e25ff3f41fa2","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:multi-agent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_ec603dcf3c254f0a","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"source:ai-hero-matt-pocock","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_ec603dcf3c254f0a","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
 {"article_id":"a_ec61a869e29be55e","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:context window","method":"rule","topic_id":"context-engineering"}
@@ -4743,6 +4924,7 @@
 {"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
 {"article_id":"a_f3d370a5121afbf2","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_f413586a93e6e647","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_f4292cfaff6880e0","assigned_at":"2026-12-16T16:05:55Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_f46c3990a8d598fa","assigned_at":"2026-12-13T20:03:11Z","confidence":null,"evidence":"source:github-trending-mcp-servers","method":"rule","topic_id":"mcp"}
 {"article_id":"a_f4829ae0a0603f07","assigned_at":"2026-12-21T13:13:05Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
@@ -4841,6 +5023,7 @@
 {"article_id":"a_f9df5af0d88a3b93","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_f9ed7ae2d6d208a8","assigned_at":"2026-12-19T10:52:22Z","confidence":null,"evidence":"source:anthropic-changelog","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_f9f5078678e64a12","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
+{"article_id":"a_fa047a4aa6506341","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:mcp","method":"rule","topic_id":"mcp"}
 {"article_id":"a_fa08e075592812a8","assigned_at":"2026-12-06T22:20:47Z","confidence":null,"evidence":"keyword:ai coding","method":"rule","topic_id":"coding-agents"}
 {"article_id":"a_fa0eda1d2c3463b4","assigned_at":"2026-12-21T13:13:05Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_fa0eda1d2c3463b4","assigned_at":"2026-12-21T13:13:05Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
@@ -4950,6 +5133,7 @@
 {"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:subagent","method":"rule","topic_id":"multi-agent"}
 {"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:worktree","method":"rule","topic_id":"orchestration"}
 {"article_id":"a_fdc4cffb6fa79465","assigned_at":"2026-12-06T20:50:14Z","confidence":null,"evidence":"keyword:skills","method":"rule","topic_id":"skills"}
+{"article_id":"a_fde318c80e4b4db0","assigned_at":"2026-12-23T12:28:15Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_fe07a1aa44fe035e","assigned_at":"2026-12-10T21:00:25Z","confidence":null,"evidence":"keyword:claude code","method":"rule","topic_id":"claude-code"}
 {"article_id":"a_fe07a1aa44fe035e","assigned_at":"2026-12-10T21:00:25Z","confidence":null,"evidence":"keyword:codex","method":"rule","topic_id":"codex"}
 {"article_id":"a_fe07a1aa44fe035e","assigned_at":"2026-12-10T21:00:25Z","confidence":null,"evidence":"keyword:coding agent","method":"rule","topic_id":"coding-agents"}
