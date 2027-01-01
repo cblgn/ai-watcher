@@ -30,6 +30,7 @@ Un ensemble **fermé** de stratégies, implémentées en code et paramétrées e
 | `sitemap` | Sites sans flux avec sitemap | `sitemap_url`, `url_prefix`, `max_new_per_run` ; métadonnées via `og:title`, `article:published_time`, `<time>`, JSON-LD |
 | `html_list` | Page listant des entrées | `item`, `title`, `link`, `date`, `date_format` (sélecteurs CSS) |
 | `hn_algolia` (M6) | Hacker News | `query`, `min_points` |
+| `x_account` ([ADR-0008](0008-comptes-x.md)) | Compte X, API officielle payante | `username`, `display_name`, `keywords`, `max_posts` |
 
 Ordre de préférence : flux officiel > sitemap > html_list. Les sélecteurs
 CSS sont les plus fragiles, d'où un test de fixture par source `html_list`.

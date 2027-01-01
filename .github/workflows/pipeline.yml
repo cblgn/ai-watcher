@@ -84,6 +84,8 @@ jobs:
         id: crawl
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Absent : les comptes X sont ignorés sans requête (ADR-0008).
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
         run: |
           set +e
           ./target/release/observatory --log-format json crawl --all --report run.json

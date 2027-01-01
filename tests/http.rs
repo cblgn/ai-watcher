@@ -16,6 +16,7 @@ fn config() -> HttpConfig {
         per_host_delay: Duration::ZERO,
         max_body_bytes: 1024,
         github_token: None,
+        x_bearer_token: None,
     }
 }
 
@@ -343,4 +344,16 @@ async fn github_token_is_never_sent_to_other_hosts() {
             .iter()
             .all(|r| !r.headers.contains_key("authorization"))
     );
+}
+
+#[tokio::test]
+async fn x_api_is_not_called_without_a_token() {
+    let error = client()
+        .fetch(
+            "https://api.x.com/2/tweets/search/recent?query=from%3Aa",
+            &Validators::default(),
+        )
+        .await
+        .unwrap_err();
+    assert!(matches!(error, FetchError::MissingXToken), "{error:?}");
 }

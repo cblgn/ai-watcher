@@ -8,7 +8,7 @@
 # update_frequency : nombre + unité m | h | d | w (ex. "6h", "1d")
 # topics      : thèmes attribués à tous les articles de la source ; liste vide pour une
 #               source généraliste (seules les règles de topics.toml s'appliquent)
-# [sources.collection] strategy : feed | github_releases | sitemap | html_list | hn_algolia | github_search
+# [sources.collection] strategy : feed | github_releases | sitemap | html_list | hn_algolia | github_search | x_account
 
 [[sources]]
 id = "simon-willison"
@@ -375,3 +375,192 @@ strategy = "github_releases"
 repo = "obra/superpowers"
 group_patch_releases = true
 include_prereleases = false
+
+# --- Comptes X (API officielle, facturée au post lu : ADR-0008, docs/operations.md §3) ---
+# Collectés seulement si X_BEARER_TOKEN est défini ; sinon ignorés, sans aucune requête.
+# Comptes et rattachements vérifiés le 2027-01-01 ; ils changent souvent de laboratoire.
+
+[[sources]]
+id = "x-bcherny"
+name = "Boris Cherny — X"
+url = "https://x.com/bcherny"
+type = "community"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = ["claude-code"]
+update_frequency = "1d"
+limits = "Claude Code, Anthropic. Réponses et reposts exclus, 10 posts par collecte au plus (les plus récents). Le texte n'est pas repris : lire le post sur X."
+[sources.collection]
+strategy = "x_account"
+username = "bcherny"
+display_name = "Boris Cherny"
+max_posts = 10
+
+[[sources]]
+id = "x-karpathy"
+name = "Andrej Karpathy — X"
+url = "https://x.com/karpathy"
+type = "community"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = []
+update_frequency = "1d"
+limits = "Anthropic. Réponses et reposts exclus, 10 posts par collecte au plus (les plus récents), filtrés par mots-clés. Le texte n'est pas repris : lire le post sur X."
+[sources.collection]
+strategy = "x_account"
+username = "karpathy"
+display_name = "Andrej Karpathy"
+keywords = ["claude", "agent", "agents", "coding", "LLM", "LLMs"]
+max_posts = 10
+
+[[sources]]
+id = "x-thsottiaux"
+name = "Thibault Sottiaux — X"
+url = "https://x.com/thsottiaux"
+type = "community"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = ["codex"]
+update_frequency = "1d"
+limits = "Codex, OpenAI. Réponses et reposts exclus, 10 posts par collecte au plus (les plus récents). Le texte n'est pas repris : lire le post sur X."
+[sources.collection]
+strategy = "x_account"
+username = "thsottiaux"
+display_name = "Thibault Sottiaux"
+max_posts = 10
+
+[[sources]]
+id = "x-trq212"
+name = "Thariq Shihipar — X"
+url = "https://x.com/trq212"
+type = "community"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = ["codex"]
+update_frequency = "1d"
+limits = "Codex, OpenAI ; ex-Claude Code. Réponses et reposts exclus, 10 posts par collecte au plus (les plus récents). Le texte n'est pas repris : lire le post sur X."
+[sources.collection]
+strategy = "x_account"
+username = "trq212"
+display_name = "Thariq Shihipar"
+max_posts = 10
+
+[[sources]]
+id = "x-jxnlco"
+name = "Jason Liu — X"
+url = "https://x.com/jxnlco"
+type = "community"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = ["codex"]
+update_frequency = "1d"
+limits = "Codex, OpenAI. Réponses et reposts exclus, 10 posts par collecte au plus (les plus récents). Le texte n'est pas repris : lire le post sur X."
+[sources.collection]
+strategy = "x_account"
+username = "jxnlco"
+display_name = "Jason Liu"
+max_posts = 10
+
+[[sources]]
+id = "x-officiallogank"
+name = "Logan Kilpatrick — X"
+url = "https://x.com/OfficialLoganK"
+type = "community"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = []
+update_frequency = "1d"
+limits = "Gemini API et AI Studio, Google DeepMind. Réponses et reposts exclus, 10 posts par collecte au plus (les plus récents), filtrés par mots-clés. Le texte n'est pas repris : lire le post sur X."
+[sources.collection]
+strategy = "x_account"
+username = "OfficialLoganK"
+display_name = "Logan Kilpatrick"
+keywords = ["gemini", "antigravity", "AI Studio"]
+max_posts = 10
+
+[[sources]]
+id = "x-mohansolo"
+name = "Varun Mohan — X"
+url = "https://x.com/_mohansolo"
+type = "community"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = ["antigravity"]
+update_frequency = "1d"
+limits = "Antigravity, Google. Réponses et reposts exclus, 10 posts par collecte au plus (les plus récents). Le texte n'est pas repris : lire le post sur X."
+[sources.collection]
+strategy = "x_account"
+username = "_mohansolo"
+display_name = "Varun Mohan"
+max_posts = 10
+
+[[sources]]
+id = "x-alexandr-wang"
+name = "Alexandr Wang — X"
+url = "https://x.com/alexandr_wang"
+type = "community"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = []
+update_frequency = "1d"
+limits = "Muse, Meta. Réponses et reposts exclus, 10 posts par collecte au plus (les plus récents), filtrés par mots-clés. Le texte n'est pas repris : lire le post sur X."
+[sources.collection]
+strategy = "x_account"
+username = "alexandr_wang"
+display_name = "Alexandr Wang"
+keywords = ["muse"]
+max_posts = 10
+
+[[sources]]
+id = "x-aiatmeta"
+name = "AI at Meta — X"
+url = "https://x.com/AIatMeta"
+type = "community"
+category = "official"
+trust_level = "primary"
+priority = 2
+enabled = true
+topics = []
+update_frequency = "1d"
+limits = "Muse et Muse Code, Meta ; compte officiel. Réponses et reposts exclus, 10 posts par collecte au plus (les plus récents), filtrés par mots-clés. Le texte n'est pas repris : lire le post sur X."
+[sources.collection]
+strategy = "x_account"
+username = "AIatMeta"
+display_name = "AI at Meta"
+keywords = ["muse"]
+max_posts = 10
+
+[[sources]]
+id = "x-mistralai"
+name = "Mistral AI — X"
+url = "https://x.com/MistralAI"
+type = "community"
+category = "official"
+trust_level = "primary"
+priority = 2
+enabled = true
+topics = []
+update_frequency = "1d"
+limits = "Mistral ; compte officiel. Réponses et reposts exclus, 10 posts par collecte au plus (les plus récents), filtrés par mots-clés. Le texte n'est pas repris : lire le post sur X."
+[sources.collection]
+strategy = "x_account"
+username = "MistralAI"
+display_name = "Mistral AI"
+keywords = ["vibe", "devstral", "codestral", "agent", "agents", "coding"]
+max_posts = 10

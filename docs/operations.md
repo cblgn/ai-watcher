@@ -65,7 +65,7 @@ de revert sur `data`, réactiver le workflow puis lancer `pipeline.yml` via
 
 ## 3. Ajouter une source
 
-Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`, `hn_algolia`, `github_search`),
+Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`, `hn_algolia`, `github_search`, `x_account`),
 aucune modification du code Rust n'est nécessaire (ADR-0005) :
 
 1. Ajouter un bloc `[[sources]]` dans `config/sources.toml` en documentant impérativement
@@ -79,6 +79,29 @@ aucune modification du code Rust n'est nécessaire (ADR-0005) :
    cargo run --locked -- crawl --source <id> --dry-run
    ```
 4. Ouvrir une PR sur `main`. La source sera synchronisée automatiquement au prochain run.
+
+### Comptes X
+
+Chaque compte suivi est une source `x_account` ([ADR-0008](decisions/0008-comptes-x.md)). La
+collecte ne démarre que si le secret `X_BEARER_TOKEN` existe ; d'ici là ces sources sont
+marquées `degraded` avec la raison, sans requête ni dépense.
+
+**Activer :**
+1. Créer une application sur <https://developer.x.com/> et acheter des crédits.
+2. Dans la console X, fixer un **plafond de dépense** par cycle de facturation.
+3. Enregistrer le *Bearer Token* dans *Settings > Secrets and variables > Actions* sous le nom
+   `X_BEARER_TOKEN`, jamais dans le dépôt.
+
+**Ajouter un compte :** copier un bloc `x_account` de `config/sources.toml` et changer `id`,
+`name`, `url`, `username` et `display_name`. `keywords` réduit le bruit et la facture : les
+posts sans ces mots ne sont ni lus ni payés.
+
+**Coût** (0,005 $ par post lu au 2027-01-01) : au plus `comptes × max_posts × 30 × 0,005 $`
+par mois pour une collecte quotidienne, soit 15 $ pour 10 comptes à 10 posts. Une relance
+manuelle ou un `crawl --dry-run` lit aussi des posts. L'erreur `HTTP 402` signale des crédits
+épuisés.
+
+**Arrêter :** supprimer le secret, ou passer les sources à `enabled = false`.
 
 ### Sources particulières : YouTube, Reddit et Lobste.rs
 

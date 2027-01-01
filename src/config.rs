@@ -206,6 +206,22 @@ pub enum CollectionStrategy {
         #[serde(default = "default_github_max_results")]
         max_results: u32,
     },
+    /// Posts d'un compte X via l'API officielle, facturée au post lu (ADR-0008).
+    XAccount {
+        username: String,
+        /// Nom affiché dans le titre ; évite de payer la lecture du profil.
+        display_name: String,
+        /// Si non vide, seuls les posts contenant l'une de ces expressions sont lus (et payés).
+        #[serde(default)]
+        keywords: Vec<String>,
+        /// Plafond de posts par collecte (10 à 100, bornes de l'API).
+        #[serde(default = "default_x_max_posts")]
+        max_posts: u32,
+    },
+}
+
+fn default_x_max_posts() -> u32 {
+    10
 }
 
 fn default_max_new_per_run() -> u32 {
@@ -237,6 +253,7 @@ impl CollectionStrategy {
             Self::HtmlList { .. } => "html_list",
             Self::HnAlgolia { .. } => "hn_algolia",
             Self::GithubSearch { .. } => "github_search",
+            Self::XAccount { .. } => "x_account",
         }
     }
 
@@ -260,6 +277,12 @@ impl CollectionStrategy {
                 min_stars,
                 max_results,
             } => crate::collect::github_search::build_query_url(query, *min_stars, *max_results),
+            Self::XAccount {
+                username,
+                keywords,
+                max_posts,
+                ..
+            } => crate::collect::x::build_query_url(username, keywords, *max_posts),
         }
     }
 }
@@ -600,6 +623,41 @@ fn validate_strategy(strategy: &CollectionStrategy, loc: &str, issues: &mut Issu
                 issues.error(
                     format!("{loc}.max_results"),
                     "doit être compris entre 1 et 100",
+                );
+            }
+        }
+        CollectionStrategy::XAccount {
+            username,
+            display_name,
+            keywords,
+            max_posts,
+        } => {
+            use crate::collect::x;
+            if !x::is_valid_username(username) {
+                issues.error(
+                    format!("{loc}.username"),
+                    format!("« {username} » n'est pas un nom de compte X (sans @, 15 caractères au plus)"),
+                );
+            }
+            if display_name.trim().is_empty() {
+                issues.error(format!("{loc}.display_name"), "ne doit pas être vide");
+            }
+            if keywords
+                .iter()
+                .any(|k| k.trim().is_empty() || k.contains('"'))
+            {
+                issues.error(format!("{loc}.keywords"), "mot-clé vide ou avec guillemet");
+            }
+            if x::search_query(username, keywords).chars().count() > x::MAX_QUERY_CHARS {
+                issues.error(
+                    format!("{loc}.keywords"),
+                    format!("requête de plus de {} caractères", x::MAX_QUERY_CHARS),
+                );
+            }
+            if !(10..=100).contains(max_posts) {
+                issues.error(
+                    format!("{loc}.max_posts"),
+                    "doit être compris entre 10 et 100",
                 );
             }
         }
