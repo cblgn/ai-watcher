@@ -520,78 +520,27 @@ async fn sitemap_strategy_fetches_new_pages_and_respects_max_new_per_run() {
     assert_eq!(r3.sources[0].items_new, 0);
 }
 
-fn x_config(server: &MockServer) -> Config {
-    let mut config = config_with(server);
-    config.sources.truncate(1);
-    config.sources[0].id = "x-bcherny".into();
-    config.sources[0].collection = CollectionStrategy::XAccount {
-        username: "bcherny".into(),
-        display_name: "Boris Cherny".into(),
-        keywords: vec![],
-        max_posts: 10,
-    };
-    config
-}
-
-async fn run_x(
-    conn: &mut Connection,
-    config: &Config,
-    token: Option<&str>,
-    url: Option<String>,
-) -> CrawlReport {
-    let now = STARTED.parse::<Timestamp>().unwrap();
-    let mut plan = crawl::plan(conn, config, &Selection::All, now).unwrap();
-    if let Some(url) = url {
-        plan.sources[0].fetch_url = url;
-    }
-    let client = HttpClient::new(HttpConfig {
-        x_bearer_token: token.map(str::to_owned),
-        ..HttpConfig::from(&config.settings.http)
-    })
-    .unwrap();
-    let fetched = crawl::fetch_all(Arc::new(client), plan.sources, 1).await;
-    let classifier = Classifier::new(&config.topics);
-    let options = ProcessOptions {
-        trigger: Trigger::Local,
-        classifier: &classifier,
-        dry_run: false,
-        app_version: "test",
-    };
-    crawl::process(
-        conn,
-        fetched,
-        plan.not_due,
-        &options,
-        STARTED,
-        STARTED,
-        Duration::ZERO,
-    )
-    .unwrap()
-}
-
 #[tokio::test]
-async fn x_posts_are_classified_but_their_text_is_never_stored_or_exported() {
+async fn x_posts_need_a_topic_and_their_text_is_never_exported() {
     let server = MockServer::start().await;
-    Mock::given(path("/x"))
+    Mock::given(path("/x.json"))
         .respond_with(ResponseTemplate::new(200).set_body_string(
-            r#"{"data":[{"id":"2135821783450460597","created_at":"2026-12-03T14:05:09.000Z",
-                "text":"Phrase confidentielle sur les subagents"}],"meta":{"result_count":1}}"#,
+            r#"{"x":[{"name":"Boris Cherny","handle":"bcherny","tweets":[
+                {"id":"1","createdAt":"2026-12-03T14:05:09.000Z","text":"Phrase confidentielle sur les subagents"},
+                {"id":"2","createdAt":"2026-12-03T15:05:09.000Z","text":"Bonne année !"}]}]}"#,
         ))
         .mount(&server)
         .await;
-    let config = x_config(&server);
+    let mut config = config_with(&server);
+    config.sources.truncate(1);
+    config.sources[0].topics.clear();
+    config.sources[0].collection = CollectionStrategy::XFeed {
+        url: format!("{}/x.json", server.uri()),
+        accounts: vec!["bcherny".into()],
+    };
     let mut conn = db(&config);
-    let url = format!("{}/x", server.uri());
-    let report = run_x(&mut conn, &config, Some("secret"), Some(url)).await;
+    let report = run(&mut conn, &config, Selection::All, false).await;
     assert_eq!(report.totals.items_new, 1, "{report:?}");
-
-    let requests = server.received_requests().await.unwrap();
-    assert!(
-        requests
-            .iter()
-            .all(|r| !r.headers.contains_key("authorization")),
-        "le jeton X ne part que vers api.x.com"
-    );
     assert_eq!(
         count(
             &conn,
@@ -599,48 +548,22 @@ async fn x_posts_are_classified_but_their_text_is_never_stored_or_exported() {
         ),
         1
     );
+
     let dir = tempfile::tempdir().unwrap();
     store::export(&conn, dir.path()).unwrap();
-    for entry in walk(dir.path()) {
-        let text = std::fs::read_to_string(&entry).unwrap();
-        assert!(!text.contains("confidentielle"), "{entry:?}");
+    let mut files = 0;
+    let mut dirs = vec![dir.path().to_path_buf()];
+    while let Some(current) = dirs.pop() {
+        for entry in std::fs::read_dir(current).unwrap() {
+            let file = entry.unwrap().path();
+            if file.is_dir() {
+                dirs.push(file);
+            } else {
+                files += 1;
+                let text = std::fs::read_to_string(&file).unwrap();
+                assert!(!text.contains("confidentielle"), "{file:?}");
+            }
+        }
     }
-
-    // La collecte suivante ne redemande que les posts parus depuis.
-    let now = "2026-12-05T05:17:00Z".parse::<Timestamp>().unwrap();
-    let plan = crawl::plan(&conn, &config, &Selection::All, now).unwrap();
-    assert!(
-        plan.sources[0]
-            .fetch_url
-            .contains("start_time=2026-12-04T04%3A17%3A00Z"),
-        "{}",
-        plan.sources[0].fetch_url
-    );
-}
-
-fn walk(dir: &Path) -> Vec<std::path::PathBuf> {
-    std::fs::read_dir(dir)
-        .unwrap()
-        .flat_map(|e| {
-            let p = e.unwrap().path();
-            if p.is_dir() { walk(&p) } else { vec![p] }
-        })
-        .collect()
-}
-
-#[tokio::test]
-async fn x_accounts_without_a_token_are_skipped_and_flagged() {
-    let server = MockServer::start().await;
-    let config = x_config(&server);
-    let mut conn = db(&config);
-    let report = run_x(&mut conn, &config, None, None).await;
-    assert_eq!(report.sources[0].status, SourceStatus::Skipped);
-    assert_eq!(report.totals.sources_in_error, 0);
-    assert_eq!(
-        count(
-            &conn,
-            "SELECT COUNT(*) FROM source_state WHERE status = 'degraded' AND last_success_at IS NULL"
-        ),
-        1
-    );
+    assert!(files > 0);
 }

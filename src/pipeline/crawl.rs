@@ -149,7 +149,6 @@ pub enum CrawlError {
 #[derive(Debug, Clone)]
 pub struct PlannedSource {
     pub source: SourceConfig,
-    pub fetch_url: String,
     pub validators: Validators,
     /// URLs déjà vues par cette source (rempli pour `sitemap` afin d'éviter les re-téléchargements).
     pub known_urls: HashSet<String>,
@@ -183,14 +182,8 @@ pub fn plan(
         } else {
             HashSet::new()
         };
-        let mut fetch_url = s.collection.fetch_url(&s.url);
-        if matches!(s.collection, CollectionStrategy::XAccount { .. }) {
-            let last_success = states.get(&s.id).and_then(|s| s.last_success_at.as_deref());
-            fetch_url = collect::x::with_start_time(&fetch_url, last_success, now);
-        }
         Ok(PlannedSource {
             source: s.clone(),
-            fetch_url,
             validators: validators(&s.id),
             known_urls,
         })
@@ -275,7 +268,8 @@ pub async fn fetch_all(
         tasks.spawn(async move {
             let _permit = semaphore.acquire_owned().await;
             let started = Instant::now();
-            let result = client.fetch(&planned.fetch_url, &planned.validators).await;
+            let url = planned.source.collection.fetch_url(&planned.source.url);
+            let result = client.fetch(&url, &planned.validators).await;
             let sitemap = match (&planned.source.collection, &result) {
                 (
                     CollectionStrategy::Sitemap {
@@ -577,14 +571,6 @@ fn evaluate(
                 }
             }
         }
-        Err(error @ FetchError::MissingXToken) => {
-            // Aucune requête faite : ni échec de collecte, ni source saine.
-            report.status = SourceStatus::Skipped;
-            report.error = Some(error.to_string());
-            StateOutcome::Degraded {
-                error: error.to_string(),
-            }
-        }
         Err(error) => {
             report.http_status = error.http_status();
             report.error = Some(error.to_string());
@@ -613,13 +599,24 @@ fn store_items(
     classifier: &Classifier,
     report: &mut SourceReport,
 ) -> Result<(), CrawlError> {
+    let is_x = matches!(source.collection, CollectionStrategy::XFeed { .. });
     for raw in raw_items {
         let Some(mut item) = normalize::normalize_item(raw, base) else {
             debug!(source = %source.id, url = %raw.url, "entrée ignorée (URL ou titre invalide)");
             continue;
         };
-        let is_x_post = matches!(source.collection, CollectionStrategy::XAccount { .. });
-        if is_x_post {
+        // Le texte complet n'est disponible qu'ici : il sert à classer, puis il est jeté.
+        let topics = classifier.classify(
+            &item.title,
+            &item.text,
+            &item.canonical_url,
+            &source.id,
+            &source.topics,
+        );
+        if is_x {
+            if topics.is_empty() {
+                continue; // Post personnel ou hors sujet.
+            }
             // L'export est public et garde son historique : aucun texte de post n'y entre (ADR-0008).
             item.excerpt.clear();
         }
@@ -630,17 +627,9 @@ fn store_items(
             WriteOutcome::Duplicate => report.duplicates += 1,
             WriteOutcome::Unchanged => continue,
         }
-        // Le texte complet n'est disponible qu'ici : il sert à classer, puis il est jeté.
-        let topics = classifier.classify(
-            &item.title,
-            &item.text,
-            &item.canonical_url,
-            &source.id,
-            &source.topics,
-        );
         articles::assign_rule_topics(conn, &written.article_id, &topics, now)?;
         // Les titres des posts X ne portent que l'auteur et la date : rien à comparer.
-        if written.outcome == WriteOutcome::New && !is_x_post {
+        if written.outcome == WriteOutcome::New && !is_x {
             articles::flag_similar_title(conn, &written.article_id, now)?;
         }
         score::rescore_article(conn, &written.article_id)?;

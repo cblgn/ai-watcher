@@ -34,8 +34,6 @@ pub struct HttpConfig {
     pub max_body_bytes: usize,
     /// Jeton envoyé uniquement à `api.github.com` (limite de 5 000 requêtes/h au lieu de 60).
     pub github_token: Option<String>,
-    /// Jeton de l'API X (facturée à l'usage), envoyé uniquement à `api.x.com`.
-    pub x_bearer_token: Option<String>,
 }
 
 impl From<&HttpSettings> for HttpConfig {
@@ -48,17 +46,11 @@ impl From<&HttpSettings> for HttpConfig {
             max_retry_after: Duration::from_secs(s.max_retry_after_secs),
             per_host_delay: Duration::from_millis(s.per_host_delay_ms),
             max_body_bytes: s.max_body_bytes,
-            github_token: env_token("GITHUB_TOKEN"),
-            x_bearer_token: env_token("X_BEARER_TOKEN"),
+            github_token: std::env::var("GITHUB_TOKEN")
+                .ok()
+                .filter(|t| !t.trim().is_empty()),
         }
     }
-}
-
-fn env_token(name: &str) -> Option<String> {
-    std::env::var(name)
-        .ok()
-        .map(|t| t.trim().to_owned())
-        .filter(|t| !t.is_empty())
 }
 
 /// Validateurs de cache HTTP mémorisés entre deux collectes.
@@ -97,8 +89,6 @@ pub enum FetchError {
     TooManyRedirects,
     #[error("réponse de plus de {0} octets")]
     TooLarge(usize),
-    #[error("X_BEARER_TOKEN absent : compte X non collecté")]
-    MissingXToken,
     #[error("interdit par robots.txt")]
     RobotsDisallowed,
     #[error("robots.txt indisponible ({0}) : collecte suspendue pour cet hôte")]
@@ -185,14 +175,7 @@ impl HttpClient {
     ) -> Result<FetchOutcome, FetchError> {
         let mut url = Url::parse(url).map_err(|_| FetchError::InvalidUrl(url.to_owned()))?;
         for _ in 0..=MAX_REDIRECTS {
-            if is_x_api(&url) {
-                // API sous contrat, authentifiée : robots.txt vise les robots d'indexation (ADR-0008).
-                if self.config.x_bearer_token.is_none() {
-                    return Err(FetchError::MissingXToken);
-                }
-            } else {
-                self.check_robots(&url).await?;
-            }
+            self.check_robots(&url).await?;
             match self.get_with_retries(&url, validators).await? {
                 Step::Outcome(outcome) => return Ok(outcome),
                 Step::Redirect(next) => {
@@ -306,11 +289,6 @@ impl HttpClient {
         {
             request = request.bearer_auth(token);
         }
-        if let Some(token) = &self.config.x_bearer_token
-            && is_x_api(url)
-        {
-            request = request.bearer_auth(token);
-        }
         let mut response = match request.send().await {
             Ok(r) => r,
             Err(e) => {
@@ -405,10 +383,6 @@ impl HttpClient {
     }
 }
 
-fn is_x_api(url: &Url) -> bool {
-    url.scheme() == "https" && url.host_str() == Some(super::x::API_HOST)
-}
-
 fn header(headers: &HeaderMap, name: reqwest::header::HeaderName) -> Option<String> {
     headers
         .get(name)
@@ -451,19 +425,6 @@ fn describe(error: &reqwest::Error) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn only_the_https_x_api_is_recognised() {
-        let is = |u: &str| is_x_api(&Url::parse(u).unwrap());
-        assert!(is("https://api.x.com/2/tweets/search/recent"));
-        for bad in [
-            "http://api.x.com/2",
-            "https://x.com/bcherny",
-            "https://api.x.com.evil.test/2",
-        ] {
-            assert!(!is(bad), "{bad}");
-        }
-    }
 
     #[test]
     fn backoff_grows_exponentially_with_bounded_jitter() {

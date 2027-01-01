@@ -5,42 +5,35 @@
 
 ## Problème
 
-Les développeurs des principaux laboratoires annoncent et expliquent beaucoup de choses sur X,
-qui n'offre ni flux RSS ni lecture automatisée gratuite.
+Les développeurs des principaux laboratoires annoncent beaucoup de choses sur X, qui n'offre
+pas de flux RSS. Le suivi doit être gratuit.
 
-## Constat (documentation de X consultée le 2027-01-01)
+## Options (vérifiées le 2027-01-01)
 
-- [Tarif à l'usage](https://docs.x.com/x-api/getting-started/pricing) : 0,005 $ par post lu,
-  0,010 $ par profil ; un même post relu le même jour (UTC) n'est pas refacturé.
-- La collecte hors API est [interdite](https://docs.x.com/developer-guidelines), ce qui écarte
-  Nitter, RSSHub et la lecture des pages.
-- [Redistribution](https://docs.x.com/developer-terms/policy) : en règle générale, seuls les
-  identifiants de posts peuvent être distribués, et un post stocké doit suivre les suppressions.
-  Or la branche `data` est publique et garde tout son historique.
-
-## Options
-
-1. **API officielle, liens seuls** : auteur, date, thèmes et lien.
-2. API officielle, texte affiché : relire chaque jour les posts montrés, donc les repayer, et
-   garder leur texte hors de `data`.
-3. Service tiers de flux : un intermédiaire payant de plus, aux conditions moins claires.
+1. **API officielle** : [0,005 $ par post lu](https://docs.x.com/x-api/getting-started/pricing).
+   Écartée : payante.
+2. **Lire X avec un compte** (twscrape, twikit, RSSHub) : gratuit, mais
+   [interdit par X](https://docs.x.com/developer-guidelines), et des comptes ont été
+   [suspendus en novembre 2026](https://github.com/vladkens/twscrape/issues/384). Écartée.
+3. **Instances Nitter** : même interdiction ; 2 sur 17 répondaient à un programme lors d'un
+   [test du 15 décembre 2026](https://ayewatch.ai/blog/other/nitter-instances-that-still-work). Écartée.
+4. **Flux public d'un autre projet** : [follow-builders](https://github.com/zarazhangrui/follow-builders)
+   déclare relever 26 comptes par l'API officielle et publie le résultat chaque jour en JSON.
 
 ## Décision
 
-Option 1, avec une stratégie `x_account` par compte.
+Option 4, avec une stratégie `x_feed` et une liste de comptes choisis.
 
-- La recherche récente (`/2/tweets/search/recent`) filtre réponses, reposts et mots-clés
-  **avant** facturation, et repart de la dernière collecte réussie (7 jours au plus).
-- Le texte sert à classer puis est jeté ; seule son empreinte est conservée.
-- Le jeton n'est envoyé qu'à `https://api.x.com`. Sans lui, aucune requête n'est faite.
-- `robots.txt` n'est pas appliqué à `api.x.com` : il vise les robots d'indexation, alors que
-  l'accès est ici authentifié et régi par un contrat. C'est la seule exception à l'ADR-0005.
+- Les réponses et les posts sans thème reconnu sont écartés.
+- Le texte sert à classer puis est jeté ; le site et la branche `data` n'ont que l'auteur, la
+  date, les thèmes et le lien. Les [règles de X](https://docs.x.com/developer-terms/policy)
+  limitent la redistribution des posts, et `data` est publique et garde son historique.
+- Les liens sont reconstruits depuis la configuration, jamais repris du flux.
 
 ## Conséquences
 
-- C'est la première source payante du projet ; le plafond de dépense se règle chez X.
-- Il faut ouvrir le post pour le lire. L'option 2 reste possible ensuite.
-- Au-delà de `max_posts` entre deux collectes, les posts les plus anciens sont perdus.
-- Un post supprimé laisse un lien mort.
-- L'API n'a pas été interrogée en réel avant la première activation : le format suit la
-  spécification OpenAPI publiée par X.
+- Aucun compte, clé ni dépense.
+- Dépendance à un projet bénévole : il peut s'arrêter ou changer sans prévenir, et rien ne
+  garantit que sa republication des posts respecte les règles de X.
+- Comptes limités à sa liste, 3 posts par compte et par jour. Meta et Mistral n'y sont pas.
+- Une journée de collecte manquée n'est pas rattrapée : le flux couvre 24 heures.

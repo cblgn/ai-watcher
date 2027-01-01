@@ -65,7 +65,7 @@ de revert sur `data`, réactiver le workflow puis lancer `pipeline.yml` via
 
 ## 3. Ajouter une source
 
-Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`, `hn_algolia`, `github_search`, `x_account`),
+Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`, `hn_algolia`, `github_search`, `x_feed`),
 aucune modification du code Rust n'est nécessaire (ADR-0005) :
 
 1. Ajouter un bloc `[[sources]]` dans `config/sources.toml` en documentant impérativement
@@ -82,26 +82,13 @@ aucune modification du code Rust n'est nécessaire (ADR-0005) :
 
 ### Comptes X
 
-Chaque compte suivi est une source `x_account` ([ADR-0008](decisions/0008-comptes-x.md)). La
-collecte ne démarre que si le secret `X_BEARER_TOKEN` existe ; d'ici là ces sources sont
-marquées `degraded` avec la raison, sans requête ni dépense.
+La source `x-follow-builders` lit le [flux public](https://github.com/zarazhangrui/follow-builders)
+du projet follow-builders ([ADR-0008](decisions/0008-comptes-x.md)) : gratuit, sans clé ni compte X.
 
-**Activer :**
-1. Créer une application sur <https://developer.x.com/> et acheter des crédits.
-2. Dans la console X, fixer un **plafond de dépense** par cycle de facturation.
-3. Enregistrer le *Bearer Token* dans *Settings > Secrets and variables > Actions* sous le nom
-   `X_BEARER_TOKEN`, jamais dans le dépôt.
-
-**Ajouter un compte :** copier un bloc `x_account` de `config/sources.toml` et changer `id`,
-`name`, `url`, `username` et `display_name`. `keywords` réduit le bruit et la facture : les
-posts sans ces mots ne sont ni lus ni payés.
-
-**Coût** (0,005 $ par post lu au 2027-01-01) : au plus `comptes × max_posts × 30 × 0,005 $`
-par mois pour une collecte quotidienne, soit 15 $ pour 10 comptes à 10 posts. Une relance
-manuelle ou un `crawl --dry-run` lit aussi des posts. L'erreur `HTTP 402` signale des crédits
-épuisés.
-
-**Arrêter :** supprimer le secret, ou passer les sources à `enabled = false`.
+- **Ajouter ou retirer un compte :** modifier `accounts`. Seuls les comptes déjà suivis par ce
+  projet sont disponibles (liste dans son README).
+- **Si la source tombe en erreur :** le flux a changé de format ou d'adresse. S'il cesse
+  seulement d'être mis à jour, aucune erreur n'apparaît : plus aucun post n'arrive.
 
 ### Sources particulières : YouTube, Reddit et Lobste.rs
 
