@@ -160,3 +160,17 @@ id = "software-architecture"
 label_fr = "Architecture des systèmes agentiques"
 kind = "domain"
 keywords = ["agent architecture", "system design", "sandboxing", "sandboxed", "agentic systems"]
+
+# Versions majeures en cours et suivantes, à compléter à chaque nouvelle génération : le nom
+# seul (« Gemini », « Grok ») désigne aussi des outils. « GPT-6 » couvre « GPT-6.3 ».
+[[topics]]
+id = "new-models"
+label_fr = "Nouveaux modèles"
+kind = "domain"
+core = false
+keywords = [
+  "Opus 5", "Opus 6", "Sonnet 5", "Sonnet 6", "Haiku 5", "Haiku 6", "Fable 5", "Fable 6",
+  "GPT-6", "GPT 6", "GPT-7", "GPT 7",
+  "Gemini 4", "Gemini 5", "Grok 5", "Grok 6", "Muse Spark", "Mistral 5", "Mistral 6",
+  "frontier model", "new ai model",
+]
