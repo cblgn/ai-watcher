@@ -395,4 +395,6 @@ accounts = [
   "bcherny", "karpathy", "alexalbert__", "AmandaAskell", "claudeai", # Claude
   "thsottiaux", "trq212", "_catwu", "sama",                          # GPT, Codex
   "joshwoodward", "GoogleLabs",                                      # Gemini
+  "swyx", "steipete", "realmadhuguru",                               # ingénierie IA, agents
+  "amasad", "rauchg", "ryolu_",                                      # Replit, Vercel, Cursor
 ]
