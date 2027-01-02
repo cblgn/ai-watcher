@@ -8,7 +8,7 @@
 # update_frequency : nombre + unité m | h | d | w (ex. "6h", "1d")
 # topics      : thèmes attribués à tous les articles de la source ; liste vide pour une
 #               source généraliste (seules les règles de topics.toml s'appliquent)
-# [sources.collection] strategy : feed | github_releases | sitemap | html_list | hn_algolia | github_search
+# [sources.collection] strategy : feed | github_releases | sitemap | html_list | hn_algolia | github_search | x_feed
 
 [[sources]]
 id = "simon-willison"
@@ -375,3 +375,26 @@ strategy = "github_releases"
 repo = "obra/superpowers"
 group_patch_releases = true
 include_prereleases = false
+
+[[sources]]
+id = "x-follow-builders"
+name = "Développeurs IA sur X"
+url = "https://github.com/zarazhangrui/follow-builders"
+type = "community"
+category = "practitioner"
+trust_level = "secondary"
+priority = 2
+enabled = true
+topics = []
+update_frequency = "1d"
+limits = "Flux public tiers, gratuit et sans garantie (projet follow-builders) : 3 posts par compte et par jour au plus, liste de comptes fixée par ce projet. Seuls les posts reconnus par topics.toml sont gardés ; leur texte n'est pas repris, il se lit sur X."
+[sources.collection]
+strategy = "x_feed"
+url = "https://raw.githubusercontent.com/zarazhangrui/follow-builders/main/feed-x.json"
+accounts = [
+  "bcherny", "karpathy", "alexalbert__", "AmandaAskell", "claudeai", # Claude
+  "thsottiaux", "trq212", "_catwu", "sama",                          # GPT, Codex
+  "joshwoodward", "GoogleLabs",                                      # Gemini
+  "swyx", "steipete", "realmadhuguru",                               # ingénierie IA, agents
+  "amasad", "rauchg", "ryolu_",                                      # Replit, Vercel, Cursor
+]

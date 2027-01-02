@@ -65,7 +65,7 @@ de revert sur `data`, réactiver le workflow puis lancer `pipeline.yml` via
 
 ## 3. Ajouter une source
 
-Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`, `hn_algolia`, `github_search`),
+Si la source utilise une stratégie existante (`feed`, `github_releases`, `html_list`, `sitemap`, `hn_algolia`, `github_search`, `x_feed`),
 aucune modification du code Rust n'est nécessaire (ADR-0005) :
 
 1. Ajouter un bloc `[[sources]]` dans `config/sources.toml` en documentant impérativement
@@ -79,6 +79,16 @@ aucune modification du code Rust n'est nécessaire (ADR-0005) :
    cargo run --locked -- crawl --source <id> --dry-run
    ```
 4. Ouvrir une PR sur `main`. La source sera synchronisée automatiquement au prochain run.
+
+### Comptes X
+
+La source `x-follow-builders` lit le [flux public](https://github.com/zarazhangrui/follow-builders)
+du projet follow-builders ([ADR-0008](decisions/0008-comptes-x.md)) : gratuit, sans clé ni compte X.
+
+- **Ajouter ou retirer un compte :** modifier `accounts`. Seuls les comptes déjà suivis par ce
+  projet sont disponibles (liste dans son README).
+- **Si la source tombe en erreur :** le flux a changé de format ou d'adresse. S'il cesse
+  seulement d'être mis à jour, aucune erreur n'apparaît : plus aucun post n'arrive.
 
 ### Sources particulières : YouTube, Reddit et Lobste.rs
 

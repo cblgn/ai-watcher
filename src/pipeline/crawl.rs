@@ -599,18 +599,12 @@ fn store_items(
     classifier: &Classifier,
     report: &mut SourceReport,
 ) -> Result<(), CrawlError> {
+    let is_x = matches!(source.collection, CollectionStrategy::XFeed { .. });
     for raw in raw_items {
-        let Some(item) = normalize::normalize_item(raw, base) else {
+        let Some(mut item) = normalize::normalize_item(raw, base) else {
             debug!(source = %source.id, url = %raw.url, "entrée ignorée (URL ou titre invalide)");
             continue;
         };
-        let written = articles::upsert_item(conn, &source.id, &item, now)?;
-        match written.outcome {
-            WriteOutcome::New => report.items_new += 1,
-            WriteOutcome::Updated => report.items_updated += 1,
-            WriteOutcome::Duplicate => report.duplicates += 1,
-            WriteOutcome::Unchanged => continue,
-        }
         // Le texte complet n'est disponible qu'ici : il sert à classer, puis il est jeté.
         let topics = classifier.classify(
             &item.title,
@@ -619,8 +613,23 @@ fn store_items(
             &source.id,
             &source.topics,
         );
+        if is_x {
+            if topics.is_empty() {
+                continue; // Post personnel ou hors sujet.
+            }
+            // L'export est public et garde son historique : aucun texte de post n'y entre (ADR-0008).
+            item.excerpt.clear();
+        }
+        let written = articles::upsert_item(conn, &source.id, &item, now)?;
+        match written.outcome {
+            WriteOutcome::New => report.items_new += 1,
+            WriteOutcome::Updated => report.items_updated += 1,
+            WriteOutcome::Duplicate => report.duplicates += 1,
+            WriteOutcome::Unchanged => continue,
+        }
         articles::assign_rule_topics(conn, &written.article_id, &topics, now)?;
-        if written.outcome == WriteOutcome::New {
+        // Les titres des posts X ne portent que l'auteur et la date : rien à comparer.
+        if written.outcome == WriteOutcome::New && !is_x {
             articles::flag_similar_title(conn, &written.article_id, now)?;
         }
         score::rescore_article(conn, &written.article_id)?;

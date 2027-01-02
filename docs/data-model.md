@@ -43,7 +43,7 @@ CREATE TABLE sources (
   name             TEXT NOT NULL,
   url              TEXT NOT NULL,
   kind             TEXT NOT NULL,                  -- rss_atom | github_releases | changelog_html | blog | community | ...
-  strategy         TEXT NOT NULL,                  -- feed | github_releases | sitemap | html_list | hn_algolia
+  strategy         TEXT NOT NULL,                  -- feed | github_releases | sitemap | html_list | hn_algolia | github_search | x_feed
   category         TEXT NOT NULL,                  -- official | engineering_blog | practitioner | media | community | project
   trust_level      TEXT NOT NULL CHECK (trust_level IN ('primary','secondary','community')),
   priority         INTEGER NOT NULL CHECK (priority BETWEEN 1 AND 3),

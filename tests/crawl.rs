@@ -519,3 +519,51 @@ async fn sitemap_strategy_fetches_new_pages_and_respects_max_new_per_run() {
     let r3 = run(&mut conn, &config, Selection::All, false).await;
     assert_eq!(r3.sources[0].items_new, 0);
 }
+
+#[tokio::test]
+async fn x_posts_need_a_topic_and_their_text_is_never_exported() {
+    let server = MockServer::start().await;
+    Mock::given(path("/x.json"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(
+            r#"{"x":[{"name":"Boris Cherny","handle":"bcherny","tweets":[
+                {"id":"1","createdAt":"2026-12-03T14:05:09.000Z","text":"Phrase confidentielle sur les subagents"},
+                {"id":"2","createdAt":"2026-12-03T15:05:09.000Z","text":"Bonne année !"}]}]}"#,
+        ))
+        .mount(&server)
+        .await;
+    let mut config = config_with(&server);
+    config.sources.truncate(1);
+    config.sources[0].topics.clear();
+    config.sources[0].collection = CollectionStrategy::XFeed {
+        url: format!("{}/x.json", server.uri()),
+        accounts: vec!["bcherny".into()],
+    };
+    let mut conn = db(&config);
+    let report = run(&mut conn, &config, Selection::All, false).await;
+    assert_eq!(report.totals.items_new, 1, "{report:?}");
+    assert_eq!(
+        count(
+            &conn,
+            "SELECT COUNT(*) FROM article_topics WHERE topic_id = 'multi-agent'"
+        ),
+        1
+    );
+
+    let dir = tempfile::tempdir().unwrap();
+    store::export(&conn, dir.path()).unwrap();
+    let mut files = 0;
+    let mut dirs = vec![dir.path().to_path_buf()];
+    while let Some(current) = dirs.pop() {
+        for entry in std::fs::read_dir(current).unwrap() {
+            let file = entry.unwrap().path();
+            if file.is_dir() {
+                dirs.push(file);
+            } else {
+                files += 1;
+                let text = std::fs::read_to_string(&file).unwrap();
+                assert!(!text.contains("confidentielle"), "{file:?}");
+            }
+        }
+    }
+    assert!(files > 0);
+}

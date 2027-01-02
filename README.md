@@ -54,7 +54,7 @@ Une source en erreur n'empêche jamais les autres d'être traitées.
 | Fichier | Contenu |
 |---------|---------|
 | `config/settings.toml` | HTTP (user-agent, timeouts, débit), chemins, rétention |
-| `config/sources.toml` | Sources et stratégie de collecte (`feed`, `github_releases`, `sitemap`, `html_list`, `hn_algolia`, `github_search`) |
+| `config/sources.toml` | Sources et stratégie de collecte (`feed`, `github_releases`, `sitemap`, `html_list`, `hn_algolia`, `github_search`, `x_feed`) |
 | `config/topics.toml` | Taxonomie contrôlée et mots-clés de classification |
 
 Ajouter une source utilisant une stratégie existante ne demande que du TOML, puis

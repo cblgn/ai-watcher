@@ -160,7 +160,7 @@ Vérification faite le 2026-12-04 :
 
 Stratégies prévues : `feed` (RSS/Atom/JSON Feed via feed-rs), `github_releases`,
 `sitemap`, `html_list` (sélecteurs CSS déclarés en TOML), puis `hn_algolia`
-(Phase 6). Ajouter une source utilisant une stratégie existante = modifier un
+(Phase 6), `github_search` et `x_feed` (ADR-0008). Ajouter une source utilisant une stratégie existante = modifier un
 fichier TOML ; ajouter une **stratégie** = du code. C'est la limite honnête de
 « sans modification du code ».
 

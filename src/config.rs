@@ -206,6 +206,12 @@ pub enum CollectionStrategy {
         #[serde(default = "default_github_max_results")]
         max_results: u32,
     },
+    /// Posts X relevés par un flux JSON public tiers (ADR-0008).
+    XFeed {
+        url: String,
+        /// Comptes retenus parmi ceux du flux, sans `@`.
+        accounts: Vec<String>,
+    },
 }
 
 fn default_max_new_per_run() -> u32 {
@@ -237,13 +243,14 @@ impl CollectionStrategy {
             Self::HtmlList { .. } => "html_list",
             Self::HnAlgolia { .. } => "hn_algolia",
             Self::GithubSearch { .. } => "github_search",
+            Self::XFeed { .. } => "x_feed",
         }
     }
 
     /// URL téléchargée à chaque collecte.
     pub fn fetch_url(&self, source_url: &str) -> String {
         match self {
-            Self::Feed { url, .. } => url.clone(),
+            Self::Feed { url, .. } | Self::XFeed { url, .. } => url.clone(),
             Self::GithubReleases { repo, .. } => {
                 // github.com/robots.txt interdit `/*.atom$` : l'API REST officielle est utilisée.
                 format!("https://api.github.com/repos/{repo}/releases?per_page=30")
@@ -601,6 +608,20 @@ fn validate_strategy(strategy: &CollectionStrategy, loc: &str, issues: &mut Issu
                     format!("{loc}.max_results"),
                     "doit être compris entre 1 et 100",
                 );
+            }
+        }
+        CollectionStrategy::XFeed { url, accounts } => {
+            check_http_url(url, &format!("{loc}.url"), issues);
+            if accounts.is_empty() {
+                issues.error(format!("{loc}.accounts"), "aucun compte X à suivre");
+            }
+            for account in accounts {
+                if !crate::collect::x_feed::is_valid_username(account) {
+                    issues.error(
+                        format!("{loc}.accounts"),
+                        format!("« {account} » n'est pas un nom de compte X (sans @)"),
+                    );
+                }
             }
         }
     }

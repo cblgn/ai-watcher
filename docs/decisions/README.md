@@ -9,6 +9,7 @@
 | [0005](./0005-strategies-de-collecte.md) | Stratégies de collecte | proposé |
 | [0006](./0006-observations-curees.md) | Observations éditoriales | **accepté** |
 | [0007](./0007-pas-de-texte-integral.md) | Pas de texte intégral | proposé — arbitrage requis |
+| [0008](./0008-comptes-x.md) | Suivre des comptes X gratuitement | proposé |
 
 Format : Problème, Options, Analyse, Décision, Conséquences.
 Une ADR acceptée n'est pas modifiée : on la remplace par une nouvelle ADR.

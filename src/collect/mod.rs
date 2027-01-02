@@ -8,6 +8,7 @@ pub mod html;
 pub mod http;
 pub mod robots;
 pub mod sitemap;
+pub mod x_feed;
 
 use crate::config::{CollectionStrategy, SourceConfig};
 use crate::domain::{ContentKind, RawItem, SourceKind};
@@ -61,6 +62,7 @@ pub fn extract(source: &SourceConfig, page: &FetchedPage) -> Result<Vec<RawItem>
         CollectionStrategy::GithubSearch { min_stars, .. } => {
             github_search::extract(&page.body, *min_stars)
         }
+        CollectionStrategy::XFeed { accounts, .. } => x_feed::extract(&page.body, accounts),
     }
 }
 
